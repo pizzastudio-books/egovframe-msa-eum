@@ -1,13 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<html>
-<head>
-  <title>이상 검침</title>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-</head>
-<body>
-<h1>이상 검침</h1>
+<c:set var="pageTitle" value="이상 검침"/>
+<c:set var="menu" value="reading"/>
+<%@ include file="/WEB-INF/jsp/common/header.jsp" %>
+<%@ include file="/WEB-INF/jsp/common/nav.jsp" %>
+
+<p class="path">홈 &gt; 검침 &gt; 이상 검침</p>
+<h2 class="page-title">이상 검침</h2>
+
 <p>
   ${loginUser.userNm} 님 |
   <a href="${pageContext.request.contextPath}/reading/plan">검침 계획</a> |
@@ -89,5 +89,5 @@
   30% 아래면 급감입니다. 지침이 줄어들면 역주행, 사용량이 0이면 그대로 남깁니다.
   확인하지 않아도 요금 산정은 그대로 돕니다.
 </p>
-</body>
-</html>
+
+<%@ include file="/WEB-INF/jsp/common/footer.jsp" %>

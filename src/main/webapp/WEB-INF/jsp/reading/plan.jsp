@@ -1,13 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<html>
-<head>
-  <title>검침 계획</title>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-</head>
-<body>
-<h1>검침 계획</h1>
+<c:set var="pageTitle" value="검침 계획"/>
+<c:set var="menu" value="reading"/>
+<%@ include file="/WEB-INF/jsp/common/header.jsp" %>
+<%@ include file="/WEB-INF/jsp/common/nav.jsp" %>
+
+<p class="path">홈 &gt; 검침 &gt; 검침 계획</p>
+<h2 class="page-title">검침 계획</h2>
+
 <p>${loginUser.userNm} 님 | <a href="${pageContext.request.contextPath}/main">업무 메뉴</a></p>
 
 <c:if test="${not empty message}">
@@ -69,5 +69,5 @@
 <p class="note">
   마감한 구역만 요금 산정이 돕니다. 대상 건수와 처리 건수가 같아야 마감할 수 있습니다.
 </p>
-</body>
-</html>
+
+<%@ include file="/WEB-INF/jsp/common/footer.jsp" %>

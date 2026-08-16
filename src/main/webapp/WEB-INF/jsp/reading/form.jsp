@@ -1,13 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<html>
-<head>
-  <title>검침 입력</title>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-</head>
-<body>
-<h1>검침 입력</h1>
+<c:set var="pageTitle" value="검침 입력"/>
+<c:set var="menu" value="reading"/>
+<%@ include file="/WEB-INF/jsp/common/header.jsp" %>
+<%@ include file="/WEB-INF/jsp/common/nav.jsp" %>
+
+<p class="path">홈 &gt; 검침 &gt; 검침 입력</p>
+<h2 class="page-title">검침 입력</h2>
+
 <p>
   ${loginUser.userNm} 님 |
   <a href="${pageContext.request.contextPath}/reading/list?readYm=${reading.readYm}&amp;areaCd=${reading.areaCd}">목록</a>
@@ -104,5 +104,5 @@
   지난 6개월 평균과 크게 다르면 이상 검침 목록에 올라갑니다.
 </p>
 </c:if>
-</body>
-</html>
+
+<%@ include file="/WEB-INF/jsp/common/footer.jsp" %>

@@ -1,13 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<html>
-<head>
-  <title>배치 재실행</title>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-</head>
-<body>
-<h1>배치 재실행</h1>
+<c:set var="pageTitle" value="배치 재실행"/>
+<c:set var="menu" value="batch"/>
+<%@ include file="/WEB-INF/jsp/common/header.jsp" %>
+<%@ include file="/WEB-INF/jsp/common/nav.jsp" %>
+
+<p class="path">홈 &gt; 배치 &gt; 배치 재실행</p>
+<h2 class="page-title">배치 재실행</h2>
+
 <p class="anon">
   야간에 실패한 배치를 다시 실행합니다. 관리자만 쓸 수 있습니다.
   앞 단계가 안 끝난 배치는 실행해도 건너뜁니다.
@@ -84,6 +84,4 @@
   </c:forEach>
 </table>
 
-<p><a href="${pageContext.request.contextPath}/main">업무 메뉴</a></p>
-</body>
-</html>
+<%@ include file="/WEB-INF/jsp/common/footer.jsp" %>

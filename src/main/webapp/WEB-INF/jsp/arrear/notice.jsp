@@ -1,13 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<html>
-<head>
-  <title>미납 독촉</title>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-</head>
-<body>
-<h1>미납 독촉</h1>
+<c:set var="pageTitle" value="미납 독촉"/>
+<c:set var="menu" value="arrear"/>
+<%@ include file="/WEB-INF/jsp/common/header.jsp" %>
+<%@ include file="/WEB-INF/jsp/common/nav.jsp" %>
+
+<p class="path">홈 &gt; 미납 &gt; 미납 독촉</p>
+<h2 class="page-title">미납 독촉</h2>
+
 
 <c:if test="${not empty message}">
   <p class="msg">${message}</p>
@@ -109,5 +109,5 @@
   <a href="${pageContext.request.contextPath}/arrear/list">미납 목록</a>
   <a href="${pageContext.request.contextPath}/main">업무 메뉴</a>
 </p>
-</body>
-</html>
+
+<%@ include file="/WEB-INF/jsp/common/footer.jsp" %>

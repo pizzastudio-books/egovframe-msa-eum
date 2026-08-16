@@ -1,16 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<html>
-<head>
-  <title>수용가 등록·수정</title>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-</head>
-<body>
-<h1>
-  <c:if test="${empty cust}">수용가 등록</c:if>
-  <c:if test="${not empty cust}">수용가 수정</c:if>
-</h1>
+<c:set var="pageTitle" value="수용가 등록·수정"/>
+<c:set var="menu" value="cust"/>
+<%@ include file="/WEB-INF/jsp/common/header.jsp" %>
+<%@ include file="/WEB-INF/jsp/common/nav.jsp" %>
+
+<p class="path">홈 &gt; 수용가 &gt; 수용가 등록·수정</p>
+<h2 class="page-title">수용가 등록·수정</h2>
+
 
 <form method="post" action="${pageContext.request.contextPath}/cust/save">
   <input type="hidden" name="custNo" value="${cust.custNo}">
@@ -124,6 +121,4 @@
   </form>
 </c:if>
 
-<p><a href="${pageContext.request.contextPath}/main">업무 메뉴</a></p>
-</body>
-</html>
+<%@ include file="/WEB-INF/jsp/common/footer.jsp" %>
