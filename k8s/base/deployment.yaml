@@ -28,13 +28,23 @@ spec:
               valueFrom: {secretKeyRef: {name: waterbill-secret, key: DB_USERNAME}}
             - name: DB_PASSWORD
               valueFrom: {secretKeyRef: {name: waterbill-secret, key: DB_PASSWORD}}
+            - name: EXTERNAL_KFTC_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_KFTC_URL}}
+            - name: EXTERNAL_GOV_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_GOV_URL}}
+            - name: EXTERNAL_SMS_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_SMS_URL}}
             - name: CATALINA_OPTS
               value: >-
                 -Djava.library.path=/opt/sign/lib
                 -Dfile.encoding=UTF-8
+                -Duser.timezone=Asia/Seoul
                 -Ddb.url=$(DB_URL)
                 -Ddb.username=$(DB_USERNAME)
                 -Ddb.password=$(DB_PASSWORD)
+                -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
+                -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
+                -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
           # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
           # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.
