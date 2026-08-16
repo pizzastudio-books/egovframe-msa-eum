@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  검침 SQL.
+
+  원래 오라클 11g 용이었다. PostgreSQL 로 옮기면서 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+  ROWNUM · NVL · SYSDATE · ADD_MONTHS · MERGE 가 바뀐 것의 전부다.
+-->
+<mapper namespace="kr.go.waterbill.reading.ReadingMapper">
+
+  <!--
+    목록의 뼈대. 검침이 안 들어온 수용가도 나와야 해서 tb_cust 를 기준으로 잡고
+    tb_reading 을 왼쪽 조인한다. 미입력 건을 화면에서 바로 찾으려고 2014년에 이렇게 바꿨다.
+  -->
+  <sql id="listFrom">
+      FROM tb_cust c
+      JOIN tb_area a ON a.area_cd = c.area_cd
+      LEFT JOIN tb_meter m ON m.cust_no = c.cust_no AND m.use_yn = 'Y'
+      LEFT JOIN tb_reading r ON r.cust_no = c.cust_no AND r.read_ym = #{readYm}
+     WHERE c.use_yn = 'Y'
+    <if test="areaCd != null and areaCd != ''">
+       AND c.area_cd = #{areaCd}
+    </if>
+    <if test="custNo != null and custNo != ''">
+       AND c.cust_no = #{custNo}
+    </if>
+    <if test="custNm != null and custNm != ''">
+       AND c.cust_nm LIKE '%' || #{custNm} || '%'
+    </if>
+    <if test="readTypeCd != null and readTypeCd != ''">
+       AND r.read_type_cd = #{readTypeCd}
+    </if>
+    <if test='"N".equals(doneYn)'>
+       AND r.cust_no IS NULL
+    </if>
+    <if test='"Y".equals(doneYn)'>
+       AND r.cust_no IS NOT NULL
+    </if>
+    <if test='"Y".equals(errorYn)'>
+       AND EXISTS (SELECT 1 FROM tb_reading_error e
+                    WHERE e.read_ym = #{readYm} AND e.cust_no = c.cust_no)
+    </if>
+  </sql>
+
+  <select id="selectReadingList" parameterType="kr.go.waterbill.reading.ReadingSearchVO"
+          resultType="kr.go.waterbill.reading.ReadingVO">
+    SELECT c.cust_no,
+           c.cust_nm,
+           c.addr,
+           c.area_cd,
+           a.area_nm,
+           c.use_type_cd,
+           COALESCE(r.meter_no, m.meter_no) AS meter_no,
+           <!-- 오라클: NVL(r.read_ym, #{readYm}) AS read_ym -->
+           COALESCE(r.read_ym, #{readYm}) AS read_ym,
+           r.read_dt,
+           r.prev_idx,
+           r.curr_idx,
+           r.use_ton,
+           r.read_type_cd,
+           r.reader_id,
+           r.reg_dt,
+           (SELECT cd_nm FROM tb_code
+             WHERE grp_cd = 'READTYPE' AND cd = r.read_type_cd) AS read_type_nm,
+           (SELECT COUNT(*) FROM tb_reading_photo p
+             WHERE p.read_ym = #{readYm} AND p.cust_no = c.cust_no) AS photo_cnt,
+           (SELECT MIN(e.error_cd) FROM tb_reading_error e
+             WHERE e.read_ym = #{readYm} AND e.cust_no = c.cust_no) AS error_cd
+    <include refid="listFrom"/>
+    <!-- 화면 표 머리를 누르면 그 컬럼 이름이 그대로 온다 -->
+    <!-- TODO 점검 지적 사항: 화면에서 온 값이 검사 없이 SQL 에 들어간다 -->
+     ORDER BY ${sortColumn}
+    <!-- 오라클: 바깥에 ROWNUM 을 감싼 3중 서브쿼리로 잘라 냈다 -->
+     LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="selectReadingCount" parameterType="kr.go.waterbill.reading.ReadingSearchVO"
+          resultType="int">
+    SELECT COUNT(*)
+    <include refid="listFrom"/>
+  </select>
+
+  <!--
+    검침 입력 화면이 부른다. 검침이 아직 없어도 수용가와 계량기는 나와야 해서
+    목록과 같은 모양으로 만들었다.
+  -->
+  <select id="selectReading" resultType="kr.go.waterbill.reading.ReadingVO">
+    SELECT c.cust_no,
+           c.cust_nm,
+           c.addr,
+           c.area_cd,
+           a.area_nm,
+           c.use_type_cd,
+           COALESCE(r.meter_no, m.meter_no) AS meter_no,
+           COALESCE(r.read_ym, #{readYm}) AS read_ym,
+           r.read_dt,
+           <!-- 오라클: NVL(r.prev_idx, m.last_idx) AS prev_idx -->
+           COALESCE(r.prev_idx, m.last_idx, 0) AS prev_idx,
+           r.curr_idx,
+           r.use_ton,
+           r.read_type_cd,
+           r.reader_id,
+           r.reg_dt,
+           (SELECT COUNT(*) FROM tb_reading_photo p
+             WHERE p.read_ym = #{readYm} AND p.cust_no = c.cust_no) AS photo_cnt
+      FROM tb_cust c
+      JOIN tb_area a ON a.area_cd = c.area_cd
+      LEFT JOIN tb_meter m ON m.cust_no = c.cust_no AND m.use_yn = 'Y'
+      LEFT JOIN tb_reading r ON r.cust_no = c.cust_no AND r.read_ym = #{readYm}
+     WHERE c.cust_no = #{custNo}
+  </select>
+
+  <!-- 검침 실적이 이미 있는지만 본다. 넣을 것인지 고칠 것인지 여기서 갈린다 -->
+  <select id="selectReadingExists" resultType="int">
+    SELECT COUNT(*)
+      FROM tb_reading
+     WHERE read_ym = #{readYm}
+       AND cust_no = #{custNo}
+  </select>
+
+  <!--
+    지난달 지침. 지난달 검침이 있으면 그 이번 지침이고, 없으면 계량기의 마지막 지침이다.
+    둘 다 없으면 0 이다. 신규 수용가가 여기에 해당한다.
+  -->
+  <select id="selectPrevIndex" resultType="java.math.BigDecimal">
+    <!-- 오라클: NVL((SELECT curr_idx FROM (SELECT ... ORDER BY read_ym DESC) WHERE ROWNUM = 1), ...) -->
+    SELECT COALESCE(
+             (SELECT curr_idx
+                FROM tb_reading
+               WHERE cust_no = #{custNo}
+                 AND read_ym &lt; #{readYm}
+               ORDER BY read_ym DESC
+               LIMIT 1),
+             (SELECT last_idx
+                FROM tb_meter
+               WHERE cust_no = #{custNo}
+                 AND use_yn = 'Y'
+               ORDER BY install_dt DESC
+               LIMIT 1),
+             0)
+  </select>
+
+  <!--
+    지난 6개월 평균 사용량. 이상 검침을 가릴 때 쓴다.
+    사용량이 0 인 달은 셈에서 뺀다. 빈집이던 달까지 넣으면 평균이 무너진다.
+  -->
+  <select id="selectAvgTon" resultType="java.math.BigDecimal">
+    SELECT AVG(use_ton)
+      FROM tb_reading
+     WHERE cust_no = #{custNo}
+       AND read_ym &lt; #{readYm}
+       <!-- 오라클: AND read_ym >= TO_CHAR(ADD_MONTHS(TO_DATE(#{readYm}, 'YYYYMM'), -#{months}), 'YYYYMM') -->
+       AND read_ym &gt;= TO_CHAR(TO_DATE(#{readYm}, 'YYYYMM')
+                                - CAST(#{months} || ' month' AS INTERVAL), 'YYYYMM')
+       AND use_ton &gt; 0
+  </select>
+
+  <!-- 그 달에 계량기를 교체했는지 본다. 교체한 달은 사용량 계산이 달라진다 -->
+  <select id="selectMeterChange" resultType="kr.go.waterbill.reading.MeterChangeVO">
+    SELECT hist_seq, meter_no, old_meter_no, change_dt, old_idx, new_idx, reason_cd, reg_id
+      FROM tb_meter_hist
+     WHERE meter_no = #{meterNo}
+       AND TO_CHAR(change_dt, 'YYYYMM') = #{readYm}
+     ORDER BY hist_seq DESC
+    <!-- 오라클: 서브쿼리로 감싸고 바깥에서 ROWNUM = 1 -->
+     LIMIT 1
+  </select>
+
+  <select id="selectMeterNo" resultType="string">
+    SELECT meter_no
+      FROM tb_meter
+     WHERE cust_no = #{custNo}
+       AND use_yn = 'Y'
+     ORDER BY install_dt DESC
+     LIMIT 1
+  </select>
+
+  <select id="selectAreaCd" resultType="string">
+    SELECT area_cd
+      FROM tb_cust
+     WHERE cust_no = #{custNo}
+  </select>
+
+  <insert id="insertReading" parameterType="kr.go.waterbill.reading.ReadingVO">
+    <!-- 오라클: ..., SYSDATE) -->
+    INSERT INTO tb_reading (
+           read_ym, cust_no, meter_no, read_dt, prev_idx, curr_idx, use_ton,
+           read_type_cd, reader_id, reg_dt)
+    VALUES (#{readYm}, #{custNo}, #{meterNo}, #{readDt}, #{prevIdx}, #{currIdx}, #{useTon},
+           #{readTypeCd}, #{readerId}, CURRENT_TIMESTAMP)
+  </insert>
+
+  <update id="updateReading" parameterType="kr.go.waterbill.reading.ReadingVO">
+    UPDATE tb_reading
+       SET meter_no = #{meterNo},
+           read_dt = #{readDt},
+           prev_idx = #{prevIdx},
+           curr_idx = #{currIdx},
+           use_ton = #{useTon},
+           read_type_cd = #{readTypeCd},
+           reader_id = #{readerId},
+           reg_dt = CURRENT_TIMESTAMP
+     WHERE read_ym = #{readYm}
+       AND cust_no = #{custNo}
+  </update>
+
+  <update id="updateMeterLastIdx">
+    UPDATE tb_meter
+       SET last_idx = #{lastIdx}
+     WHERE meter_no = #{meterNo}
+  </update>
+
+  <select id="selectDoneCount" resultType="int">
+    SELECT COUNT(*)
+      FROM tb_reading r
+      JOIN tb_cust c ON c.cust_no = r.cust_no
+     WHERE r.read_ym = #{readYm}
+       AND c.area_cd = #{areaCd}
+  </select>
+
+  <select id="selectTargetCount" resultType="int">
+    SELECT COUNT(*)
+      FROM tb_cust
+     WHERE area_cd = #{areaCd}
+       AND use_yn = 'Y'
+  </select>
+
+  <!-- ── 이상 검침 ────────────────────────────────────────────── -->
+
+  <delete id="deleteError">
+    DELETE FROM tb_reading_error
+     WHERE read_ym = #{readYm}
+       AND cust_no = #{custNo}
+  </delete>
+
+  <insert id="insertError" parameterType="kr.go.waterbill.reading.ReadingErrorVO">
+    INSERT INTO tb_reading_error (
+           read_ym, cust_no, error_cd, prev_avg, curr_ton, confirm_yn)
+    VALUES (#{readYm}, #{custNo}, #{errorCd}, #{prevAvg}, #{currTon}, 'N')
+  </insert>
+
+  <sql id="errorWhere">
+      FROM tb_reading_error e
+      JOIN tb_cust c ON c.cust_no = e.cust_no
+      JOIN tb_area a ON a.area_cd = c.area_cd
+     WHERE e.read_ym = #{readYm}
+    <if test="areaCd != null and areaCd != ''">
+       AND c.area_cd = #{areaCd}
+    </if>
+    <if test="custNo != null and custNo != ''">
+       AND e.cust_no = #{custNo}
+    </if>
+  </sql>
+
+  <select id="selectErrorList" parameterType="kr.go.waterbill.reading.ReadingSearchVO"
+          resultType="kr.go.waterbill.reading.ReadingErrorVO">
+    SELECT e.read_ym,
+           e.cust_no,
+           e.error_cd,
+           e.prev_avg,
+           e.curr_ton,
+           e.confirm_yn,
+           e.confirm_id,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           <!-- 오라클: NVL(cd.cd_nm, e.error_cd) -->
+           COALESCE((SELECT cd_nm FROM tb_code
+                      WHERE grp_cd = 'READERR' AND cd = e.error_cd), e.error_cd) AS error_nm,
+           <!-- 오라클: NVL(c.mobile_no, c.tel_no) -->
+           COALESCE(c.mobile_no, c.tel_no) AS tel
+    <include refid="errorWhere"/>
+     ORDER BY e.confirm_yn, c.area_cd, e.cust_no
+     LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="selectErrorCount" parameterType="kr.go.waterbill.reading.ReadingSearchVO"
+          resultType="int">
+    SELECT COUNT(*)
+    <include refid="errorWhere"/>
+  </select>
+
+  <update id="updateErrorConfirm">
+    UPDATE tb_reading_error
+       SET confirm_yn = 'Y',
+           confirm_id = #{confirmId}
+     WHERE read_ym = #{readYm}
+       AND cust_no = #{custNo}
+       AND error_cd = #{errorCd}
+  </update>
+
+  <!-- ── 검침 사진 ────────────────────────────────────────────── -->
+
+  <insert id="insertPhoto" parameterType="kr.go.waterbill.reading.ReadingPhotoVO">
+    <!-- 오라클: INSERT INTO tb_reading_photo (photo_seq, ...) VALUES (SEQ_READING_PHOTO.NEXTVAL, ...) -->
+    INSERT INTO tb_reading_photo (read_ym, cust_no, file_path, file_size, reg_dt)
+    VALUES (#{readYm}, #{custNo}, #{filePath}, #{fileSize}, CURRENT_TIMESTAMP)
+  </insert>
+
+  <select id="selectPhotoList" resultType="kr.go.waterbill.reading.ReadingPhotoVO">
+    SELECT photo_seq, read_ym, cust_no, file_path, file_size, reg_dt
+      FROM tb_reading_photo
+     WHERE read_ym = #{readYm}
+       AND cust_no = #{custNo}
+     ORDER BY photo_seq
+  </select>
+
+  <select id="selectPhoto" resultType="kr.go.waterbill.reading.ReadingPhotoVO">
+    SELECT photo_seq, read_ym, cust_no, file_path, file_size, reg_dt
+      FROM tb_reading_photo
+     WHERE photo_seq = #{photoSeq}
+  </select>
+</mapper>

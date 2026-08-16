@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  고지서 발송. 오라클 11g 에서 옮긴 SQL 이다.
+  옮기면서 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+-->
+<mapper namespace="kr.go.waterbill.notice.NoticeMapper">
+
+  <sql id="listWhere">
+    WHERE b.bill_ym = #{cond.billYm}
+    <if test="cond.searchCustNm != null and cond.searchCustNm != ''">
+      AND c.cust_nm LIKE '%' || #{cond.searchCustNm} || '%'
+    </if>
+    <if test="cond.searchSendStatCd != null and cond.searchSendStatCd != ''">
+      <!-- 오라클: AND NVL(n.send_stat_cd, '00') = #{cond.searchSendStatCd} -->
+      AND COALESCE(n.send_stat_cd, '00') = #{cond.searchSendStatCd}
+    </if>
+  </sql>
+
+  <select id="selectList" resultType="kr.go.waterbill.notice.NoticeVO">
+    <!--
+      오라클: SELECT * FROM (
+               SELECT ROWNUM RN, A.* FROM ( ... ) A
+             ) WHERE RN BETWEEN #{paging.offset} + 1 AND #{paging.offset} + #{paging.size}
+    -->
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.total_amt,
+           b.due_dt,
+           b.use_ton,
+           <!-- 오라클: b.total_amt || '원' — 오라클은 숫자를 그냥 이어 붙였다.
+                PostgreSQL 은 숫자에 || 를 바로 쓰면 오류가 나서 문자로 바꿔 연결한다 -->
+           CAST(b.total_amt AS VARCHAR) || '원' AS amt_text,
+           TO_CHAR(b.due_dt, 'YYYY-MM-DD') AS due_dt_text,
+           TO_CHAR(n.send_dt, 'YYYY-MM-DD HH24:MI') AS send_dt_text,
+           c.cust_nm,
+           c.addr,
+           c.addr_detail,
+           c.mobile_no,
+           n.pdf_path,
+           n.sign_value,
+           n.send_type_cd,
+           n.send_dt,
+           <!-- 오라클: NVL(n.send_stat_cd, '00') -->
+           COALESCE(n.send_stat_cd, '00') AS send_stat_cd
+      FROM tb_bill b
+      JOIN tb_cust c
+        ON c.cust_no = b.cust_no
+      LEFT JOIN tb_bill_notice n
+        ON n.bill_ym = b.bill_ym
+       AND n.cust_no = b.cust_no
+    <include refid="listWhere"/>
+     <!--
+       TODO 점검 지적 사항 — 화면에서 넘어온 값을 그대로 넣는다.
+       정렬 칸을 사용자가 고를 수 있게 2016년에 이렇게 만들었다.
+     -->
+     ORDER BY ${cond.sortColumn} ${cond.sortOrder}
+     LIMIT #{paging.size} OFFSET #{paging.offset}
+  </select>
+
+  <select id="selectListCount" resultType="int">
+    SELECT COUNT(*)
+      FROM tb_bill b
+      JOIN tb_cust c
+        ON c.cust_no = b.cust_no
+      LEFT JOIN tb_bill_notice n
+        ON n.bill_ym = b.bill_ym
+       AND n.cust_no = b.cust_no
+    <include refid="listWhere"/>
+  </select>
+
+  <select id="selectOne" resultType="kr.go.waterbill.notice.NoticeVO">
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.total_amt,
+           b.due_dt,
+           b.use_ton,
+           CAST(b.total_amt AS VARCHAR) || '원' AS amt_text,
+           TO_CHAR(b.due_dt, 'YYYY-MM-DD') AS due_dt_text,
+           TO_CHAR(n.send_dt, 'YYYY-MM-DD HH24:MI') AS send_dt_text,
+           c.cust_nm,
+           c.addr,
+           c.addr_detail,
+           c.mobile_no,
+           n.pdf_path,
+           n.sign_value,
+           n.send_type_cd,
+           n.send_dt,
+           <!-- 오라클: NVL(n.send_stat_cd, '00') -->
+           COALESCE(n.send_stat_cd, '00') AS send_stat_cd
+      FROM tb_bill b
+      JOIN tb_cust c
+        ON c.cust_no = b.cust_no
+      LEFT JOIN tb_bill_notice n
+        ON n.bill_ym = b.bill_ym
+       AND n.cust_no = b.cust_no
+     WHERE b.bill_ym = #{billYm}
+       AND b.cust_no = #{custNo}
+  </select>
+
+  <!-- 고지서를 아직 안 만든 부과 건. 취소분은 뺀다 -->
+  <select id="selectTargetList" resultType="kr.go.waterbill.notice.NoticeVO">
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.total_amt,
+           b.due_dt,
+           TO_CHAR(b.due_dt, 'YYYY-MM-DD') AS due_dt_text,
+           CAST(b.total_amt AS VARCHAR) || '원' AS amt_text,
+           c.cust_nm,
+           c.mobile_no
+      FROM tb_bill b
+      JOIN tb_cust c
+        ON c.cust_no = b.cust_no
+      LEFT JOIN tb_bill_notice n
+        ON n.bill_ym = b.bill_ym
+       AND n.cust_no = b.cust_no
+     WHERE b.bill_ym = #{billYm}
+       AND b.pay_stat_cd != '30'
+       AND c.use_yn = 'Y'
+       AND n.cust_no IS NULL
+     ORDER BY b.cust_no
+  </select>
+
+  <select id="selectNotSentList" resultType="kr.go.waterbill.notice.NoticeVO">
+    <!--
+      오라클: SELECT ... WHERE ROWNUM <= #{limitCnt}
+      옮기면서 LIMIT 로 바꿨다. 정렬 없이 ROWNUM 을 쓰던 자리라 차례가 달라진다
+    -->
+    SELECT n.bill_ym,
+           n.cust_no,
+           n.pdf_path,
+           n.send_type_cd,
+           n.send_stat_cd,
+           c.cust_nm,
+           c.mobile_no
+      FROM tb_bill_notice n
+      JOIN tb_cust c
+        ON c.cust_no = n.cust_no
+     WHERE n.bill_ym = #{billYm}
+       AND n.send_stat_cd != '20'
+       AND n.pdf_path IS NOT NULL
+     ORDER BY n.cust_no
+     LIMIT #{limitCnt}
+  </select>
+
+  <select id="selectItemList" resultType="kr.go.waterbill.notice.NoticeItemVO">
+    SELECT d.bill_ym,
+           d.cust_no,
+           d.item_cd,
+           <!-- 오라클: NVL(cd.cd_nm, d.item_cd) -->
+           COALESCE(cd.cd_nm, d.item_cd) AS item_nm,
+           d.amt
+      FROM tb_bill_detail d
+      LEFT JOIN tb_code cd
+        ON cd.grp_cd = 'BILLITEM'
+       AND cd.cd = d.item_cd
+     WHERE d.bill_ym = #{billYm}
+       AND d.cust_no = #{custNo}
+     ORDER BY cd.sort_no, d.item_cd
+  </select>
+
+  <insert id="mergeNotice" parameterType="kr.go.waterbill.notice.NoticeVO">
+    <!--
+      오라클: MERGE INTO tb_bill_notice t
+               USING DUAL ON (t.bill_ym = #{billYm} AND t.cust_no = #{custNo})
+               WHEN MATCHED THEN UPDATE SET send_type_cd = #{sendTypeCd}
+               WHEN NOT MATCHED THEN INSERT ( ... ) VALUES ( ... )
+    -->
+    INSERT INTO tb_bill_notice (
+      bill_ym, cust_no, pdf_path, sign_value, send_type_cd, send_stat_cd
+    ) VALUES (
+      #{billYm}, #{custNo}, #{pdfPath}, #{signValue}, #{sendTypeCd}, #{sendStatCd}
+    )
+    ON CONFLICT (bill_ym, cust_no) DO UPDATE
+       SET send_type_cd = #{sendTypeCd},
+           send_stat_cd = #{sendStatCd}
+  </insert>
+
+  <update id="updatePdfPath" parameterType="kr.go.waterbill.notice.NoticeVO">
+    UPDATE tb_bill_notice
+       SET pdf_path = #{pdfPath}
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </update>
+
+  <update id="updateSignValue" parameterType="kr.go.waterbill.notice.NoticeVO">
+    UPDATE tb_bill_notice
+       SET sign_value = #{signValue}
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </update>
+
+  <update id="updateSendResult" parameterType="kr.go.waterbill.notice.NoticeVO">
+    <!-- 오라클: SET send_dt = SYSDATE -->
+    UPDATE tb_bill_notice
+       SET send_type_cd = #{sendTypeCd},
+           send_stat_cd = #{sendStatCd},
+           send_dt = CURRENT_TIMESTAMP
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </update>
+</mapper>

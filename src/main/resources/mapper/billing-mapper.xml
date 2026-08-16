@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  요금 산정 매퍼.
+
+  오라클 11g 로 만든 것을 PostgreSQL 로 옮겼다. 옮기면서 바뀐 줄 위에 원래 문장을
+  주석으로 남겼다. SYSDATE, NVL, ROWNUM, MERGE, 문자열 연결이 바뀐 자리다.
+-->
+<mapper namespace="kr.go.waterbill.billing.BillMapper">
+
+  <!-- ── 검침 마감 ────────────────────────────────────────────── -->
+
+  <select id="selectReadingCloseYn" resultType="string">
+    <!-- 오라클: SELECT NVL(close_yn, 'N') FROM tb_reading_plan WHERE ... -->
+    SELECT COALESCE(close_yn, 'N')
+      FROM tb_reading_plan
+     WHERE plan_ym = #{planYm}
+       AND area_cd = #{areaCd}
+  </select>
+
+  <select id="selectClosedAreaList" resultType="string">
+    SELECT area_cd
+      FROM tb_reading_plan
+     WHERE plan_ym = #{planYm}
+       AND close_yn = 'Y'
+     ORDER BY area_cd
+  </select>
+
+  <!-- ── 단가표 ───────────────────────────────────────────────── -->
+
+  <!--
+    부과 연월에 단가표가 없으면 그 이전 것 중 가장 최근 것을 쓴다.
+    단가는 조례가 바뀔 때만 새로 들어오기 때문이다.
+  -->
+  <select id="selectTariff" resultType="kr.go.waterbill.billing.TariffVO">
+    <!--
+      오라클: SELECT * FROM ( SELECT tariff_ym, use_type_cd, base_fee, sewer_rate, water_fund
+                                FROM tb_tariff
+                               WHERE use_type_cd = #{useTypeCd}
+                                 AND tariff_ym &lt;= #{tariffYm}
+                               ORDER BY tariff_ym DESC )
+                WHERE ROWNUM = 1
+    -->
+    SELECT tariff_ym, use_type_cd, base_fee, sewer_rate, water_fund
+      FROM tb_tariff
+     WHERE use_type_cd = #{useTypeCd}
+       AND tariff_ym &lt;= #{tariffYm}
+     ORDER BY tariff_ym DESC
+     LIMIT 1
+  </select>
+
+  <select id="selectTariffStepList" resultType="kr.go.waterbill.billing.TariffStepVO">
+    SELECT tariff_ym, use_type_cd, step_no, from_ton, to_ton, unit_price
+      FROM tb_tariff_step
+     WHERE tariff_ym = #{tariffYm}
+       AND use_type_cd = #{useTypeCd}
+     ORDER BY step_no
+  </select>
+
+  <!-- ── 부과 대상 ────────────────────────────────────────────── -->
+
+  <sql id="targetColumns">
+         r.read_ym       AS bill_ym,
+         r.cust_no       AS cust_no,
+         c.cust_nm       AS cust_nm,
+         c.area_cd       AS area_cd,
+         c.use_type_cd   AS use_type_cd,
+         r.use_ton       AS use_ton,
+         <!-- 오라클: NVL((SELECT MAX(d.rate) ...), 0) -->
+         COALESCE((SELECT MAX(d.rate)
+                     FROM tb_discount d
+                    WHERE d.cust_no = c.cust_no
+                      AND d.from_ym &lt;= r.read_ym
+                      AND (d.to_ym IS NULL OR d.to_ym &gt;= r.read_ym)), 0) AS discount_rate
+  </sql>
+
+  <select id="selectTargetList" resultType="kr.go.waterbill.billing.BillTargetVO">
+    SELECT
+    <include refid="targetColumns"/>
+      FROM tb_reading r
+      JOIN tb_cust c ON c.cust_no = r.cust_no
+     WHERE r.read_ym = #{readYm}
+       AND c.area_cd = #{areaCd}
+       AND c.use_yn = 'Y'
+     ORDER BY r.cust_no
+  </select>
+
+  <select id="selectTarget" resultType="kr.go.waterbill.billing.BillTargetVO">
+    SELECT
+    <include refid="targetColumns"/>
+      FROM tb_reading r
+      JOIN tb_cust c ON c.cust_no = r.cust_no
+     WHERE r.read_ym = #{readYm}
+       AND r.cust_no = #{custNo}
+  </select>
+
+  <!-- ── 고지 저장 ────────────────────────────────────────────── -->
+
+  <!--
+    같은 달에 다시 부과하면 덮어쓴다. 수납이 끝난 건은 건드리지 않는다.
+
+    오라클: MERGE INTO tb_bill b
+              USING (SELECT #{billYm} AS bill_ym, #{custNo} AS cust_no FROM DUAL) s
+                 ON (b.bill_ym = s.bill_ym AND b.cust_no = s.cust_no)
+             WHEN MATCHED THEN UPDATE SET b.use_ton = #{useTon}, ... , b.calc_dt = SYSDATE
+                              WHERE b.pay_stat_cd = '10'
+             WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
+  -->
+  <insert id="insertBill">
+    INSERT INTO tb_bill (bill_ym, cust_no, use_ton, water_fee, sewer_fee, fund_fee,
+                         discount_amt, total_amt, due_dt, pay_stat_cd, calc_dt)
+    VALUES (#{billYm}, #{custNo}, #{useTon}, #{waterFee}, #{sewerFee}, #{fundFee},
+            #{discountAmt}, #{totalAmt}, #{dueDt}, #{payStatCd}, CURRENT_TIMESTAMP)
+    ON CONFLICT (bill_ym, cust_no) DO UPDATE
+       SET use_ton      = EXCLUDED.use_ton,
+           water_fee    = EXCLUDED.water_fee,
+           sewer_fee    = EXCLUDED.sewer_fee,
+           fund_fee     = EXCLUDED.fund_fee,
+           discount_amt = EXCLUDED.discount_amt,
+           total_amt    = EXCLUDED.total_amt,
+           due_dt       = EXCLUDED.due_dt,
+           calc_dt      = CURRENT_TIMESTAMP
+     WHERE tb_bill.pay_stat_cd = '10'
+  </insert>
+
+  <delete id="deleteBillDetail">
+    DELETE FROM tb_bill_detail
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </delete>
+
+  <insert id="insertBillDetail">
+    INSERT INTO tb_bill_detail (bill_ym, cust_no, item_cd, amt)
+    VALUES (#{billYm}, #{custNo}, #{itemCd}, #{amt})
+  </insert>
+
+  <delete id="deleteBillStep">
+    DELETE FROM tb_bill_step
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </delete>
+
+  <insert id="insertBillStep">
+    INSERT INTO tb_bill_step (bill_ym, cust_no, step_no, step_ton, unit_price, step_amt)
+    VALUES (#{billYm}, #{custNo}, #{stepNo}, #{stepTon}, #{unitPrice}, #{stepAmt})
+  </insert>
+
+  <!-- ── 목록과 상세 ──────────────────────────────────────────── -->
+
+  <sql id="billWhere">
+    <where>
+      <if test="search.billYm != null and search.billYm != ''">
+        AND b.bill_ym = #{search.billYm}
+      </if>
+      <if test="search.areaCd != null and search.areaCd != ''">
+        AND c.area_cd = #{search.areaCd}
+      </if>
+      <if test="search.custNo != null and search.custNo != ''">
+        AND b.cust_no = #{search.custNo}
+      </if>
+      <if test="search.custNm != null and search.custNm != ''">
+        AND c.cust_nm LIKE '%' || #{search.custNm} || '%'
+      </if>
+      <if test="search.payStatCd != null and search.payStatCd != ''">
+        AND b.pay_stat_cd = #{search.payStatCd}
+      </if>
+    </where>
+  </sql>
+
+  <select id="selectBillList" resultType="kr.go.waterbill.billing.BillVO">
+    <!--
+      오라클: SELECT * FROM ( SELECT ROWNUM AS rn, x.* FROM ( ... ORDER BY ... ) x
+                               WHERE ROWNUM &lt;= #{paging.offset} + #{paging.size} )
+                WHERE rn &gt; #{paging.offset}
+    -->
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.use_ton,
+           b.water_fee,
+           b.sewer_fee,
+           b.fund_fee,
+           b.discount_amt,
+           b.total_amt,
+           b.due_dt,
+           b.pay_stat_cd,
+           b.calc_dt,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           c.use_type_cd,
+           t.use_type_nm,
+           <!-- 오라클: NVL(cd.cd_nm, b.pay_stat_cd) -->
+           COALESCE(cd.cd_nm, b.pay_stat_cd) AS pay_stat_nm,
+           <!-- 오라클: b.bill_ym || b.cust_no. 오라클은 한쪽이 비어도 나머지가 나온다 -->
+           COALESCE(b.bill_ym, '') || COALESCE(b.cust_no, '') AS notice_no
+      FROM tb_bill b
+      JOIN tb_cust c ON c.cust_no = b.cust_no
+      LEFT JOIN tb_area a ON a.area_cd = c.area_cd
+      LEFT JOIN tb_use_type t ON t.use_type_cd = c.use_type_cd
+      LEFT JOIN tb_code cd ON cd.grp_cd = 'PAYSTAT' AND cd.cd = b.pay_stat_cd
+    <include refid="billWhere"/>
+     ORDER BY
+     <!-- TODO 점검 지적 사항 -->
+     ${search.sortColumn}
+     LIMIT #{paging.size} OFFSET #{paging.offset}
+  </select>
+
+  <select id="selectBillCount" resultType="int">
+    SELECT COUNT(*)
+      FROM tb_bill b
+      JOIN tb_cust c ON c.cust_no = b.cust_no
+    <include refid="billWhere"/>
+  </select>
+
+  <select id="selectBill" resultType="kr.go.waterbill.billing.BillVO">
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.use_ton,
+           b.water_fee,
+           b.sewer_fee,
+           b.fund_fee,
+           b.discount_amt,
+           b.total_amt,
+           b.due_dt,
+           b.pay_stat_cd,
+           b.calc_dt,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           c.use_type_cd,
+           t.use_type_nm,
+           COALESCE(cd.cd_nm, b.pay_stat_cd) AS pay_stat_nm,
+           COALESCE(b.bill_ym, '') || COALESCE(b.cust_no, '') AS notice_no,
+           <!-- 오라클: c.addr || ' ' || c.addr_detail. 오라클은 상세주소가 비어도 주소가 나온다 -->
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS full_addr,
+           COALESCE((SELECT SUM(j.adjust_amt)
+                       FROM tb_bill_adjust j
+                      WHERE j.bill_ym = b.bill_ym
+                        AND j.cust_no = b.cust_no), 0) AS adjust_amt
+      FROM tb_bill b
+      JOIN tb_cust c ON c.cust_no = b.cust_no
+      LEFT JOIN tb_area a ON a.area_cd = c.area_cd
+      LEFT JOIN tb_use_type t ON t.use_type_cd = c.use_type_cd
+      LEFT JOIN tb_code cd ON cd.grp_cd = 'PAYSTAT' AND cd.cd = b.pay_stat_cd
+     WHERE b.bill_ym = #{billYm}
+       AND b.cust_no = #{custNo}
+  </select>
+
+  <select id="selectBillDetailList" resultType="kr.go.waterbill.billing.BillDetailVO">
+    SELECT d.bill_ym,
+           d.cust_no,
+           d.item_cd,
+           d.amt,
+           COALESCE(cd.cd_nm, d.item_cd) AS item_nm
+      FROM tb_bill_detail d
+      LEFT JOIN tb_code cd ON cd.grp_cd = 'BILLITEM' AND cd.cd = d.item_cd
+     WHERE d.bill_ym = #{billYm}
+       AND d.cust_no = #{custNo}
+     ORDER BY d.item_cd
+  </select>
+
+  <select id="selectBillStepList" resultType="kr.go.waterbill.billing.BillStepVO">
+    SELECT bill_ym, cust_no, step_no, step_ton, unit_price, step_amt
+      FROM tb_bill_step
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+     ORDER BY step_no
+  </select>
+
+  <!-- ── 요금 조정 ────────────────────────────────────────────── -->
+
+  <select id="selectAdjustList" resultType="kr.go.waterbill.billing.BillAdjustVO">
+    SELECT j.adjust_seq,
+           j.bill_ym,
+           j.cust_no,
+           j.adjust_cd,
+           j.adjust_amt,
+           j.reason,
+           j.reg_id,
+           j.reg_dt,
+           COALESCE(cd.cd_nm, j.adjust_cd) AS adjust_nm
+      FROM tb_bill_adjust j
+      LEFT JOIN tb_code cd ON cd.grp_cd = 'ADJUST' AND cd.cd = j.adjust_cd
+     WHERE j.bill_ym = #{billYm}
+       AND j.cust_no = #{custNo}
+     ORDER BY j.adjust_seq
+  </select>
+
+  <insert id="insertAdjust" useGeneratedKeys="true" keyProperty="adjustSeq"
+          keyColumn="adjust_seq">
+    <!-- 오라클: INSERT INTO tb_bill_adjust (adjust_seq, ...) VALUES (SEQ_BILL_ADJUST.NEXTVAL, ..., SYSDATE) -->
+    INSERT INTO tb_bill_adjust (bill_ym, cust_no, adjust_cd, adjust_amt, reason, reg_id, reg_dt)
+    VALUES (#{billYm}, #{custNo}, #{adjustCd}, #{adjustAmt}, #{reason}, #{regId},
+            CURRENT_TIMESTAMP)
+  </insert>
+
+  <select id="selectAdjustSum" resultType="java.math.BigDecimal">
+    <!-- 오라클: SELECT NVL(SUM(adjust_amt), 0) FROM tb_bill_adjust WHERE ... -->
+    SELECT COALESCE(SUM(adjust_amt), 0)
+      FROM tb_bill_adjust
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </select>
+
+  <update id="updateBillTotal">
+    <!-- 오라클: UPDATE tb_bill SET total_amt = #{totalAmt}, calc_dt = SYSDATE WHERE ... -->
+    UPDATE tb_bill
+       SET total_amt = #{totalAmt},
+           calc_dt   = CURRENT_TIMESTAMP
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </update>
+
+  <!-- ── 익명 요금 조회 ───────────────────────────────────────── -->
+
+  <select id="selectBillForInquiry" resultType="kr.go.waterbill.billing.BillVO">
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.use_ton,
+           b.water_fee,
+           b.sewer_fee,
+           b.fund_fee,
+           b.discount_amt,
+           b.total_amt,
+           b.due_dt,
+           b.pay_stat_cd,
+           c.cust_nm,
+           t.use_type_nm,
+           COALESCE(cd.cd_nm, b.pay_stat_cd) AS pay_stat_nm,
+           COALESCE(b.bill_ym, '') || COALESCE(b.cust_no, '') AS notice_no,
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS full_addr
+      FROM tb_bill b
+      JOIN tb_cust c ON c.cust_no = b.cust_no
+      LEFT JOIN tb_use_type t ON t.use_type_cd = c.use_type_cd
+      LEFT JOIN tb_code cd ON cd.grp_cd = 'PAYSTAT' AND cd.cd = b.pay_stat_cd
+     WHERE b.bill_ym = #{billYm}
+       AND b.cust_no = #{custNo}
+       <!-- 오라클: AND SUBSTR(c.cust_nm, -2) = #{custNmTail}. 뒤에서 세는 자리는 여기서 안 된다 -->
+       AND SUBSTR(c.cust_nm, LENGTH(c.cust_nm) - 1) = #{custNmTail}
+  </select>
+</mapper>

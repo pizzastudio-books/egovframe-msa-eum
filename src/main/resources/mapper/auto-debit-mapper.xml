@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  자동이체 청구와 결과 매퍼.
+
+  청구 대상은 자동이체를 신청한 수용가 중 이번 달이 미납인 건이다.
+  결과는 같은 청구번호로 두 번 들어올 때가 있어서 넣기 전에 있는지 확인한다.
+-->
+<mapper namespace="kr.go.waterbill.payment.AutoDebitMapper">
+
+  <select id="selectDebitTargetList" resultType="kr.go.waterbill.payment.AutoDebitVO">
+    SELECT d.cust_no,
+           d.bank_cd,
+           d.account_no,
+           d.holder_nm,
+           d.apply_dt,
+           d.cancel_dt,
+           d.use_yn,
+           c.cust_nm,
+           b.bill_ym,
+           b.total_amt,
+           b.due_dt
+      FROM tb_auto_debit d
+      JOIN tb_cust c ON c.cust_no = d.cust_no
+      JOIN tb_bill b ON b.cust_no = d.cust_no
+                    AND b.bill_ym = #{billYm}
+     WHERE d.use_yn = 'Y'
+       AND d.cancel_dt IS NULL
+       AND b.pay_stat_cd = '10'
+       AND b.total_amt &gt; 0
+     ORDER BY d.cust_no
+  </select>
+
+  <!-- 오라클: INSERT INTO tb_auto_debit_req (req_seq, ...) VALUES (SEQ_AUTO_DEBIT_REQ.NEXTVAL, ...) -->
+  <insert id="insertRequest" parameterType="kr.go.waterbill.payment.AutoDebitReqVO"
+          useGeneratedKeys="true" keyProperty="reqSeq" keyColumn="req_seq">
+    INSERT INTO tb_auto_debit_req (
+           bill_ym, req_dt, req_cnt, req_amt, file_path, send_yn
+    ) VALUES (
+           #{billYm},
+           #{reqDt},
+           #{reqCnt},
+           #{reqAmt},
+           #{filePath},
+           <!-- 오라클: NVL(#{sendYn}, 'N') -->
+           COALESCE(#{sendYn}, 'N')
+    )
+  </insert>
+
+  <select id="selectRequest" resultType="kr.go.waterbill.payment.AutoDebitReqVO">
+    SELECT req_seq, bill_ym, req_dt, req_cnt, req_amt, file_path, send_yn
+      FROM tb_auto_debit_req
+     WHERE req_seq = #{reqSeq}
+  </select>
+
+  <select id="selectRequestList" resultType="kr.go.waterbill.payment.AutoDebitReqVO">
+    SELECT req_seq, bill_ym, req_dt, req_cnt, req_amt, file_path, send_yn
+      FROM tb_auto_debit_req
+     WHERE bill_ym = #{billYm}
+     ORDER BY req_seq DESC
+  </select>
+
+  <update id="updateRequestSend">
+    UPDATE tb_auto_debit_req
+       SET send_yn = 'Y'
+     WHERE req_seq = #{reqSeq}
+  </update>
+
+  <!--
+    결과 넣기. 금융결제원이 같은 청구를 두 번 내려 준 적이 있어서 다시 들어와도
+    행이 하나만 남게 했다.
+  -->
+  <insert id="insertResult" parameterType="kr.go.waterbill.payment.AutoDebitResVO">
+    <!--
+      오라클: MERGE INTO tb_auto_debit_res t
+                USING (SELECT #{reqSeq} req_seq, #{custNo} cust_no FROM dual) s
+                   ON (t.req_seq = s.req_seq AND t.cust_no = s.cust_no)
+             WHEN MATCHED THEN UPDATE SET t.res_cd = #{resCd}, t.res_amt = #{resAmt}
+             WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
+    -->
+    INSERT INTO tb_auto_debit_res (
+           req_seq, cust_no, res_cd, res_amt, res_dt
+    ) VALUES (
+           #{reqSeq}, #{custNo}, #{resCd}, #{resAmt}, #{resDt}
+    )
+    ON CONFLICT (req_seq, cust_no) DO UPDATE
+       SET res_cd = EXCLUDED.res_cd,
+           res_amt = EXCLUDED.res_amt,
+           res_dt = EXCLUDED.res_dt
+  </insert>
+
+  <select id="selectResultList" resultType="kr.go.waterbill.payment.AutoDebitResVO">
+    SELECT r.req_seq,
+           r.cust_no,
+           r.res_cd,
+           r.res_amt,
+           r.res_dt,
+           q.bill_ym,
+           c.cust_nm,
+           <!-- 오라클: DECODE(r.res_cd, '10', '정상', '20', '잔액부족', '30', '계좌오류', r.res_cd) -->
+           CASE r.res_cd
+                WHEN '10' THEN '정상'
+                WHEN '20' THEN '잔액부족'
+                WHEN '30' THEN '계좌오류'
+                ELSE r.res_cd
+           END AS res_nm
+      FROM tb_auto_debit_res r
+      JOIN tb_auto_debit_req q ON q.req_seq = r.req_seq
+      JOIN tb_cust c ON c.cust_no = r.cust_no
+     WHERE r.req_seq = #{reqSeq}
+     ORDER BY r.cust_no
+  </select>
+
+  <select id="selectResultCount" resultType="int">
+    SELECT COUNT(*)
+      FROM tb_auto_debit_res
+     WHERE req_seq = #{reqSeq}
+    <if test="resCd != null and resCd != ''">
+       AND res_cd = #{resCd}
+    </if>
+  </select>
+</mapper>

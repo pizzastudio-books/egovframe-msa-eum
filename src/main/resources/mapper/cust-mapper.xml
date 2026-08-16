@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  수용가 매퍼.
+
+  오라클 11g 로 만든 SQL 을 PostgreSQL 로 옮긴 것이다. 옮기면서 바뀐 줄 위에
+  원래 문장을 주석으로 남겼다. 1장에서 이 차이를 다룬다.
+-->
+<mapper namespace="kr.go.waterbill.cust.CustMapper">
+
+  <sql id="listWhere">
+    WHERE 1 = 1
+    <if test="useYn != null and useYn != ''">
+      AND c.use_yn = #{useYn}
+    </if>
+    <if test="custNm != null and custNm != ''">
+      AND c.cust_nm LIKE '%' || #{custNm} || '%'
+    </if>
+    <if test="addr != null and addr != ''">
+      <!-- 오라클: AND c.addr || c.addr_detail LIKE '%' || #{addr} || '%' -->
+      <!-- 오라클은 NULL 을 빈 문자열로 이어 주는데 PostgreSQL 은 전체가 NULL 이 된다 -->
+      AND c.addr || COALESCE(c.addr_detail, '') LIKE '%' || #{addr} || '%'
+    </if>
+    <if test="areaCd != null and areaCd != ''">
+      AND c.area_cd = #{areaCd}
+    </if>
+  </sql>
+
+  <select id="selectListCount" parameterType="kr.go.waterbill.cust.CustSearchVO"
+          resultType="int">
+    SELECT COUNT(*)
+      FROM tb_cust c
+    <include refid="listWhere"/>
+  </select>
+
+  <select id="selectList" parameterType="kr.go.waterbill.cust.CustSearchVO"
+          resultType="kr.go.waterbill.cust.CustVO">
+    SELECT c.cust_no,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           c.addr,
+           c.addr_detail,
+           <!-- 오라클: c.addr || ' ' || c.addr_detail AS full_addr -->
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS full_addr,
+           c.tel_no,
+           c.mobile_no,
+           c.use_type_cd,
+           c.family_cnt,
+           c.bank_cd,
+           c.account_no,
+           c.open_dt,
+           c.close_dt,
+           c.use_yn,
+           TO_CHAR(c.open_dt, 'YYYY-MM-DD')  AS open_dt_str,
+           TO_CHAR(c.close_dt, 'YYYY-MM-DD') AS close_dt_str
+      FROM tb_cust c
+      LEFT OUTER JOIN tb_area a ON a.area_cd = c.area_cd
+    <include refid="listWhere"/>
+    <!--
+      TODO 점검 지적 사항: 화면에서 온 정렬 컬럼을 검사 없이 그대로 넣는다.
+      #{} 가 아니라 ${} 라서 값이 SQL 문장이 된다. 13장에서 고친다.
+    -->
+     ORDER BY ${sortCol}
+    <!-- 오라클: SELECT * FROM (SELECT ROWNUM rn, t.* FROM (...) t) WHERE rn BETWEEN ? AND ? -->
+     LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="selectCust" resultType="kr.go.waterbill.cust.CustVO">
+    SELECT c.cust_no,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           c.addr,
+           c.addr_detail,
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS full_addr,
+           c.tel_no,
+           c.mobile_no,
+           c.use_type_cd,
+           u.use_type_nm,
+           <!-- 오라클: NVL(c.family_cnt, 1) -->
+           COALESCE(c.family_cnt, 1) AS family_cnt,
+           c.bank_cd,
+           c.account_no,
+           c.open_dt,
+           c.close_dt,
+           c.use_yn,
+           c.reg_dt,
+           c.upd_dt,
+           TO_CHAR(c.open_dt, 'YYYY-MM-DD')  AS open_dt_str,
+           TO_CHAR(c.close_dt, 'YYYY-MM-DD') AS close_dt_str,
+           m.meter_no,
+           m.last_idx
+      FROM tb_cust c
+      LEFT OUTER JOIN tb_area a     ON a.area_cd = c.area_cd
+      LEFT OUTER JOIN tb_use_type u ON u.use_type_cd = c.use_type_cd
+      LEFT OUTER JOIN tb_meter m    ON m.cust_no = c.cust_no AND m.use_yn = 'Y'
+     WHERE c.cust_no = #{custNo}
+  </select>
+
+  <select id="selectNextCustNo" resultType="string">
+    <!-- 오라클: SELECT #{areaCd} || LPAD(SEQ_CUST.NEXTVAL, 6, '0') FROM DUAL -->
+    <!-- 시퀀스를 옮기지 않아 지금은 급수구역 안에서 가장 큰 번호를 찾아 하나 올린다 -->
+    SELECT #{areaCd} || LPAD(
+             CAST(COALESCE(MAX(CAST(SUBSTRING(cust_no, 7, 6) AS INTEGER)), 0) + 1 AS VARCHAR),
+             6, '0')
+      FROM tb_cust
+     WHERE area_cd = #{areaCd}
+  </select>
+
+  <insert id="insertCust" parameterType="kr.go.waterbill.cust.CustVO">
+    INSERT INTO tb_cust (
+      cust_no, cust_nm, area_cd, addr, addr_detail, tel_no, mobile_no,
+      use_type_cd, family_cnt, bank_cd, account_no, open_dt, use_yn, reg_dt
+    ) VALUES (
+      #{custNo}, #{custNm}, #{areaCd}, #{addr}, #{addrDetail}, #{telNo}, #{mobileNo},
+      #{useTypeCd}, #{familyCnt}, #{bankCd}, #{accountNo}, #{openDt}, #{useYn},
+      <!-- 오라클: SYSDATE -->
+      CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <update id="updateCust" parameterType="kr.go.waterbill.cust.CustVO">
+    UPDATE tb_cust
+       SET cust_nm     = #{custNm},
+           area_cd     = #{areaCd},
+           addr        = #{addr},
+           addr_detail = #{addrDetail},
+           tel_no      = #{telNo},
+           mobile_no   = #{mobileNo},
+           use_type_cd = #{useTypeCd},
+           family_cnt  = #{familyCnt},
+           bank_cd     = #{bankCd},
+           account_no  = #{accountNo},
+           <!-- 오라클: upd_dt = SYSDATE -->
+           upd_dt      = CURRENT_TIMESTAMP
+     WHERE cust_no = #{custNo}
+  </update>
+
+  <update id="updateClose" parameterType="kr.go.waterbill.cust.CustVO">
+    <!-- 폐전이다. 행을 지우지 않는다. 미납이 남아 있는 수용가가 많다 -->
+    UPDATE tb_cust
+       SET use_yn   = 'N',
+           close_dt = COALESCE(#{closeDt}, CURRENT_DATE),
+           upd_dt   = CURRENT_TIMESTAMP
+     WHERE cust_no = #{custNo}
+  </update>
+
+  <!-- 화면에서 맵을 그대로 꺼내 쓰기 때문에 별칭에 큰따옴표를 씌워 대소문자를 지킨다 -->
+  <select id="selectAreaList" resultType="java.util.HashMap">
+    SELECT area_cd   AS "areaCd",
+           area_nm   AS "areaNm",
+           reader_id AS "readerId",
+           read_day  AS "readDay"
+      FROM tb_area
+     WHERE use_yn = 'Y'
+     ORDER BY area_cd
+  </select>
+
+  <select id="selectUseTypeList" resultType="java.util.HashMap">
+    SELECT use_type_cd AS "useTypeCd",
+           use_type_nm AS "useTypeNm"
+      FROM tb_use_type
+     ORDER BY sort_no
+  </select>
+
+  <select id="selectRecentReading" resultType="java.util.HashMap">
+    <!--
+      검침 화면 쪽 매퍼를 부르지 않고 tb_reading 을 여기서 바로 조인한다.
+      수용가 화면인데 검침 테이블을 읽는다. 13장에서 경계를 그을 때 이 조인이 걸린다.
+    -->
+    SELECT r.read_ym  AS "readYm",
+           r.meter_no AS "meterNo",
+           TO_CHAR(r.read_dt, 'YYYY-MM-DD') AS "readDtStr",
+           r.prev_idx AS "prevIdx",
+           r.curr_idx AS "currIdx",
+           r.use_ton  AS "useTon",
+           <!-- 오라클: DECODE(r.read_type_cd, '10', '정상', '20', '추정', '30', '불능', r.read_type_cd) -->
+           CASE r.read_type_cd
+             WHEN '10' THEN '정상'
+             WHEN '20' THEN '추정'
+             WHEN '30' THEN '불능'
+             ELSE r.read_type_cd
+           END AS "readTypeNm"
+      FROM tb_reading r
+     WHERE r.cust_no = #{custNo}
+     ORDER BY r.read_ym DESC
+    <!-- 오라클: 바깥에 한 번 더 감싸고 WHERE ROWNUM 으로 3건만 남겼다 -->
+     LIMIT 3
+  </select>
+</mapper>

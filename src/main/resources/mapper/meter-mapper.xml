@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  계량기 매퍼. 오라클에서 옮긴 SQL 이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+-->
+<mapper namespace="kr.go.waterbill.meter.MeterMapper">
+
+  <sql id="listWhere">
+    WHERE 1 = 1
+    <if test="useYn != null and useYn != ''">
+      AND m.use_yn = #{useYn}
+    </if>
+    <if test="meterNo != null and meterNo != ''">
+      AND m.meter_no LIKE #{meterNo} || '%'
+    </if>
+    <if test="custNo != null and custNo != ''">
+      AND m.cust_no = #{custNo}
+    </if>
+    <if test="custNm != null and custNm != ''">
+      AND c.cust_nm LIKE '%' || #{custNm} || '%'
+    </if>
+    <if test="areaCd != null and areaCd != ''">
+      AND c.area_cd = #{areaCd}
+    </if>
+    <if test='oldOnly != null and oldOnly == "Y"'>
+      <!-- 오라클: AND MONTHS_BETWEEN(SYSDATE, m.install_dt) / 12 >= 8 -->
+      AND EXTRACT(YEAR FROM AGE(CURRENT_DATE, m.install_dt)) <![CDATA[ >= ]]> 8
+    </if>
+  </sql>
+
+  <select id="selectListCount" parameterType="kr.go.waterbill.meter.MeterSearchVO"
+          resultType="int">
+    SELECT COUNT(*)
+      FROM tb_meter m
+      LEFT OUTER JOIN tb_cust c ON c.cust_no = m.cust_no
+    <include refid="listWhere"/>
+  </select>
+
+  <select id="selectList" parameterType="kr.go.waterbill.meter.MeterSearchVO"
+          resultType="kr.go.waterbill.meter.MeterVO">
+    SELECT m.meter_no,
+           m.cust_no,
+           m.caliber,
+           m.install_dt,
+           m.remove_dt,
+           m.last_idx,
+           m.use_yn,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           <!-- 오라클: c.addr || ' ' || c.addr_detail AS addr -->
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS addr,
+           TO_CHAR(m.install_dt, 'YYYY-MM-DD') AS install_dt_str,
+           TO_CHAR(m.remove_dt, 'YYYY-MM-DD')  AS remove_dt_str,
+           <!-- 오라클: TRUNC(MONTHS_BETWEEN(SYSDATE, m.install_dt) / 12) AS used_year -->
+           EXTRACT(YEAR FROM AGE(CURRENT_DATE, m.install_dt)) AS used_year
+      FROM tb_meter m
+      LEFT OUTER JOIN tb_cust c ON c.cust_no = m.cust_no
+      LEFT OUTER JOIN tb_area a ON a.area_cd = c.area_cd
+    <include refid="listWhere"/>
+     ORDER BY m.meter_no
+    <!-- 오라클: 바깥에 한 번 더 감싸고 WHERE rn BETWEEN ? AND ? 로 잘랐다 -->
+     LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="selectMeter" resultType="kr.go.waterbill.meter.MeterVO">
+    SELECT m.meter_no,
+           m.cust_no,
+           m.caliber,
+           m.install_dt,
+           m.remove_dt,
+           <!-- 오라클: NVL(m.last_idx, 0) -->
+           COALESCE(m.last_idx, 0) AS last_idx,
+           m.use_yn,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS addr,
+           TO_CHAR(m.install_dt, 'YYYY-MM-DD') AS install_dt_str,
+           TO_CHAR(m.remove_dt, 'YYYY-MM-DD')  AS remove_dt_str,
+           EXTRACT(YEAR FROM AGE(CURRENT_DATE, m.install_dt)) AS used_year
+      FROM tb_meter m
+      LEFT OUTER JOIN tb_cust c ON c.cust_no = m.cust_no
+      LEFT OUTER JOIN tb_area a ON a.area_cd = c.area_cd
+     WHERE m.meter_no = #{meterNo}
+  </select>
+
+  <insert id="mergeMeter" parameterType="kr.go.waterbill.meter.MeterVO">
+    <!--
+      오라클:
+        MERGE INTO tb_meter t
+        USING DUAL ON (t.meter_no = #{meterNo})
+        WHEN MATCHED THEN UPDATE SET t.cust_no = #{custNo}, t.caliber = #{caliber},
+             t.install_dt = #{installDt}, t.last_idx = #{lastIdx},
+             t.remove_dt = NULL, t.use_yn = 'Y'
+        WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
+      철거한 번호를 나중에 다시 다는 곳이 있어서 덮어쓰기로 만들었다.
+    -->
+    INSERT INTO tb_meter (meter_no, cust_no, caliber, install_dt, remove_dt, last_idx, use_yn)
+    VALUES (#{meterNo}, #{custNo}, #{caliber}, #{installDt}, NULL, #{lastIdx}, 'Y')
+    ON CONFLICT (meter_no) DO UPDATE
+       SET cust_no    = EXCLUDED.cust_no,
+           caliber    = EXCLUDED.caliber,
+           install_dt = EXCLUDED.install_dt,
+           remove_dt  = NULL,
+           last_idx   = EXCLUDED.last_idx,
+           use_yn     = 'Y'
+  </insert>
+
+  <update id="updateLastIdx">
+    UPDATE tb_meter
+       SET last_idx = #{lastIdx}
+     WHERE meter_no = #{meterNo}
+  </update>
+
+  <update id="updateRemove" parameterType="kr.go.waterbill.meter.MeterVO">
+    UPDATE tb_meter
+       SET remove_dt = COALESCE(#{removeDt}, CURRENT_DATE),
+           use_yn    = 'N'
+     WHERE meter_no = #{meterNo}
+  </update>
+
+  <insert id="insertHist" parameterType="kr.go.waterbill.meter.MeterHistVO">
+    <!-- 오라클: SEQ_METER_HIST.NEXTVAL 을 넣었다. 지금은 BIGSERIAL 이라 컬럼에서 뺐다 -->
+    INSERT INTO tb_meter_hist (
+      meter_no, old_meter_no, change_dt, old_idx, new_idx, reason_cd, reg_id
+    ) VALUES (
+      #{meterNo}, #{oldMeterNo},
+      <!-- 오라클: NVL(#{changeDt}, SYSDATE) -->
+      COALESCE(#{changeDt}, CURRENT_DATE),
+      #{oldIdx}, #{newIdx}, #{reasonCd}, #{regId}
+    )
+  </insert>
+
+  <select id="selectHistList" resultType="kr.go.waterbill.meter.MeterHistVO">
+    SELECT h.hist_seq,
+           h.meter_no,
+           h.old_meter_no,
+           h.change_dt,
+           h.old_idx,
+           h.new_idx,
+           h.reason_cd,
+           h.reg_id,
+           TO_CHAR(h.change_dt, 'YYYY-MM-DD') AS change_dt_str
+      FROM tb_meter_hist h
+     WHERE h.meter_no = #{meterNo}
+        OR h.old_meter_no = #{meterNo}
+     ORDER BY h.change_dt DESC, h.hist_seq DESC
+    <!-- 오라클: 바깥에서 ROWNUM 으로 10건만 남겼다 -->
+     LIMIT 10
+  </select>
+
+  <select id="selectOldMeterList" resultType="kr.go.waterbill.meter.MeterVO">
+    SELECT m.meter_no,
+           m.cust_no,
+           m.caliber,
+           m.install_dt,
+           m.last_idx,
+           c.cust_nm,
+           c.area_cd,
+           a.area_nm,
+           TO_CHAR(m.install_dt, 'YYYY-MM-DD') AS install_dt_str,
+           EXTRACT(YEAR FROM AGE(CURRENT_DATE, m.install_dt)) AS used_year
+      FROM tb_meter m
+      LEFT OUTER JOIN tb_cust c ON c.cust_no = m.cust_no
+      LEFT OUTER JOIN tb_area a ON a.area_cd = c.area_cd
+     WHERE m.use_yn = 'Y'
+       <!-- 오라클: AND TO_CHAR(m.install_dt, 'YYYY') <= #{baseYear} -->
+       AND EXTRACT(YEAR FROM m.install_dt) <![CDATA[ <= ]]> #{baseYear}
+     ORDER BY c.area_cd, m.install_dt
+  </select>
+</mapper>

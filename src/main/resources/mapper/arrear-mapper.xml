@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  미납·가산금·독촉 매퍼.
+
+  오라클 11g 에서 옮겼다. MERGE 와 MONTHS_BETWEEN 이 이 파일에 몰려 있어서
+  옮길 때 손이 가장 많이 간 곳이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+-->
+<mapper namespace="kr.go.waterbill.arrear.ArrearMapper">
+
+  <sql id="arrearWhere">
+    <where>
+      <if test="custNo != null and custNo != ''">
+        AND a.cust_no = #{custNo}
+      </if>
+      <if test="custNm != null and custNm != ''">
+        AND c.cust_nm LIKE '%' || #{custNm} || '%'
+      </if>
+      <if test="areaCd != null and areaCd != ''">
+        AND c.area_cd = #{areaCd}
+      </if>
+      <if test="statCd != null and statCd != ''">
+        AND a.stat_cd = #{statCd}
+      </if>
+      <if test="fromYm != null and fromYm != ''">
+        AND a.bill_ym &gt;= #{fromYm}
+      </if>
+      <if test="toYm != null and toYm != ''">
+        AND a.bill_ym &lt;= #{toYm}
+      </if>
+      <if test="overMonthFrom != null">
+        AND a.over_month &gt;= #{overMonthFrom}
+      </if>
+    </where>
+  </sql>
+
+  <select id="selectArrearList" parameterType="kr.go.waterbill.arrear.ArrearSearchVO"
+          resultType="kr.go.waterbill.arrear.ArrearVO">
+    SELECT a.bill_ym,
+           a.cust_no,
+           a.arrear_amt,
+           a.interest_amt,
+           a.over_month,
+           a.stat_cd,
+           a.upd_dt,
+           c.cust_nm,
+           <!-- 오라클: c.addr || ' ' || c.addr_detail (오라클은 NULL 을 빈 문자로 다뤘다) -->
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS addr,
+           c.mobile_no,
+           c.area_cd,
+           b.due_dt,
+           b.total_amt
+      FROM tb_arrear a
+      JOIN tb_cust c ON c.cust_no = a.cust_no
+      JOIN tb_bill b ON b.bill_ym = a.bill_ym AND b.cust_no = a.cust_no
+    <include refid="arrearWhere"/>
+     ORDER BY a.over_month DESC, a.bill_ym, a.cust_no
+    <!-- 오라클: SELECT * FROM ( SELECT a.*, ROWNUM rn FROM ( ... ) a ) WHERE rn &gt; #{offset} AND rn &lt;= #{offset} + #{size} -->
+     LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="selectArrearCount" parameterType="kr.go.waterbill.arrear.ArrearSearchVO"
+          resultType="int">
+    SELECT COUNT(*)
+      FROM tb_arrear a
+      JOIN tb_cust c ON c.cust_no = a.cust_no
+      JOIN tb_bill b ON b.bill_ym = a.bill_ym AND b.cust_no = a.cust_no
+    <include refid="arrearWhere"/>
+  </select>
+
+  <select id="selectArrear" resultType="kr.go.waterbill.arrear.ArrearVO">
+    SELECT a.bill_ym,
+           a.cust_no,
+           a.arrear_amt,
+           a.interest_amt,
+           a.over_month,
+           a.stat_cd,
+           a.upd_dt,
+           c.cust_nm,
+           c.mobile_no,
+           b.due_dt,
+           b.total_amt
+      FROM tb_arrear a
+      JOIN tb_cust c ON c.cust_no = a.cust_no
+      JOIN tb_bill b ON b.bill_ym = a.bill_ym AND b.cust_no = a.cust_no
+     WHERE a.bill_ym = #{billYm}
+       AND a.cust_no = #{custNo}
+  </select>
+
+  <select id="selectArrearByCust" resultType="kr.go.waterbill.arrear.ArrearVO">
+    SELECT a.bill_ym,
+           a.cust_no,
+           a.arrear_amt,
+           a.interest_amt,
+           a.over_month,
+           a.stat_cd,
+           b.due_dt
+      FROM tb_arrear a
+      JOIN tb_bill b ON b.bill_ym = a.bill_ym AND b.cust_no = a.cust_no
+     WHERE a.cust_no = #{custNo}
+       AND a.stat_cd = '10'
+     ORDER BY a.bill_ym
+  </select>
+
+  <!--
+    마감일이 지난 고지를 미납으로 넣는다. 매월 1일 배치가 부른다.
+    결손으로 처리한 건은 되살리지 않는다.
+  -->
+  <insert id="mergeArrearFromBill">
+    <!--
+      오라클: MERGE INTO tb_arrear t
+               USING (SELECT bill_ym, cust_no, total_amt, due_dt FROM tb_bill
+                       WHERE pay_stat_cd = '10' AND due_dt &lt; SYSDATE) s
+                  ON (t.bill_ym = s.bill_ym AND t.cust_no = s.cust_no)
+            WHEN MATCHED THEN UPDATE SET t.arrear_amt = s.total_amt
+            WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
+    -->
+    INSERT INTO tb_arrear (
+           bill_ym, cust_no, arrear_amt, interest_amt, over_month, stat_cd, upd_dt
+    )
+    SELECT b.bill_ym,
+           b.cust_no,
+           b.total_amt,
+           0,
+           <!-- 오라클: TRUNC(MONTHS_BETWEEN(SYSDATE, b.due_dt)) -->
+           (EXTRACT(YEAR FROM AGE(CURRENT_DATE, b.due_dt)) * 12
+            + EXTRACT(MONTH FROM AGE(CURRENT_DATE, b.due_dt)))::int,
+           '10',
+           CURRENT_TIMESTAMP
+      FROM tb_bill b
+     WHERE b.pay_stat_cd = '10'
+       <!-- 오라클: AND b.due_dt &lt; SYSDATE -->
+       AND b.due_dt &lt; CURRENT_DATE
+       AND b.bill_ym &lt;= #{baseYm}
+    ON CONFLICT (bill_ym, cust_no) DO UPDATE
+       SET arrear_amt = EXCLUDED.arrear_amt,
+           over_month = EXCLUDED.over_month,
+           stat_cd = CASE WHEN tb_arrear.stat_cd = '30' THEN '30' ELSE '10' END,
+           upd_dt = CURRENT_TIMESTAMP
+  </insert>
+
+  <!-- 미납 한 건. 수납을 취소해서 되살릴 때 쓴다 -->
+  <insert id="mergeArrear" parameterType="kr.go.waterbill.arrear.ArrearVO">
+    INSERT INTO tb_arrear (
+           bill_ym, cust_no, arrear_amt, interest_amt, over_month, stat_cd, upd_dt
+    ) VALUES (
+           #{billYm},
+           #{custNo},
+           #{arrearAmt},
+           <!-- 오라클: NVL(#{interestAmt}, 0) -->
+           COALESCE(#{interestAmt}, 0),
+           #{overMonth},
+           #{statCd},
+           CURRENT_TIMESTAMP
+    )
+    ON CONFLICT (bill_ym, cust_no) DO UPDATE
+       SET arrear_amt = EXCLUDED.arrear_amt,
+           over_month = EXCLUDED.over_month,
+           stat_cd = EXCLUDED.stat_cd,
+           upd_dt = CURRENT_TIMESTAMP
+  </insert>
+
+  <update id="updateArrearStat">
+    UPDATE tb_arrear
+       SET stat_cd = #{statCd},
+           <!-- 오라클: upd_dt = SYSDATE -->
+           upd_dt = CURRENT_TIMESTAMP
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </update>
+
+  <!-- 가산금 합계를 tb_arrear 에 다시 채운다. 산출 근거는 tb_arrear_interest 에 남는다 -->
+  <update id="updateArrearInterest">
+    UPDATE tb_arrear
+       <!-- 오라클: SET interest_amt = NVL((SELECT SUM(...) ...), 0) -->
+       SET interest_amt = COALESCE((SELECT SUM(i.interest_amt)
+                                      FROM tb_arrear_interest i
+                                     WHERE i.bill_ym = tb_arrear.bill_ym
+                                       AND i.cust_no = tb_arrear.cust_no), 0),
+           over_month = #{overMonth},
+           upd_dt = CURRENT_TIMESTAMP
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </update>
+
+  <!--
+    가산금 계산 대상. 마감일이 지났고 아직 정리되지 않은 미납이다.
+    상한 60개월은 자바 쪽에서 거른다. 조례가 바뀌면 그 값만 고치려고 그렇게 했다.
+  -->
+  <select id="selectInterestTargetList" resultType="kr.go.waterbill.arrear.ArrearVO">
+    SELECT a.bill_ym,
+           a.cust_no,
+           a.arrear_amt,
+           a.interest_amt,
+           a.over_month,
+           a.stat_cd,
+           b.due_dt,
+           c.cust_nm
+      FROM tb_arrear a
+      JOIN tb_bill b ON b.bill_ym = a.bill_ym AND b.cust_no = a.cust_no
+      JOIN tb_cust c ON c.cust_no = a.cust_no
+     WHERE a.stat_cd = '10'
+       <!-- 오라클: AND b.due_dt &lt; TO_DATE(#{calcYm} || '01', 'YYYYMMDD') — 문자열 연결은 같다 -->
+       AND b.due_dt &lt; TO_DATE(#{calcYm} || '01', 'YYYYMMDD')
+     ORDER BY a.bill_ym, a.cust_no
+  </select>
+
+  <insert id="insertInterest" parameterType="kr.go.waterbill.arrear.ArrearInterestVO">
+    <!--
+      오라클: MERGE INTO tb_arrear_interest t USING (SELECT ... FROM dual) s
+                 ON (t.bill_ym = s.bill_ym AND t.cust_no = s.cust_no AND t.calc_ym = s.calc_ym)
+              WHEN MATCHED THEN UPDATE SET t.interest_amt = #{interestAmt}
+              WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
+    -->
+    INSERT INTO tb_arrear_interest (
+           bill_ym, cust_no, calc_ym, base_amt, rate, interest_amt
+    ) VALUES (
+           #{billYm}, #{custNo}, #{calcYm}, #{baseAmt}, #{rate}, #{interestAmt}
+    )
+    ON CONFLICT (bill_ym, cust_no, calc_ym) DO UPDATE
+       SET base_amt = EXCLUDED.base_amt,
+           rate = EXCLUDED.rate,
+           interest_amt = EXCLUDED.interest_amt
+  </insert>
+
+  <select id="selectInterestList" resultType="kr.go.waterbill.arrear.ArrearInterestVO">
+    SELECT bill_ym, cust_no, calc_ym, base_amt, rate, interest_amt
+      FROM tb_arrear_interest
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+     ORDER BY calc_ym
+  </select>
+
+  <delete id="deleteInterest">
+    DELETE FROM tb_arrear_interest
+     WHERE bill_ym = #{billYm}
+       AND cust_no = #{custNo}
+  </delete>
+
+  <!--
+    독촉 대상. 수용가 한 사람의 미납을 합쳐 한 행으로 낸다.
+    고지연월별로 보내면 한 사람에게 문자가 여러 번 가서 민원이 들어온다.
+  -->
+  <select id="selectNoticeTargetList" parameterType="kr.go.waterbill.arrear.ArrearSearchVO"
+          resultType="kr.go.waterbill.arrear.ArrearNoticeVO">
+    SELECT a.cust_no,
+           c.cust_nm,
+           <!-- 오라클: c.addr || ' ' || c.addr_detail -->
+           c.addr || ' ' || COALESCE(c.addr_detail, '') AS addr,
+           c.mobile_no,
+           COUNT(*) AS arrear_cnt,
+           MAX(a.over_month) AS max_over_month,
+           <!-- 오라클: SUM(a.arrear_amt + NVL(a.interest_amt, 0)) -->
+           SUM(a.arrear_amt + COALESCE(a.interest_amt, 0)) AS total_amt
+      FROM tb_arrear a
+      JOIN tb_cust c ON c.cust_no = a.cust_no
+     WHERE a.stat_cd = '10'
+       AND c.use_yn = 'Y'
+    <if test="areaCd != null and areaCd != ''">
+       AND c.area_cd = #{areaCd}
+    </if>
+     GROUP BY a.cust_no, c.cust_nm, c.addr, c.addr_detail, c.mobile_no
+    HAVING MAX(a.over_month) &gt;= #{overMonthFrom}
+     ORDER BY a.cust_no
+  </select>
+
+  <!-- 오라클: INSERT INTO tb_arrear_notice (notice_seq, ...) VALUES (SEQ_ARREAR_NOTICE.NEXTVAL, ...) -->
+  <insert id="insertNotice" parameterType="kr.go.waterbill.arrear.ArrearNoticeVO"
+          useGeneratedKeys="true" keyProperty="noticeSeq" keyColumn="notice_seq">
+    INSERT INTO tb_arrear_notice (
+           cust_no, notice_dt, notice_cd, total_amt, send_yn
+    ) VALUES (
+           #{custNo},
+           #{noticeDt},
+           #{noticeCd},
+           #{totalAmt},
+           COALESCE(#{sendYn}, 'N')
+    )
+  </insert>
+
+  <select id="selectNoticeList" parameterType="kr.go.waterbill.arrear.ArrearSearchVO"
+          resultType="kr.go.waterbill.arrear.ArrearNoticeVO">
+    SELECT n.notice_seq,
+           n.cust_no,
+           n.notice_dt,
+           n.notice_cd,
+           n.total_amt,
+           n.send_yn,
+           c.cust_nm,
+           c.mobile_no,
+           <!-- 오라클: DECODE(n.notice_cd, '10', '1차 독촉', '20', '2차 독촉', '30', '단수 예고', n.notice_cd) -->
+           CASE n.notice_cd
+                WHEN '10' THEN '1차 독촉'
+                WHEN '20' THEN '2차 독촉'
+                WHEN '30' THEN '단수 예고'
+                ELSE n.notice_cd
+           END AS notice_nm
+      FROM tb_arrear_notice n
+      JOIN tb_cust c ON c.cust_no = n.cust_no
+    <where>
+      <if test="custNo != null and custNo != ''">
+        AND n.cust_no = #{custNo}
+      </if>
+      <if test="custNm != null and custNm != ''">
+        AND c.cust_nm LIKE '%' || #{custNm} || '%'
+      </if>
+      <if test="noticeCd != null and noticeCd != ''">
+        AND n.notice_cd = #{noticeCd}
+      </if>
+      <if test="sendYn != null and sendYn != ''">
+        AND n.send_yn = #{sendYn}
+      </if>
+      <if test="areaCd != null and areaCd != ''">
+        AND c.area_cd = #{areaCd}
+      </if>
+    </where>
+     ORDER BY n.notice_seq DESC
+     LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="selectNoticeCount" parameterType="kr.go.waterbill.arrear.ArrearSearchVO"
+          resultType="int">
+    SELECT COUNT(*)
+      FROM tb_arrear_notice n
+      JOIN tb_cust c ON c.cust_no = n.cust_no
+    <where>
+      <if test="custNo != null and custNo != ''">
+        AND n.cust_no = #{custNo}
+      </if>
+      <if test="custNm != null and custNm != ''">
+        AND c.cust_nm LIKE '%' || #{custNm} || '%'
+      </if>
+      <if test="noticeCd != null and noticeCd != ''">
+        AND n.notice_cd = #{noticeCd}
+      </if>
+      <if test="sendYn != null and sendYn != ''">
+        AND n.send_yn = #{sendYn}
+      </if>
+      <if test="areaCd != null and areaCd != ''">
+        AND c.area_cd = #{areaCd}
+      </if>
+    </where>
+  </select>
+
+  <select id="selectNotice" resultType="kr.go.waterbill.arrear.ArrearNoticeVO">
+    SELECT n.notice_seq,
+           n.cust_no,
+           n.notice_dt,
+           n.notice_cd,
+           n.total_amt,
+           n.send_yn,
+           c.cust_nm,
+           c.mobile_no
+      FROM tb_arrear_notice n
+      JOIN tb_cust c ON c.cust_no = n.cust_no
+     WHERE n.notice_seq = #{noticeSeq}
+  </select>
+
+  <update id="updateNoticeSend">
+    UPDATE tb_arrear_notice
+       SET send_yn = 'Y'
+     WHERE notice_seq = #{noticeSeq}
+  </update>
+</mapper>

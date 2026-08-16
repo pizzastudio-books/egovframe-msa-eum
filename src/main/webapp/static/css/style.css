@@ -1,0 +1,492 @@
+@charset "UTF-8";
+/* ------------------------------------------------------------------
+ * 상수도 요금관리 시스템 공통 스타일
+ *
+ * 2013-04 개통 때 만들고 그 뒤로 계속 덧붙였다. 1024 해상도를 기준으로 잡아
+ * 본문 폭이 1000px 로 고정되어 있다. 휴대폰에서는 옆으로 밀어서 본다.
+ * 검침원이 현장에서 쓰는 화면도 이 폭 그대로다.
+ *
+ * 아래쪽에 연도별로 덧붙인 구역이 있다. 지운 규칙은 거의 없고 새로 쌓기만 했다.
+ * ------------------------------------------------------------------ */
+
+/* ── 기본 ────────────────────────────────────────────────────── */
+
+* { margin: 0; padding: 0; }
+
+body {
+    font-family: "돋움", Dotum, "굴림", Gulim, AppleGothic, sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #333333;
+    background-color: #e9edf3;
+}
+
+a { color: #1b4f9c; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+ul, ol { list-style: none; }
+img { border: 0; vertical-align: middle; }
+table { border-collapse: collapse; border-spacing: 0; }
+input, select, textarea, button {
+    font-family: "돋움", Dotum, sans-serif;
+    font-size: 12px;
+    vertical-align: middle;
+}
+input[type=text], input[type=password], select {
+    height: 20px;
+    border: 1px solid #a9b4c4;
+    padding: 1px 3px;
+    background-color: #ffffff;
+}
+input[readonly] { background-color: #f0f0f0; }
+
+/* IE8 에서 float 을 쓴 구역 다음 줄이 무너져서 2014년에 넣었다 */
+.clear:after { content: ""; display: block; clear: both; }
+.clear { *zoom: 1; }
+
+/* ── 전체 틀 ─────────────────────────────────────────────────── */
+
+#wrap {
+    width: 1000px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-left: 1px solid #c8d0dc;
+    border-right: 1px solid #c8d0dc;
+}
+
+#header {
+    height: 46px;
+    background-color: #1b4f9c;
+    border-bottom: 3px solid #0f3b78;
+    position: relative;
+}
+#header h1.logo {
+    float: left;
+    padding: 13px 0 0 14px;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+#header h1.logo a { color: #ffffff; }
+#header h1.logo a:hover { text-decoration: none; }
+
+#header .user {
+    float: right;
+    padding: 14px 12px 0 0;
+    color: #cfdcf0;
+}
+#header .user .today { margin-right: 10px; }
+#header .user .name { color: #ffffff; font-weight: bold; }
+#header .user .role { margin-right: 10px; }
+#header .user .anon-mark { color: #cfdcf0; }
+#header .user a.btn-top {
+    display: inline-block;
+    height: 17px;
+    line-height: 17px;
+    padding: 0 7px;
+    margin-left: 3px;
+    background-color: #143d7a;
+    border: 1px solid #4a76b8;
+    color: #ffffff;
+}
+#header .user a.btn-top:hover { background-color: #0f2f60; text-decoration: none; }
+
+#container { min-height: 520px; }
+#container:after { content: ""; display: block; clear: both; }
+
+/* ── 왼쪽 메뉴 ───────────────────────────────────────────────── */
+
+#lnb {
+    float: left;
+    width: 150px;
+    min-height: 520px;
+    background-color: #f2f5fa;
+    border-right: 1px solid #ccd5e2;
+    padding-bottom: 20px;
+}
+#lnb p.lnb-title {
+    height: 26px;
+    line-height: 26px;
+    padding-left: 12px;
+    background-color: #dde5f0;
+    border-bottom: 1px solid #ccd5e2;
+    font-weight: bold;
+    color: #1b4f9c;
+}
+#lnb ul { margin-bottom: 12px; }
+#lnb ul li { border-bottom: 1px solid #e2e8f1; }
+#lnb ul li a {
+    display: block;
+    height: 28px;
+    line-height: 28px;
+    padding-left: 18px;
+    color: #333333;
+}
+#lnb ul li a:before { content: "· "; color: #7f95b5; }
+#lnb ul li a:hover { background-color: #e6ecf6; text-decoration: none; }
+#lnb ul li.on a { background-color: #1b4f9c; color: #ffffff; font-weight: bold; }
+
+#lnb .lnb-notice {
+    margin: 0 8px;
+    padding: 6px 8px;
+    border: 1px solid #d9c9a0;
+    background-color: #fdf8ea;
+    color: #7a6520;
+    line-height: 1.6;
+}
+
+/* ── 본문 ────────────────────────────────────────────────────── */
+
+#content {
+    margin-left: 151px;
+    padding: 14px 16px 30px 16px;
+}
+
+.path {
+    text-align: right;
+    color: #888888;
+    margin-bottom: 6px;
+}
+
+h2.title {
+    height: 24px;
+    line-height: 24px;
+    margin-bottom: 8px;
+    padding-left: 14px;
+    font-size: 14px;
+    color: #1b4f9c;
+    letter-spacing: -1px;
+    border-bottom: 1px solid #c8d0dc;
+}
+h2.title:before { content: "■ "; color: #2b6cb0; }
+h3.sub-title {
+    margin: 14px 0 5px 0;
+    font-size: 12px;
+    color: #24528e;
+}
+h3.sub-title:before { content: "▪ "; }
+
+/* ── 조회 조건 ───────────────────────────────────────────────── */
+
+table.search {
+    width: 100%;
+    border-top: 2px solid #1b4f9c;
+    border-bottom: 1px solid #c8d0dc;
+    background-color: #f7f9fc;
+    margin-bottom: 8px;
+}
+table.search th {
+    width: 90px;
+    padding: 5px 8px;
+    text-align: left;
+    font-weight: normal;
+    color: #24528e;
+    background-color: #eef2f8;
+    border: 1px solid #dfe5ee;
+}
+table.search td {
+    padding: 5px 8px;
+    border: 1px solid #dfe5ee;
+}
+table.search td .gap { display: inline-block; width: 8px; }
+
+.search-btn { text-align: center; padding: 6px 0 10px 0; }
+
+/* ── 목록 표 ─────────────────────────────────────────────────── */
+
+.list-info {
+    padding: 3px 0 5px 0;
+    color: #555555;
+}
+.list-info strong { color: #c0392b; }
+.list-info .right { float: right; }
+
+table.grid {
+    width: 100%;
+    border-top: 2px solid #1b4f9c;
+}
+table.grid th {
+    height: 26px;
+    padding: 3px 4px;
+    color: #24528e;
+    background-color: #e8eff8;
+    border: 1px solid #c3cfe0;
+    font-weight: bold;
+    white-space: nowrap;
+}
+table.grid td {
+    height: 24px;
+    padding: 3px 5px;
+    border: 1px solid #d7dfea;
+    text-align: center;
+}
+table.grid td.left { text-align: left; }
+table.grid td.num { text-align: right; padding-right: 6px; }
+table.grid tbody tr:hover td { background-color: #f4f8fd; }
+table.grid tr.odd td { background-color: #fbfcfe; }
+table.grid td.empty {
+    height: 60px;
+    color: #888888;
+    background-color: #fcfcfc;
+}
+
+/* 상태 글자색. 코드값이 늘 때마다 규칙을 덧붙였다 */
+.stat-10 { color: #c0392b; }   /* 미납 */
+.stat-20 { color: #1b6b3a; }   /* 수납 */
+.stat-30 { color: #888888; }   /* 취소 */
+.stat-err { color: #c0392b; font-weight: bold; }
+
+/* ── 상세 표 ─────────────────────────────────────────────────── */
+
+table.view {
+    width: 100%;
+    border-top: 2px solid #1b4f9c;
+    margin-bottom: 10px;
+}
+table.view th {
+    width: 120px;
+    height: 26px;
+    padding: 4px 8px;
+    text-align: left;
+    color: #24528e;
+    background-color: #eef2f8;
+    border: 1px solid #d7dfea;
+    font-weight: normal;
+}
+table.view td {
+    padding: 4px 8px;
+    border: 1px solid #d7dfea;
+}
+table.view td.num { text-align: right; }
+.req { color: #c0392b; }
+
+/* ── 단추 ────────────────────────────────────────────────────── */
+
+.btn-area { padding: 10px 0; text-align: center; }
+.btn-area.right { text-align: right; }
+
+.btn, a.btn {
+    display: inline-block;
+    height: 22px;
+    line-height: 22px;
+    padding: 0 12px;
+    margin: 0 1px;
+    border: 1px solid #7f8fa6;
+    background-color: #f0f2f5;
+    color: #333333;
+    cursor: pointer;
+}
+.btn:hover, a.btn:hover { background-color: #e2e6ec; text-decoration: none; }
+
+.btn-blue, a.btn-blue {
+    border-color: #1b4f9c;
+    background-color: #2b6cb0;
+    color: #ffffff;
+}
+.btn-blue:hover, a.btn-blue:hover { background-color: #1b4f9c; }
+
+.btn-red, a.btn-red {
+    border-color: #97281c;
+    background-color: #c0392b;
+    color: #ffffff;
+}
+.btn-red:hover, a.btn-red:hover { background-color: #97281c; }
+
+.btn-s { height: 19px; line-height: 19px; padding: 0 6px; }
+
+/* ── 쪽 이동 ─────────────────────────────────────────────────── */
+
+.paging {
+    padding: 12px 0 4px 0;
+    text-align: center;
+}
+.paging a, .paging strong {
+    display: inline-block;
+    min-width: 18px;
+    height: 19px;
+    line-height: 19px;
+    padding: 0 4px;
+    margin: 0 1px;
+    border: 1px solid #c3cfe0;
+    background-color: #ffffff;
+    color: #555555;
+}
+.paging strong {
+    border-color: #1b4f9c;
+    background-color: #1b4f9c;
+    color: #ffffff;
+}
+.paging a:hover { background-color: #eef2f8; text-decoration: none; }
+
+/* ── 알림 글 ─────────────────────────────────────────────────── */
+
+.msg {
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    border: 1px solid #cddaea;
+    background-color: #f3f7fc;
+    color: #24528e;
+}
+.error {
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    border: 1px solid #e2b6b0;
+    background-color: #fdf3f2;
+    color: #c0392b;
+}
+.guide { color: #888888; padding: 4px 0; }
+
+/* ── 로그인 화면 ─────────────────────────────────────────────── */
+
+.login-box {
+    width: 340px;
+    margin: 120px auto;
+    padding: 26px 30px 30px 30px;
+    background-color: #ffffff;
+    border: 1px solid #c8d0dc;
+    border-top: 3px solid #1b4f9c;
+}
+.login-box h1 {
+    font-size: 16px;
+    color: #1b4f9c;
+    text-align: center;
+    letter-spacing: -1px;
+    padding-bottom: 16px;
+}
+.login-box label { display: block; padding: 3px 0; }
+.login-box input[type=text], .login-box input[type=password] {
+    width: 200px;
+    height: 22px;
+    float: right;
+}
+.login-box label:after { content: ""; display: block; clear: both; }
+.login-box button {
+    width: 100%;
+    height: 30px;
+    margin-top: 12px;
+    border: 1px solid #1b4f9c;
+    background-color: #2b6cb0;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+}
+.login-box .anon {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dotted #c8d0dc;
+    color: #666666;
+    text-align: center;
+}
+
+/* ── 바닥 ────────────────────────────────────────────────────── */
+
+#footer {
+    clear: both;
+    padding: 10px 14px;
+    border-top: 1px solid #c8d0dc;
+    background-color: #f7f8fa;
+    color: #888888;
+    line-height: 1.7;
+}
+#footer .org { color: #555555; }
+#footer .host { color: #b0b0b0; }
+
+/* ── 달력 (common.js 가 그린다) ──────────────────────────────── */
+
+.calendar {
+    display: none;
+    position: absolute;
+    z-index: 100;
+    width: 182px;
+    background-color: #ffffff;
+    border: 1px solid #1b4f9c;
+    padding: 3px;
+}
+.calendar .cal-head {
+    height: 20px;
+    line-height: 20px;
+    background-color: #eef2f8;
+    text-align: center;
+    font-weight: bold;
+    color: #24528e;
+}
+.calendar .cal-head a { padding: 0 6px; }
+.calendar table { width: 100%; }
+.calendar th {
+    height: 18px;
+    font-weight: normal;
+    color: #555555;
+    border-bottom: 1px solid #dfe5ee;
+}
+.calendar td {
+    height: 20px;
+    text-align: center;
+    cursor: pointer;
+}
+.calendar td:hover { background-color: #eef2f8; }
+.calendar td.sun, .calendar th.sun { color: #c0392b; }
+.calendar td.sat, .calendar th.sat { color: #1b4f9c; }
+.calendar td.today { border: 1px solid #2b6cb0; }
+.calendar td.blank { cursor: default; }
+.calendar td.blank:hover { background-color: #ffffff; }
+
+/* ── 2019년에 덧붙임 — 첨부 파일 ─────────────────────────────── */
+
+.attach-list li {
+    padding: 2px 0 2px 14px;
+}
+.attach-list li:before { content: "◇ "; color: #7f95b5; }
+.attach-list li .size { color: #999999; }
+.photo-box {
+    display: inline-block;
+    width: 160px;
+    margin: 4px;
+    text-align: center;
+    border: 1px solid #d7dfea;
+    padding: 4px;
+}
+.photo-box img { width: 150px; }
+.photo-box .cap { color: #777777; }
+
+/* ── 2015년에 덧붙임 — 공통 조각을 안 쓰는 화면 ─────────────────
+ *
+ * 화면을 급하게 만들 때 common/header.jsp 를 가져다 쓰지 않고 화면 안에
+ * <html><head> 를 직접 적은 것이 여럿이다. 그런 화면은 #wrap · #content 가
+ * 없어서 위쪽 규칙이 하나도 안 걸린다. 최소한 표와 제목은 같아 보이게
+ * 이름 없는 태그에도 값을 정해 두었다.
+ * ------------------------------------------------------------------ */
+
+h1 {
+    font-size: 15px;
+    color: #1b4f9c;
+    letter-spacing: -1px;
+    padding: 12px 0 8px 0;
+}
+.page-title {
+    font-size: 15px;
+    color: #1b4f9c;
+    letter-spacing: -1px;
+    padding: 12px 0 8px 0;
+    border-bottom: 1px solid #c8d0dc;
+    margin-bottom: 8px;
+}
+
+table th, table td {
+    border: 1px solid #d7dfea;
+    padding: 3px 5px;
+}
+table th {
+    background-color: #e8eff8;
+    color: #24528e;
+}
+form label { display: inline-block; margin-right: 8px; padding: 2px 0; }
+form { margin-bottom: 8px; }
+
+/* ── 2020년에 덧붙임 — 고지서 인쇄 ──────────────────────────── */
+
+@media print {
+    #header, #lnb, #footer, .search, .btn-area, .paging { display: none; }
+    #wrap { width: auto; border: 0; }
+    #content { margin-left: 0; padding: 0; }
+    table.grid th { background-color: #ffffff; }
+}

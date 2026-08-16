@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.waterbill.external.SmsLogMapper">
+
+  <insert id="insertSmsLog" parameterType="kr.go.waterbill.external.SmsLogVO">
+    <!-- 오라클: INSERT INTO tb_sms_log (sms_seq, ...) VALUES (SEQ_SMS_LOG.NEXTVAL, ..., SYSDATE, ...) -->
+    INSERT INTO tb_sms_log (
+      cust_no, mobile_no, msg, send_dt, result_cd
+    ) VALUES (
+      #{custNo}, #{mobileNo}, #{msg}, CURRENT_TIMESTAMP, #{resultCd}
+    )
+  </insert>
+
+  <select id="selectByCust" resultType="kr.go.waterbill.external.SmsLogVO">
+    <!-- 오라클: SELECT * FROM ( SELECT ... ORDER BY send_dt DESC ) WHERE ROWNUM <= #{limitCnt} -->
+    SELECT sms_seq, cust_no, mobile_no, msg, send_dt, result_cd
+      FROM tb_sms_log
+     WHERE cust_no = #{custNo}
+     ORDER BY send_dt DESC
+     LIMIT #{limitCnt}
+  </select>
+
+  <select id="selectTodayCount" resultType="int">
+    <!-- 오라클: WHERE send_dt >= TRUNC(SYSDATE) -->
+    SELECT COUNT(*)
+      FROM tb_sms_log
+     WHERE send_dt >= DATE_TRUNC('day', CURRENT_TIMESTAMP)
+  </select>
+</mapper>

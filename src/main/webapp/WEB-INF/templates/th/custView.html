@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+  수용가 상세 화면.
+
+  2021-06 에 화면을 타임리프로 옮기는 일을 시작하면서 처음 만든 것이다.
+  수용가 상세와 고지 상세 2개까지 만들고 담당자가 바뀌면서 중단됐다.
+  나머지 화면은 아직 JSP 다. 그래서 이 화면만 생김새가 조금 다르다.
+
+  다른 점을 알아 두어야 한다.
+   - header.jsp · nav.jsp 를 쓰지 않는다. 타임리프 쪽에는 공통 조각을 안 만들었다.
+     왼쪽 메뉴가 없어서 목록으로 돌아가려면 아래 단추를 눌러야 한다.
+   - 표 모양을 아래 style 에서 다시 정했다. 파란 표 대신 회색 표로 보인다.
+   - 날짜를 2019.08.25 로 보인다. JSP 화면은 2019-08-25 다.
+   - 계좌번호를 가리지 않고 그대로 보인다. JSP 화면은 뒤 4글자만 보인다.
+     옮기면서 빠뜨린 것이고 아직 그대로다.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="'수용가 상세 - ' + ${cust.custNm}">수용가 상세</title>
+  <link rel="stylesheet" th:href="@{/static/css/style.css}">
+  <style>
+    /* 2021년에 이 화면만 쓰려고 다시 정한 값이다 */
+    body { background-color: #ffffff; }
+    .page { width: 940px; margin: 0 auto; padding: 16px; }
+    .page-top {
+      border-bottom: 2px solid #555555;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .page-top h2 { font-size: 16px; color: #333333; }
+    .page-top .who { float: right; color: #777777; font-size: 12px; }
+    table.th-view { width: 100%; border-top: 1px solid #999999; margin-bottom: 16px; }
+    table.th-view th {
+      width: 120px; padding: 6px 10px; text-align: left; font-weight: normal;
+      background-color: #f4f4f4; border-bottom: 1px solid #dddddd; color: #555555;
+    }
+    table.th-view td { padding: 6px 10px; border-bottom: 1px solid #dddddd; }
+    table.th-list { width: 100%; border-top: 1px solid #999999; margin-bottom: 16px; }
+    table.th-list th {
+      padding: 6px 4px; background-color: #f4f4f4; border-bottom: 1px solid #dddddd;
+      color: #555555; font-weight: normal;
+    }
+    table.th-list td {
+      padding: 5px 4px; border-bottom: 1px solid #eeeeee; text-align: center;
+    }
+    table.th-list td.num { text-align: right; }
+    .th-btn {
+      padding: 5px 16px; border: 1px solid #999999; background-color: #fafafa;
+      border-radius: 3px; cursor: pointer;
+    }
+    .th-btn-main { border-color: #2b6cb0; background-color: #2b6cb0; color: #ffffff; }
+    .th-foot { padding: 14px 0; text-align: center; }
+    .off { color: #c0392b; }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="page-top">
+    <span class="who" th:text="${session.loginUser != null} ? ${session.loginUser.userNm} + ' 님' : ''">직원</span>
+    <h2>수용가 상세</h2>
+  </div>
+
+  <table class="th-view">
+    <tr>
+      <th>수용가 번호</th>
+      <td th:text="${cust.custNo}">000000000000</td>
+      <th>수용가 명</th>
+      <td th:text="${cust.custNm}">홍길동</td>
+    </tr>
+    <tr>
+      <th>급수구역</th>
+      <td th:text="${cust.areaNm} + ' (' + ${cust.areaCd} + ')'">중앙동 (A00101)</td>
+      <th>용도</th>
+      <td th:text="${cust.useTypeNm}">가정용</td>
+    </tr>
+    <tr>
+      <th>주소</th>
+      <td colspan="3" th:text="${cust.addr} + ' ' + (${cust.addrDetail} ?: '')">
+        ○○시 중앙로 1
+      </td>
+    </tr>
+    <tr>
+      <th>전화</th>
+      <td th:text="${cust.telNo}">000-000-0000</td>
+      <th>휴대전화</th>
+      <td th:text="${cust.mobileNo}">000-0000-0000</td>
+    </tr>
+    <tr>
+      <th>세대원 수</th>
+      <td th:text="${cust.familyCnt} + ' 명'">3 명</td>
+      <th>자동이체 계좌</th>
+      <!-- 옮기면서 가리는 처리를 빠뜨렸다. 계좌번호가 그대로 보인다 -->
+      <td th:text="${cust.accountNo}">000-00-000000</td>
+    </tr>
+    <tr>
+      <th>급수 개시일</th>
+      <td th:text="${#dates.format(cust.openDt, 'yyyy.MM.dd')}">2013.04.01</td>
+      <th>사용 여부</th>
+      <td>
+        <span th:if="${cust.useYn == 'Y'}">사용</span>
+        <span th:unless="${cust.useYn == 'Y'}" class="off">중지</span>
+        <span th:if="${cust.closeDt != null}"
+              th:text="' (' + ${#dates.format(cust.closeDt, 'yyyy.MM.dd')} + ' 폐전)'"></span>
+      </td>
+    </tr>
+  </table>
+
+  <h3>계량기</h3>
+  <table class="th-list">
+    <tr>
+      <th>계량기 번호</th>
+      <th>구경</th>
+      <th>설치일</th>
+      <th>마지막 지침</th>
+      <th>사용 여부</th>
+    </tr>
+    <tr th:each="meter : ${meterList}">
+      <td th:text="${meter.meterNo}">0000000000000000</td>
+      <td th:text="${meter.caliber} + ' mm'">15 mm</td>
+      <td th:text="${#dates.format(meter.installDt, 'yyyy.MM.dd')}">2013.04.01</td>
+      <td class="num" th:text="${#numbers.formatInteger(meter.lastIdx, 1, 'COMMA')}">1,204</td>
+      <td th:text="${meter.useYn == 'Y'} ? '사용' : '철거'">사용</td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(meterList)}">
+      <td colspan="5">계량기가 없습니다.</td>
+    </tr>
+  </table>
+
+  <h3>최근 검침</h3>
+  <table class="th-list">
+    <tr>
+      <th>검침 연월</th>
+      <th>검침일</th>
+      <th>전월 지침</th>
+      <th>당월 지침</th>
+      <th>사용량</th>
+      <th>검침 구분</th>
+    </tr>
+    <tr th:each="reading : ${readingList}">
+      <td th:text="${reading.readYm}">201908</td>
+      <td th:text="${#dates.format(reading.readDt, 'yyyy.MM.dd')}">2019.08.25</td>
+      <td class="num" th:text="${#numbers.formatInteger(reading.prevIdx, 1, 'COMMA')}">1,180</td>
+      <td class="num" th:text="${#numbers.formatInteger(reading.currIdx, 1, 'COMMA')}">1,204</td>
+      <td class="num" th:text="${#numbers.formatInteger(reading.useTon, 1, 'COMMA')} + ' 톤'">24 톤</td>
+      <td th:text="${reading.readTypeNm}">정상</td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(readingList)}">
+      <td colspan="6">검침 내역이 없습니다.</td>
+    </tr>
+  </table>
+
+  <div class="th-foot">
+    <!-- 목록은 아직 JSP 화면이다 -->
+    <button type="button" class="th-btn th-btn-main"
+            th:onclick="'location.href=\'' + @{/cust/list} + '\''">목록으로</button>
+    <button type="button" class="th-btn"
+            th:onclick="'location.href=\'' + @{/cust/form(custNo=${cust.custNo})} + '\''">수정하기</button>
+  </div>
+
+</div>
+
+</body>
+</html>

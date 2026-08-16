@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  검침 계획과 마감 SQL.
+
+  계획을 만드는 SQL 이 오라클 MERGE 였다. PostgreSQL 로 옮기면서 INSERT ... ON CONFLICT 로
+  바꿨다. 원래 문장은 주석으로 남겼다.
+-->
+<mapper namespace="kr.go.waterbill.reading.ReadingPlanMapper">
+
+  <select id="selectPlanList" resultType="kr.go.waterbill.reading.ReadingPlanVO">
+    SELECT p.plan_ym,
+           p.area_cd,
+           p.plan_dt,
+           p.reader_id,
+           p.target_cnt,
+           p.done_cnt,
+           p.close_yn,
+           p.close_dt,
+           a.area_nm,
+           <!-- 오라클: NVL(u.user_nm, p.reader_id) -->
+           COALESCE(u.user_nm, p.reader_id) AS reader_nm
+      FROM tb_reading_plan p
+      JOIN tb_area a ON a.area_cd = p.area_cd
+      LEFT JOIN tb_user u ON u.user_id = p.reader_id
+     WHERE p.plan_ym = #{planYm}
+    <if test="areaCd != null and areaCd != ''">
+       AND p.area_cd = #{areaCd}
+    </if>
+     ORDER BY p.area_cd
+  </select>
+
+  <select id="selectPlan" resultType="kr.go.waterbill.reading.ReadingPlanVO">
+    SELECT p.plan_ym,
+           p.area_cd,
+           p.plan_dt,
+           p.reader_id,
+           p.target_cnt,
+           p.done_cnt,
+           p.close_yn,
+           p.close_dt,
+           a.area_nm
+      FROM tb_reading_plan p
+      JOIN tb_area a ON a.area_cd = p.area_cd
+     WHERE p.plan_ym = #{planYm}
+       AND p.area_cd = #{areaCd}
+  </select>
+
+  <!--
+    화면을 열었을 때 처음 보여 줄 연월.
+    25일 배치가 돌기 전에는 이번 달 계획이 없다. 그때는 지난달을 보여 준다.
+  -->
+  <select id="selectDefaultPlanYm" resultType="string">
+    <!-- 오라클: SELECT NVL(MAX(plan_ym), #{thisYm}) FROM tb_reading_plan WHERE ... -->
+    SELECT COALESCE(MAX(plan_ym), #{thisYm})
+      FROM tb_reading_plan
+     WHERE plan_ym &lt;= #{thisYm}
+  </select>
+
+  <!--
+    계획 만들기. 매월 25일 새벽 배치가 부른다.
+    이미 있는 연월·구역이면 예정일과 검침원, 대상 수만 고친다. 마감한 구역은 건드리지 않는다.
+  -->
+  <insert id="mergePlan" parameterType="kr.go.waterbill.reading.ReadingPlanVO">
+    <!--
+      오라클:
+      MERGE INTO tb_reading_plan p
+      USING DUAL ON (p.plan_ym = #{planYm} AND p.area_cd = #{areaCd})
+      WHEN MATCHED THEN UPDATE SET p.plan_dt = #{planDt}, ...
+      WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
+    -->
+    INSERT INTO tb_reading_plan (
+           plan_ym, area_cd, plan_dt, reader_id, target_cnt, done_cnt, close_yn)
+    VALUES (#{planYm}, #{areaCd}, #{planDt}, #{readerId}, #{targetCnt}, 0, 'N')
+        ON CONFLICT (plan_ym, area_cd) DO UPDATE
+       SET plan_dt = EXCLUDED.plan_dt,
+           reader_id = EXCLUDED.reader_id,
+           target_cnt = EXCLUDED.target_cnt
+     WHERE tb_reading_plan.close_yn = 'N'
+  </insert>
+
+  <!-- 대상 수와 처리 수를 다시 센다. 검침이 한 건 들어올 때마다 돈다 -->
+  <update id="updatePlanCount">
+    UPDATE tb_reading_plan
+       SET target_cnt = (SELECT COUNT(*)
+                           FROM tb_cust c
+                          WHERE c.area_cd = tb_reading_plan.area_cd
+                            AND c.use_yn = 'Y'),
+           done_cnt = (SELECT COUNT(*)
+                         FROM tb_reading r
+                         JOIN tb_cust c ON c.cust_no = r.cust_no
+                        WHERE r.read_ym = tb_reading_plan.plan_ym
+                          AND c.area_cd = tb_reading_plan.area_cd)
+     WHERE plan_ym = #{planYm}
+       AND area_cd = #{areaCd}
+  </update>
+
+  <update id="updatePlanClose">
+    <!-- 오라클: SET close_yn = 'Y', close_dt = SYSDATE -->
+    UPDATE tb_reading_plan
+       SET close_yn = 'Y',
+           close_dt = CURRENT_TIMESTAMP
+     WHERE plan_ym = #{planYm}
+       AND area_cd = #{areaCd}
+       AND close_yn = 'N'
+  </update>
+
+  <!--
+    배치가 다음 달 계획을 만들 때 쓴다.
+    예정일은 구역에 적힌 검침일(read_day)로 만든다. 31일이 없는 달은 여기서 날짜 오류가 난다.
+    2017년 2월에 실제로 났고, 그때는 구역 데이터를 손으로 고쳤다.
+  -->
+  <select id="selectAreaList" resultType="kr.go.waterbill.reading.ReadingPlanVO">
+    SELECT #{planYm} AS plan_ym,
+           a.area_cd,
+           a.area_nm,
+           <!-- 오라클: NVL(a.reader_id, 'NONE') -->
+           COALESCE(a.reader_id, 'NONE') AS reader_id,
+           <!-- 오라클: TO_DATE(#{planYm} || LPAD(a.read_day, 2, '0'), 'YYYYMMDD') -->
+           TO_DATE(#{planYm} || LPAD(a.read_day::text, 2, '0'), 'YYYYMMDD') AS plan_dt,
+           (SELECT COUNT(*)
+              FROM tb_cust c
+             WHERE c.area_cd = a.area_cd
+               AND c.use_yn = 'Y') AS target_cnt
+      FROM tb_area a
+     WHERE a.use_yn = 'Y'
+     ORDER BY a.area_cd
+  </select>
+</mapper>
