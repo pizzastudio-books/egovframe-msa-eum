@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: waterbill
-          image: waterbill:1.0.0
+          image: waterbill:1.0.2
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           env:
@@ -34,6 +34,12 @@ spec:
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_GOV_URL}}
             - name: EXTERNAL_SMS_URL
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_SMS_URL}}
+            - name: SESSION_HOST
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_HOST}}
+            - name: SESSION_PORT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_PORT}}
+            - name: SESSION_TIMEOUT_SECONDS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_TIMEOUT_SECONDS}}
             - name: CATALINA_OPTS
               value: >-
                 -Djava.library.path=/opt/sign/lib
@@ -45,6 +51,9 @@ spec:
                 -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
                 -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
                 -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
+                -Dsession.host=$(SESSION_HOST)
+                -Dsession.port=$(SESSION_PORT)
+                -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
           # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
           # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.

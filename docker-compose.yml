@@ -1,4 +1,4 @@
-# 이음이 아니라 상수도 요금관리 시스템을 컨테이너로 실행한다 (6.6).
+# 상수도 요금관리 시스템을 컨테이너로 실행한다 (2.3절).
 #
 # 컨테이너 하나만 실행하면 데이터베이스에 못 붙는다. 두 개를 같은 망에 놓고
 # 이름으로 부르게 한다.
@@ -24,11 +24,24 @@ services:
       timeout: 3s
       retries: 20
 
+  # 세션 저장소. 10.3절에서 넣었다. 파드가 2개 이상이면 세션을 밖에 둬야 한다.
+  session:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory", "128mb",
+              "--maxmemory-policy", "volatile-ttl", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   app:
     image: waterbill:1.0.0
     build: .
     depends_on:
       db:
+        condition: service_healthy
+      session:
         condition: service_healthy
     environment:
       # 설정 파일의 값을 환경 변수로 덮는다. 5장에서 밖으로 뺀 그 값들이다.
@@ -37,6 +50,9 @@ services:
         -Djava.library.path=/opt/sign/lib
         -Dfile.encoding=UTF-8
         -Ddb.url=jdbc:postgresql://db:5432/waterbill
+        -Dsession.host=session
+        -Dsession.port=6379
+        -Dsession.timeout.seconds=1800
     ports:
       - "18080:8080"
     volumes:

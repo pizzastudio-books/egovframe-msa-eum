@@ -1,5 +1,7 @@
 package kr.go.waterbill.cust;
 
+import java.io.Serializable;
+
 import java.math.BigDecimal;
 import java.util.Date;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -12,7 +14,10 @@ import org.springframework.format.annotation.DateTimeFormat;
  *
  * 뒤쪽 필드는 조인해서 가져오는 이름과 화면 표시용 문자열이다. tb_cust 에는 없다.
  */
-public class CustVO {
+public class CustVO implements Serializable {
+
+    // 10.3절. 최근 본 수용가를 세션에 담는데 세션이 파드 밖으로 나갔다.
+    private static final long serialVersionUID = 1L;
 
     private String custNo;
     private String custNm;

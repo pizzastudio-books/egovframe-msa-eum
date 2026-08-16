@@ -33,6 +33,22 @@
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
+  <!--
+    세션 저장소 필터. 10.3절에서 넣었다.
+    loginFilter 보다 앞에 와야 한다. 뒤에 두면 LoginFilter 가 여전히
+    톰캣 메모리의 세션을 본다.
+  -->
+  <filter>
+    <filter-name>springSessionRepositoryFilter</filter-name>
+    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>springSessionRepositoryFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>ERROR</dispatcher>
+  </filter-mapping>
+
   <filter>
     <filter-name>loginFilter</filter-name>
     <filter-class>kr.go.waterbill.sys.LoginFilter</filter-class>

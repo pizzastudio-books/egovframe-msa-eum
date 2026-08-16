@@ -69,4 +69,20 @@
   <!-- 야간 배치가 웹과 같은 프로세스에서 돈다. 11장에서 분리한다 -->
   <task:annotation-driven scheduler="batchScheduler"/>
   <task:scheduler id="batchScheduler" pool-size="2"/>
+
+  <!--
+    세션 저장소. 10.3절에서 넣었다.
+    web.xml 의 springSessionRepositoryFilter 가 이 설정을 찾아 쓴다.
+    만료는 저장소가 처리한다. web.xml 61행의 30분과 같은 값이다.
+  -->
+  <bean class="org.springframework.session.data.redis.config.annotation.web.http.RedisHttpSessionConfiguration">
+    <property name="maxInactiveIntervalInSeconds" value="${session.timeout.seconds}"/>
+  </bean>
+
+  <bean class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory">
+    <property name="hostName" value="${session.host}"/>
+    <property name="port" value="${session.port}"/>
+    <property name="usePool" value="true"/>
+  </bean>
+
 </beans>

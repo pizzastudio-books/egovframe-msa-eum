@@ -6,4 +6,5 @@ resources:
   - configmap.yaml
   - secret.yaml
   - db.yaml
+  - session.yaml
   - deployment.yaml

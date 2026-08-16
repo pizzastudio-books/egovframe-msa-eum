@@ -9,3 +9,7 @@ data:
   EXTERNAL_KFTC_URL: http://mock-external:8080/kftc
   EXTERNAL_GOV_URL: http://mock-external:8080/gov
   EXTERNAL_SMS_URL: http://mock-external:8080/sms
+  # 세션 저장소. 10.3절에서 넣었다.
+  SESSION_HOST: waterbill-session
+  SESSION_PORT: "6379"
+  SESSION_TIMEOUT_SECONDS: "1800"
