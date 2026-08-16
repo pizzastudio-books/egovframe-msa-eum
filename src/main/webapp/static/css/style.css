@@ -201,11 +201,11 @@ table.search td .gap { display: inline-block; width: 8px; }
 .list-info strong { color: #c0392b; }
 .list-info .right { float: right; }
 
-table.grid {
+table.grid, table.list {
     width: 100%;
     border-top: 2px solid #1b4f9c;
 }
-table.grid th {
+table.grid th, table.list th {
     height: 26px;
     padding: 3px 4px;
     color: #24528e;
@@ -214,17 +214,17 @@ table.grid th {
     font-weight: bold;
     white-space: nowrap;
 }
-table.grid td {
+table.grid td, table.list td {
     height: 24px;
     padding: 3px 5px;
     border: 1px solid #d7dfea;
     text-align: center;
 }
-table.grid td.left { text-align: left; }
-table.grid td.num { text-align: right; padding-right: 6px; }
-table.grid tbody tr:hover td { background-color: #f4f8fd; }
-table.grid tr.odd td { background-color: #fbfcfe; }
-table.grid td.empty {
+table.grid td.left, table.list td.left { text-align: left; }
+table.grid td.num, table.list td.num { text-align: right; padding-right: 6px; }
+table.grid tbody tr:hover td, table.list tbody tr:hover td { background-color: #f4f8fd; }
+table.grid tr.odd td, table.list tr.odd td { background-color: #fbfcfe; }
+table.grid td.empty, table.list td.empty {
     height: 60px;
     color: #888888;
     background-color: #fcfcfc;
@@ -481,6 +481,48 @@ table th {
 }
 form label { display: inline-block; margin-right: 8px; padding: 2px 0; }
 form { margin-bottom: 8px; }
+
+/* ── 2016년에 덧붙임 — 로그인과 업무 메뉴 ────────────────────── */
+
+body.login-body { background-color: #d9e2ee; }
+
+.login-box form { margin-bottom: 0; }
+.login-box .login-btn {
+    display: block;
+    width: 100%;
+    height: 30px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: bold;
+}
+.login-box .anon { margin-top: 16px; padding-top: 12px; border-top: 1px dotted #c8d0dc; }
+.login-box .guide { margin-top: 6px; color: #767676; }
+.login-foot { width: 340px; margin: 0 auto; text-align: center; color: #767676; }
+
+.main-notice {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    background-color: #f4f7fb;
+    border: 1px solid #d7dfea;
+}
+.main-notice .sub { color: #767676; padding-top: 3px; }
+
+.main-menu li { float: left; width: 218px; margin: 0 12px 12px 0; }
+.main-menu li a {
+    display: block;
+    height: 52px;
+    padding: 12px 14px;
+    background-color: #ffffff;
+    border: 1px solid #c8d0dc;
+    border-left: 3px solid #1b4f9c;
+    color: #333333;
+    text-decoration: none;
+}
+.main-menu li a:hover { background-color: #f0f5fb; text-decoration: none; }
+.main-menu li a strong { display: block; font-size: 13px; color: #1b4f9c; padding-bottom: 4px; }
+.main-menu li a span { color: #767676; }
+
+.main-guide { clear: both; padding-top: 8px; }
 
 /* ── 2020년에 덧붙임 — 고지서 인쇄 ──────────────────────────── */
 
