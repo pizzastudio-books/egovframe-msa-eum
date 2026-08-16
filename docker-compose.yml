@@ -1,0 +1,48 @@
+# 이음이 아니라 상수도 요금관리 시스템을 컨테이너로 실행한다 (6.6).
+#
+# 컨테이너 하나만 실행하면 데이터베이스에 못 붙는다. 두 개를 같은 망에 놓고
+# 이름으로 부르게 한다.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: waterbill
+      POSTGRES_USER: waterbill
+      POSTGRES_PASSWORD: "waterbill!2013"
+      TZ: Asia/Seoul
+    ports:
+      - "15432:5432"
+    volumes:
+      # 스키마와 기준 데이터를 처음 실행할 때 넣는다.
+      # 데이터 폴더가 비어 있을 때만 돈다.
+      - ./src/main/resources/sql:/docker-entrypoint-initdb.d:ro
+      - waterbill-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U waterbill"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: waterbill:1.0.0
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # 설정 파일의 값을 환경 변수로 덮는다. 5장에서 밖으로 뺀 그 값들이다.
+      TZ: Asia/Seoul
+      CATALINA_OPTS: >-
+        -Djava.library.path=/opt/sign/lib
+        -Dfile.encoding=UTF-8
+        -Ddb.url=jdbc:postgresql://db:5432/waterbill
+    ports:
+      - "18080:8080"
+    volumes:
+      # 첨부 파일이 컨테이너와 함께 사라지지 않게 한다. 3장의 임시 봉합이다.
+      - waterbill-attach:/data/attach
+
+volumes:
+  waterbill-db:
+  waterbill-attach:

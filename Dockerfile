@@ -1,0 +1,33 @@
+# 상수도 요금관리 시스템 이미지
+#
+# docs/install.md 의 12단계를 그대로 옮긴 것이다. 서버에 손으로 하던 일을
+# 여기에 적는다.
+
+FROM tomcat:8.5.100-jdk8-temurin-jammy
+
+# 톰캣 기본 화면을 지운다. 운영 서버에도 없다.
+RUN rm -rf /usr/local/tomcat/webapps/*
+
+# 설치 안내서 6번 — 첨부 파일 폴더
+RUN mkdir -p /data/attach/reading /data/attach/bill /data/attach/temp
+
+# 설치 안내서 7번 — 로그 폴더
+RUN mkdir -p /var/log/waterbill
+
+# 설치 안내서 8번 — 한글 폰트
+# 없으면 고지서 PDF 에 글자가 네모로 나온다.
+RUN mkdir -p /usr/share/fonts/truetype/nanum
+COPY native/NanumGothic.ttf /usr/share/fonts/truetype/nanum/
+
+# 설치 안내서 9번 — 리포트 라이선스
+RUN mkdir -p /opt/report
+COPY native/license.dat /opt/report/
+
+# 설치 안내서 10번 — 전자서명 모듈
+RUN mkdir -p /opt/sign/lib
+COPY native/libsign.so /opt/sign/lib/
+ENV CATALINA_OPTS="-Djava.library.path=/opt/sign/lib -Dfile.encoding=UTF-8"
+
+COPY target/waterbill.war /usr/local/tomcat/webapps/
+
+EXPOSE 8080

@@ -1,0 +1,19 @@
+# 노트북에서 실행하는 실습용 클러스터.
+# 노드 3개다. 12장에서 한 대를 정지시켜 파드가 어디로 가는지 확인한다.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: waterbill
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP
+  - role: worker
+  - role: worker
