@@ -13,3 +13,6 @@ data:
   SESSION_HOST: waterbill-session
   SESSION_PORT: "6379"
   SESSION_TIMEOUT_SECONDS: "1800"
+  # 객체 저장소. 10.4절에서 넣었다.
+  OBJECT_ENDPOINT: http://waterbill-objectstore:9000
+  OBJECT_BUCKET: waterbill-attach

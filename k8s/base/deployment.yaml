@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: waterbill
-          image: waterbill:1.0.2
+          image: waterbill:1.0.3
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           env:
@@ -40,6 +40,14 @@ spec:
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_PORT}}
             - name: SESSION_TIMEOUT_SECONDS
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_TIMEOUT_SECONDS}}
+            - name: OBJECT_ENDPOINT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: OBJECT_ENDPOINT}}
+            - name: OBJECT_BUCKET
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: OBJECT_BUCKET}}
+            - name: OBJECT_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: waterbill-secret, key: OBJECT_ACCESS_KEY}}
+            - name: OBJECT_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: waterbill-secret, key: OBJECT_SECRET_KEY}}
             - name: CATALINA_OPTS
               value: >-
                 -Djava.library.path=/opt/sign/lib
@@ -54,6 +62,10 @@ spec:
                 -Dsession.host=$(SESSION_HOST)
                 -Dsession.port=$(SESSION_PORT)
                 -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
+                -Dobject.endpoint=$(OBJECT_ENDPOINT)
+                -Dobject.bucket=$(OBJECT_BUCKET)
+                -Dobject.access.key=$(OBJECT_ACCESS_KEY)
+                -Dobject.secret.key=$(OBJECT_SECRET_KEY)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
           # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
           # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.

@@ -1,10 +1,10 @@
 package kr.go.waterbill.reading;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
+import kr.go.waterbill.common.AttachStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,14 +26,20 @@ public class ReadingPhotoService {
 
     private static final Logger log = LoggerFactory.getLogger(ReadingPhotoService.class);
 
-    /** 첨부 뿌리 경로. 운영 서버의 별도 디스크를 여기에 마운트해 두었다 */
-    private static final String ATTACH_ROOT = "/data/attach/reading";
+    /**
+     * 첨부 키의 앞머리. 10.4 절 전에는 서버 디스크 경로 /data/attach/reading 이었다.
+     * 지금은 객체 저장소 안의 키다. 디렉터리가 아니라 이름의 일부다.
+     */
+    private static final String KEY_PREFIX = "reading";
 
     /** 한 건에 사진 3장까지 */
     private static final int MAX_PHOTO_CNT = 3;
 
     @Resource
     private ReadingMapper readingMapper;
+
+    @Resource
+    private AttachStore attachStore;
 
     /**
      * 사진을 디스크에 쓰고 경로를 남긴다.
@@ -65,35 +71,26 @@ public class ReadingPhotoService {
 
     private void savePhoto(String readYm, String custNo, MultipartFile file) {
 
-        // /data/attach/reading/202603/ 아래에 쓴다. 연월 디렉터리가 없으면 만든다
-        File dir = new File(ATTACH_ROOT + "/" + readYm);
-        if (!dir.exists()) {
-            boolean made = dir.mkdirs();
-            if (!made) {
-                log.error("첨부 디렉터리를 만들지 못했다: {}", dir.getPath());
-                return;
-            }
-        }
-
-        String name = custNo + "_"
+        // reading/202603/0800003000_20260817083114531.png
+        // 폴더를 만드는 단계가 없다. 키에 슬래시가 들어갈 뿐이다.
+        String key = KEY_PREFIX + "/" + readYm + "/" + custNo + "_"
                 + new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date())
                 + extensionOf(file.getOriginalFilename());
-        File dest = new File(dir, name);
 
         try {
-            file.transferTo(dest);
+            attachStore.put(key, file.getBytes(), file.getContentType());
 
             ReadingPhotoVO photo = new ReadingPhotoVO();
             photo.setReadYm(readYm);
             photo.setCustNo(custNo);
-            photo.setFilePath(dest.getPath());
+            photo.setFilePath(key);
             photo.setFileSize((int) file.getSize());
             readingMapper.insertPhoto(photo);
 
         } catch (Exception e) {
             // 예외를 삼킨다. 화면에는 저장에 성공한 것으로 나온다
             log.error("검침 사진 저장 실패: 연월=" + readYm + " 수용가=" + custNo
-                    + " 경로=" + dest.getPath(), e);
+                    + " 키=" + key, e);
         }
     }
 

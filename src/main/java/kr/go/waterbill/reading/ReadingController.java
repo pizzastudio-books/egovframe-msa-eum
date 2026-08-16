@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import kr.go.waterbill.common.CodeService;
 import kr.go.waterbill.sys.LoginUser;
+import kr.go.waterbill.common.AttachStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.propertyeditors.CustomDateEditor;
@@ -46,6 +47,9 @@ public class ReadingController {
 
     @Resource
     private ReadingPhotoService readingPhotoService;
+
+    @Resource
+    private AttachStore attachStore;
 
     @Resource
     private CodeService codeService;
@@ -173,37 +177,23 @@ public class ReadingController {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        File file = new File(photo.getFilePath());
-        if (!file.exists()) {
-            log.warn("검침 사진이 디스크에 없다: {}", photo.getFilePath());
+
+        // 10.4 절에서 바뀌었다. 서버 디스크가 아니라 객체 저장소에서 읽는다.
+        // 어느 파드가 받든 같은 것이 나온다.
+        byte[] body = attachStore.get(photo.getFilePath());
+        if (body == null) {
+            log.warn("검침 사진이 보관소에 없다: {}", photo.getFilePath());
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
-        FileInputStream input = null;
         try {
             response.setContentType("image/jpeg");
-            response.setContentLength((int) file.length());
-            input = new FileInputStream(file);
-            OutputStream output = response.getOutputStream();
-            byte[] buffer = new byte[8192];
-            int length = input.read(buffer);
-            while (length > 0) {
-                output.write(buffer, 0, length);
-                length = input.read(buffer);
-            }
-            output.flush();
+            response.setContentLength(body.length);
+            response.getOutputStream().write(body);
+            response.getOutputStream().flush();
         } catch (Exception e) {
-            // 예외를 삼킨다. 화면에는 깨진 이미지만 나온다
-            log.error("검침 사진 내려주기 실패: " + photo.getFilePath(), e);
-        } finally {
-            if (input != null) {
-                try {
-                    input.close();
-                } catch (Exception ignore) {
-                    log.debug("사진 파일 닫기 실패", ignore);
-                }
-            }
+            log.error("검침 사진을 내보내지 못했다: " + photo.getFilePath(), e);
         }
     }
 

@@ -7,4 +7,5 @@ resources:
   - secret.yaml
   - db.yaml
   - session.yaml
+  - objectstore.yaml
   - deployment.yaml
