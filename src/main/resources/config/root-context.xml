@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xmlns:task="http://www.springframework.org/schema/task"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+         http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+         http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd">
+
+  <context:property-placeholder location="classpath:application.properties"/>
+
+  <context:component-scan base-package="kr.go.waterbill">
+    <context:exclude-filter type="annotation"
+        expression="org.springframework.stereotype.Controller"/>
+  </context:component-scan>
+
+  <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+    <property name="driverClassName" value="${db.driver}"/>
+    <property name="jdbcUrl" value="${db.url}"/>
+    <property name="username" value="${db.username}"/>
+    <property name="password" value="${db.password}"/>
+    <!-- 서버 한 대 기준으로 잡은 값이다. 10장에서 파드를 늘리면 여기가 먼저 막힌다 -->
+    <property name="maximumPoolSize" value="30"/>
+  </bean>
+
+  <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+    <property name="dataSource" ref="dataSource"/>
+    <property name="mapperLocations" value="classpath:mapper/*.xml"/>
+    <property name="configLocation" value="classpath:config/mybatis-config.xml"/>
+  </bean>
+
+  <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+    <property name="basePackage" value="kr.go.waterbill"/>
+    <property name="annotationClass" value="org.apache.ibatis.annotations.Mapper"/>
+  </bean>
+
+  <!--
+    JPA. 2019년에 신규 화면을 이걸로 만들다 말았다. 수용가와 감면 두 곳만 쓴다.
+    MyBatis 와 트랜잭션 관리자가 둘이라 한쪽에서 시작한 트랜잭션이 다른 쪽에 안 걸린다.
+  -->
+  <bean id="entityManagerFactory"
+        class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+    <property name="dataSource" ref="dataSource"/>
+    <property name="packagesToScan" value="kr.go.waterbill.cust.entity"/>
+    <property name="jpaVendorAdapter">
+      <bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
+        <property name="showSql" value="false"/>
+        <property name="database" value="POSTGRESQL"/>
+      </bean>
+    </property>
+    <property name="jpaProperties">
+      <props>
+        <prop key="hibernate.hbm2ddl.auto">none</prop>
+        <prop key="hibernate.physical_naming_strategy">
+          org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl</prop>
+      </props>
+    </property>
+  </bean>
+
+  <bean id="transactionManager"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+    <property name="dataSource" ref="dataSource"/>
+  </bean>
+  <tx:annotation-driven transaction-manager="transactionManager"/>
+
+  <!-- 야간 배치가 웹과 같은 프로세스에서 돈다. 11장에서 뗀다 -->
+  <task:annotation-driven scheduler="batchScheduler"/>
+  <task:scheduler id="batchScheduler" pool-size="2"/>
+</beans>

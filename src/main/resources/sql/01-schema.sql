@@ -1,0 +1,366 @@
+-- 상수도 요금관리 시스템 스키마
+--
+-- 원래 오라클 11g 로 만들었다. 노트북 실습을 위해 PostgreSQL 16 으로 옮겼고,
+-- 옮기면서 바뀐 곳은 주석에 원래 문장을 남겼다. 1장에서 그 차이를 다룬다.
+--
+-- 테이블 28개다. 그중 tb_cust · tb_code · tb_bill · tb_user 넷이 나머지 거의 전부와
+-- 조인된다. 13장에서 경계를 그을 때 이 넷이 문제가 된다.
+
+-- ── 기준정보 ────────────────────────────────────────────────────
+
+-- 급수구역. 검침원이 도는 단위다.
+CREATE TABLE tb_area (
+    area_cd      VARCHAR(6)   NOT NULL,
+    area_nm      VARCHAR(60)  NOT NULL,
+    reader_id    VARCHAR(20),
+    read_day     SMALLINT     NOT NULL,   -- 매월 며칠에 검침하는가
+    use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
+    CONSTRAINT pk_area PRIMARY KEY (area_cd)
+);
+COMMENT ON TABLE tb_area IS '급수구역';
+
+-- 수용가. 개인정보가 들어 있다. 성명·주소·연락처·계좌.
+CREATE TABLE tb_cust (
+    cust_no      VARCHAR(12)  NOT NULL,
+    cust_nm      VARCHAR(60)  NOT NULL,
+    area_cd      VARCHAR(6)   NOT NULL,
+    addr         VARCHAR(200) NOT NULL,
+    addr_detail  VARCHAR(100),
+    tel_no       VARCHAR(20),
+    mobile_no    VARCHAR(20),
+    use_type_cd  VARCHAR(4)   NOT NULL,
+    family_cnt   SMALLINT     DEFAULT 1 NOT NULL,
+    bank_cd      VARCHAR(3),
+    account_no   VARCHAR(30),               -- 자동이체 계좌. 암호화하지 않았다
+    open_dt      DATE         NOT NULL,
+    close_dt     DATE,
+    use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,  -- 오라클: SYSDATE
+    upd_dt       TIMESTAMP,
+    CONSTRAINT pk_cust PRIMARY KEY (cust_no)
+);
+COMMENT ON TABLE tb_cust IS '수용가';
+CREATE INDEX ix_cust_area ON tb_cust (area_cd);
+CREATE INDEX ix_cust_nm ON tb_cust (cust_nm);
+
+CREATE TABLE tb_use_type (
+    use_type_cd  VARCHAR(4)   NOT NULL,
+    use_type_nm  VARCHAR(40)  NOT NULL,
+    sort_no      SMALLINT     NOT NULL,
+    CONSTRAINT pk_use_type PRIMARY KEY (use_type_cd)
+);
+COMMENT ON TABLE tb_use_type IS '용도 (가정용·일반용·영업용·욕탕용)';
+
+CREATE TABLE tb_meter (
+    meter_no     VARCHAR(16)  NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    caliber      SMALLINT     NOT NULL,   -- 구경 (밀리미터)
+    install_dt   DATE         NOT NULL,
+    remove_dt    DATE,
+    last_idx     NUMERIC(10)  DEFAULT 0 NOT NULL,  -- 마지막 지침
+    use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
+    CONSTRAINT pk_meter PRIMARY KEY (meter_no)
+);
+COMMENT ON TABLE tb_meter IS '계량기';
+CREATE INDEX ix_meter_cust ON tb_meter (cust_no);
+
+CREATE TABLE tb_meter_hist (
+    hist_seq     BIGSERIAL    NOT NULL,   -- 오라클: SEQ_METER_HIST.NEXTVAL
+    meter_no     VARCHAR(16)  NOT NULL,
+    old_meter_no VARCHAR(16),
+    change_dt    DATE         NOT NULL,
+    old_idx      NUMERIC(10)  NOT NULL,
+    new_idx      NUMERIC(10)  NOT NULL,
+    reason_cd    VARCHAR(4)   NOT NULL,
+    reg_id       VARCHAR(20)  NOT NULL,
+    CONSTRAINT pk_meter_hist PRIMARY KEY (hist_seq)
+);
+COMMENT ON TABLE tb_meter_hist IS '계량기 교체 이력';
+
+-- 단가표. 연월마다 새 행이 생긴다. 요금 산정은 부과 연월의 단가를 쓴다.
+CREATE TABLE tb_tariff (
+    tariff_ym    VARCHAR(6)   NOT NULL,
+    use_type_cd  VARCHAR(4)   NOT NULL,
+    base_fee     NUMERIC(10)  NOT NULL,   -- 기본료
+    sewer_rate   NUMERIC(6,3) NOT NULL,   -- 하수도 요율
+    water_fund   NUMERIC(10)  NOT NULL,   -- 물이용부담금 단가
+    CONSTRAINT pk_tariff PRIMARY KEY (tariff_ym, use_type_cd)
+);
+COMMENT ON TABLE tb_tariff IS '단가표';
+
+CREATE TABLE tb_tariff_step (
+    tariff_ym    VARCHAR(6)   NOT NULL,
+    use_type_cd  VARCHAR(4)   NOT NULL,
+    step_no      SMALLINT     NOT NULL,
+    from_ton     NUMERIC(8)   NOT NULL,
+    to_ton       NUMERIC(8),              -- 마지막 구간은 NULL (상한 없음)
+    unit_price   NUMERIC(10)  NOT NULL,
+    CONSTRAINT pk_tariff_step PRIMARY KEY (tariff_ym, use_type_cd, step_no)
+);
+COMMENT ON TABLE tb_tariff_step IS '누진 구간별 단가';
+
+CREATE TABLE tb_discount (
+    cust_no      VARCHAR(12)  NOT NULL,
+    discount_cd  VARCHAR(4)   NOT NULL,
+    from_ym      VARCHAR(6)   NOT NULL,
+    to_ym        VARCHAR(6),
+    rate         NUMERIC(5,2) NOT NULL,   -- 감면율 (퍼센트)
+    proof_file   VARCHAR(300),            -- 증빙 파일 경로
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_discount PRIMARY KEY (cust_no, discount_cd, from_ym)
+);
+COMMENT ON TABLE tb_discount IS '감면 대상 (다자녀·기초수급 등)';
+
+-- ── 검침 ────────────────────────────────────────────────────────
+
+CREATE TABLE tb_reading_plan (
+    plan_ym      VARCHAR(6)   NOT NULL,
+    area_cd      VARCHAR(6)   NOT NULL,
+    plan_dt      DATE         NOT NULL,
+    reader_id    VARCHAR(20)  NOT NULL,
+    target_cnt   INTEGER      DEFAULT 0 NOT NULL,
+    done_cnt     INTEGER      DEFAULT 0 NOT NULL,
+    close_yn     CHAR(1)      DEFAULT 'N' NOT NULL,   -- 검침 마감 여부
+    close_dt     TIMESTAMP,
+    CONSTRAINT pk_reading_plan PRIMARY KEY (plan_ym, area_cd)
+);
+COMMENT ON TABLE tb_reading_plan IS '검침 계획과 마감';
+
+CREATE TABLE tb_reading (
+    read_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    meter_no     VARCHAR(16)  NOT NULL,
+    read_dt      DATE         NOT NULL,
+    prev_idx     NUMERIC(10)  NOT NULL,
+    curr_idx     NUMERIC(10)  NOT NULL,
+    use_ton      NUMERIC(10)  NOT NULL,   -- curr_idx - prev_idx
+    read_type_cd VARCHAR(4)   NOT NULL,   -- 정상·추정·불능
+    reader_id    VARCHAR(20)  NOT NULL,
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_reading PRIMARY KEY (read_ym, cust_no)
+);
+COMMENT ON TABLE tb_reading IS '검침 실적';
+CREATE INDEX ix_reading_meter ON tb_reading (meter_no);
+
+CREATE TABLE tb_reading_photo (
+    photo_seq    BIGSERIAL    NOT NULL,
+    read_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    file_path    VARCHAR(300) NOT NULL,   -- /data/attach 아래. 서버 로컬 디스크다
+    file_size    INTEGER      NOT NULL,
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_reading_photo PRIMARY KEY (photo_seq)
+);
+COMMENT ON TABLE tb_reading_photo IS '검침 사진. 대문과 번지가 찍힌다';
+
+CREATE TABLE tb_reading_error (
+    read_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    error_cd     VARCHAR(4)   NOT NULL,   -- 누수 의심·역주행·급증·급감
+    prev_avg     NUMERIC(10),
+    curr_ton     NUMERIC(10),
+    confirm_yn   CHAR(1)      DEFAULT 'N' NOT NULL,
+    confirm_id   VARCHAR(20),
+    CONSTRAINT pk_reading_error PRIMARY KEY (read_ym, cust_no, error_cd)
+);
+COMMENT ON TABLE tb_reading_error IS '이상 검침';
+
+-- ── 부과 ────────────────────────────────────────────────────────
+
+CREATE TABLE tb_bill (
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    use_ton      NUMERIC(10)  NOT NULL,
+    water_fee    NUMERIC(12)  NOT NULL,   -- 상수도료
+    sewer_fee    NUMERIC(12)  NOT NULL,   -- 하수도료
+    fund_fee     NUMERIC(12)  NOT NULL,   -- 물이용부담금
+    discount_amt NUMERIC(12)  DEFAULT 0 NOT NULL,
+    total_amt    NUMERIC(12)  NOT NULL,
+    due_dt       DATE         NOT NULL,   -- 납부 마감일
+    pay_stat_cd  VARCHAR(4)   DEFAULT '10' NOT NULL,  -- 10 미납 · 20 수납 · 30 취소
+    calc_dt      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_bill PRIMARY KEY (bill_ym, cust_no)
+);
+COMMENT ON TABLE tb_bill IS '고지 (부과)';
+CREATE INDEX ix_bill_stat ON tb_bill (pay_stat_cd, due_dt);
+
+CREATE TABLE tb_bill_detail (
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    item_cd      VARCHAR(4)   NOT NULL,   -- 기본료·사용료·하수도료·물이용부담금
+    amt          NUMERIC(12)  NOT NULL,
+    CONSTRAINT pk_bill_detail PRIMARY KEY (bill_ym, cust_no, item_cd)
+);
+COMMENT ON TABLE tb_bill_detail IS '고지 상세';
+
+CREATE TABLE tb_bill_step (
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    step_no      SMALLINT     NOT NULL,
+    step_ton     NUMERIC(8)   NOT NULL,
+    unit_price   NUMERIC(10)  NOT NULL,
+    step_amt     NUMERIC(12)  NOT NULL,
+    CONSTRAINT pk_bill_step PRIMARY KEY (bill_ym, cust_no, step_no)
+);
+COMMENT ON TABLE tb_bill_step IS '누진 구간별 산정 내역. 16장 두 벌 대조의 근거다';
+
+CREATE TABLE tb_bill_adjust (
+    adjust_seq   BIGSERIAL    NOT NULL,
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    adjust_cd    VARCHAR(4)   NOT NULL,   -- 감액·증액·소급
+    adjust_amt   NUMERIC(12)  NOT NULL,
+    reason       VARCHAR(300),
+    reg_id       VARCHAR(20)  NOT NULL,
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_bill_adjust PRIMARY KEY (adjust_seq)
+);
+COMMENT ON TABLE tb_bill_adjust IS '요금 조정';
+
+CREATE TABLE tb_bill_notice (
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    pdf_path     VARCHAR(300),            -- 고지서 PDF. /data/attach 아래
+    sign_value   VARCHAR(500),            -- 전자서명 값. JNI 모듈이 만든다
+    send_type_cd VARCHAR(4)   NOT NULL,   -- 우편·문자·이메일
+    send_dt      TIMESTAMP,
+    send_stat_cd VARCHAR(4)   DEFAULT '10' NOT NULL,
+    CONSTRAINT pk_bill_notice PRIMARY KEY (bill_ym, cust_no)
+);
+COMMENT ON TABLE tb_bill_notice IS '고지서 발송';
+
+-- ── 수납 ────────────────────────────────────────────────────────
+
+CREATE TABLE tb_payment (
+    pay_seq      BIGSERIAL    NOT NULL,
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    pay_dt       DATE         NOT NULL,
+    pay_amt      NUMERIC(12)  NOT NULL,
+    pay_way_cd   VARCHAR(4)   NOT NULL,   -- 자동이체·가상계좌·카드·창구
+    kftc_seq     VARCHAR(30),             -- 금융결제원 거래번호
+    cancel_yn    CHAR(1)      DEFAULT 'N' NOT NULL,
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_payment PRIMARY KEY (pay_seq)
+);
+COMMENT ON TABLE tb_payment IS '수납';
+CREATE INDEX ix_payment_bill ON tb_payment (bill_ym, cust_no);
+
+CREATE TABLE tb_payment_cancel (
+    cancel_seq   BIGSERIAL    NOT NULL,
+    pay_seq      BIGINT       NOT NULL,
+    cancel_dt    DATE         NOT NULL,
+    cancel_amt   NUMERIC(12)  NOT NULL,
+    reason_cd    VARCHAR(4)   NOT NULL,
+    reg_id       VARCHAR(20)  NOT NULL,
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_payment_cancel PRIMARY KEY (cancel_seq)
+);
+COMMENT ON TABLE tb_payment_cancel IS '수납 취소. 19장 보상 처리의 무대다';
+
+CREATE TABLE tb_auto_debit (
+    cust_no      VARCHAR(12)  NOT NULL,
+    bank_cd      VARCHAR(3)   NOT NULL,
+    account_no   VARCHAR(30)  NOT NULL,
+    holder_nm    VARCHAR(60)  NOT NULL,
+    apply_dt     DATE         NOT NULL,
+    cancel_dt    DATE,
+    use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
+    CONSTRAINT pk_auto_debit PRIMARY KEY (cust_no)
+);
+COMMENT ON TABLE tb_auto_debit IS '자동이체 신청';
+
+CREATE TABLE tb_auto_debit_req (
+    req_seq      BIGSERIAL    NOT NULL,
+    bill_ym      VARCHAR(6)   NOT NULL,
+    req_dt       DATE         NOT NULL,
+    req_cnt      INTEGER      NOT NULL,
+    req_amt      NUMERIC(14)  NOT NULL,
+    file_path    VARCHAR(300),
+    send_yn      CHAR(1)      DEFAULT 'N' NOT NULL,
+    CONSTRAINT pk_auto_debit_req PRIMARY KEY (req_seq)
+);
+COMMENT ON TABLE tb_auto_debit_req IS '자동이체 청구 파일';
+
+CREATE TABLE tb_auto_debit_res (
+    req_seq      BIGINT       NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    res_cd       VARCHAR(4)   NOT NULL,   -- 정상·잔액부족·계좌오류
+    res_amt      NUMERIC(12)  NOT NULL,
+    res_dt       DATE         NOT NULL,
+    CONSTRAINT pk_auto_debit_res PRIMARY KEY (req_seq, cust_no)
+);
+COMMENT ON TABLE tb_auto_debit_res IS '자동이체 결과';
+
+-- ── 미납 ────────────────────────────────────────────────────────
+
+CREATE TABLE tb_arrear (
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    arrear_amt   NUMERIC(12)  NOT NULL,
+    interest_amt NUMERIC(12)  DEFAULT 0 NOT NULL,
+    over_month   SMALLINT     NOT NULL,   -- 몇 달 밀렸나
+    stat_cd      VARCHAR(4)   DEFAULT '10' NOT NULL,
+    upd_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_arrear PRIMARY KEY (bill_ym, cust_no)
+);
+COMMENT ON TABLE tb_arrear IS '미납';
+
+CREATE TABLE tb_arrear_interest (
+    bill_ym      VARCHAR(6)   NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    calc_ym      VARCHAR(6)   NOT NULL,
+    base_amt     NUMERIC(12)  NOT NULL,
+    rate         NUMERIC(5,3) NOT NULL,
+    interest_amt NUMERIC(12)  NOT NULL,
+    CONSTRAINT pk_arrear_interest PRIMARY KEY (bill_ym, cust_no, calc_ym)
+);
+COMMENT ON TABLE tb_arrear_interest IS '미납 가산금';
+
+CREATE TABLE tb_arrear_notice (
+    notice_seq   BIGSERIAL    NOT NULL,
+    cust_no      VARCHAR(12)  NOT NULL,
+    notice_dt    DATE         NOT NULL,
+    notice_cd    VARCHAR(4)   NOT NULL,   -- 1차 독촉·2차 독촉·단수 예고
+    total_amt    NUMERIC(12)  NOT NULL,
+    send_yn      CHAR(1)      DEFAULT 'N' NOT NULL,
+    CONSTRAINT pk_arrear_notice PRIMARY KEY (notice_seq)
+);
+COMMENT ON TABLE tb_arrear_notice IS '미납 독촉';
+
+-- ── 공통 ────────────────────────────────────────────────────────
+
+-- 공통코드. 거의 모든 화면이 이걸 조인한다. 13장에서 경계를 그을 때 걸린다.
+CREATE TABLE tb_code (
+    grp_cd       VARCHAR(8)   NOT NULL,
+    cd           VARCHAR(4)   NOT NULL,
+    cd_nm        VARCHAR(60)  NOT NULL,
+    sort_no      SMALLINT     DEFAULT 1 NOT NULL,
+    use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
+    CONSTRAINT pk_code PRIMARY KEY (grp_cd, cd)
+);
+COMMENT ON TABLE tb_code IS '공통코드';
+
+CREATE TABLE tb_user (
+    user_id      VARCHAR(20)  NOT NULL,
+    user_nm      VARCHAR(60)  NOT NULL,
+    passwd       VARCHAR(200) NOT NULL,
+    dept_cd      VARCHAR(6),
+    role_cd      VARCHAR(4)   NOT NULL,   -- 관리자·부과담당·수납담당·검침원
+    area_cd      VARCHAR(6),
+    use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
+    last_login   TIMESTAMP,
+    CONSTRAINT pk_user PRIMARY KEY (user_id)
+);
+COMMENT ON TABLE tb_user IS '직원 계정';
+
+CREATE TABLE tb_sms_log (
+    sms_seq      BIGSERIAL    NOT NULL,
+    cust_no      VARCHAR(12),
+    mobile_no    VARCHAR(20)  NOT NULL,
+    msg          VARCHAR(500) NOT NULL,
+    send_dt      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    result_cd    VARCHAR(4),
+    CONSTRAINT pk_sms_log PRIMARY KEY (sms_seq)
+);
+COMMENT ON TABLE tb_sms_log IS '문자 발송 이력';

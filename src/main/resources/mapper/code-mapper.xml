@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.waterbill.common.CodeMapper">
+
+  <select id="selectByGroup" resultType="kr.go.waterbill.common.CodeVO">
+    SELECT grp_cd, cd, cd_nm, sort_no, use_yn
+      FROM tb_code
+     WHERE grp_cd = #{grpCd}
+       AND use_yn = 'Y'
+     ORDER BY sort_no, cd
+  </select>
+
+  <select id="selectCodeName" resultType="string">
+    <!-- 오라클: SELECT NVL(cd_nm, #{cd}) FROM tb_code WHERE ... -->
+    SELECT COALESCE(cd_nm, #{cd})
+      FROM tb_code
+     WHERE grp_cd = #{grpCd}
+       AND cd = #{cd}
+  </select>
+</mapper>

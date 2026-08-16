@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.waterbill.sys.UserMapper">
+
+  <select id="selectByIdAndPasswd" resultType="kr.go.waterbill.sys.UserVO">
+    SELECT user_id, user_nm, passwd, dept_cd, role_cd, area_cd, use_yn, last_login
+      FROM tb_user
+     WHERE user_id = #{userId}
+       AND passwd = #{passwd}
+       AND use_yn = 'Y'
+  </select>
+
+  <update id="updateLastLogin">
+    <!-- 오라클: UPDATE tb_user SET last_login = SYSDATE WHERE ... -->
+    UPDATE tb_user
+       SET last_login = CURRENT_TIMESTAMP
+     WHERE user_id = #{userId}
+  </update>
+</mapper>
