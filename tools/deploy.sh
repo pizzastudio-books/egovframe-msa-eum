@@ -9,7 +9,7 @@
 # 내리고 올리는 사이에 요금 조회가 안 된다. 그 시간을 잰다.
 
 CATALINA=${CATALINA_HOME:-/tmp/wb/apache-tomcat-8.5.100}
-WAR=${1:?war 경로를 넣으십시오}
+WAR=${1:?war 경로가 없습니다}
 URL=${2:-http://localhost:8080/waterbill/bill/inquiry}
 
 start=$(date +%s.%N)

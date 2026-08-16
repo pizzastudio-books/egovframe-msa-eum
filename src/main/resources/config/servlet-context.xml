@@ -24,7 +24,7 @@
   </bean>
 
   <!--
-    타임리프. 2021년에 옮기려다 두 화면만 하고 멈췄다.
+    타임리프. 2021년에 옮기려다 두 화면만 하고 중단했다.
     뷰 이름이 th/ 로 시작하면 이쪽이 받는다.
   -->
   <bean id="templateResolver" class="org.thymeleaf.spring4.templateresolver.SpringResourceTemplateResolver">

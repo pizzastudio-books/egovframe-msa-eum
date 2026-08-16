@@ -29,7 +29,7 @@
            b.total_amt,
            b.due_dt,
            b.use_ton,
-           <!-- 오라클: b.total_amt || '원' — 오라클은 숫자를 그냥 이어 붙였다.
+           <!-- 오라클: b.total_amt || '원' — 오라클은 숫자를 그냥 이어 썼다.
                 PostgreSQL 은 숫자에 || 를 바로 쓰면 오류가 나서 문자로 바꿔 연결한다 -->
            CAST(b.total_amt AS VARCHAR) || '원' AS amt_text,
            TO_CHAR(b.due_dt, 'YYYY-MM-DD') AS due_dt_text,

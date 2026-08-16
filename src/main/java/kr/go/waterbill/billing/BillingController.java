@@ -58,7 +58,7 @@ public class BillingController {
     /**
      * 구역 하나를 부과한다. 화면에서 누르면 그 자리에서 돌아간다.
      *
-     * 수용가 수천 건을 한 요청에서 처리한다. 구역이 크면 화면이 한참 멈춘다.
+     * 수용가 수천 건을 한 요청에서 처리한다. 구역이 크면 화면이 한참 응답하지 않는다.
      * 담당자들은 점심시간에 누른다.
      */
     @RequestMapping(value = "/calc", method = RequestMethod.POST)

@@ -13,7 +13,7 @@ CREATE TABLE tb_area (
     area_cd      VARCHAR(6)   NOT NULL,
     area_nm      VARCHAR(60)  NOT NULL,
     reader_id    VARCHAR(20),
-    read_day     SMALLINT     NOT NULL,   -- 매월 며칠에 검침하는가
+    read_day     SMALLINT     NOT NULL,   -- 매월 검침하는 날
     use_yn       CHAR(1)      DEFAULT 'Y' NOT NULL,
     CONSTRAINT pk_area PRIMARY KEY (area_cd)
 );
@@ -202,7 +202,7 @@ CREATE TABLE tb_bill_step (
     step_amt     NUMERIC(12)  NOT NULL,
     CONSTRAINT pk_bill_step PRIMARY KEY (bill_ym, cust_no, step_no)
 );
-COMMENT ON TABLE tb_bill_step IS '누진 구간별 산정 내역. 16장 두 벌 대조의 근거다';
+COMMENT ON TABLE tb_bill_step IS '누진 구간별 산정 내역. 16장 옛것과 새것 대조의 근거다';
 
 CREATE TABLE tb_bill_adjust (
     adjust_seq   BIGSERIAL    NOT NULL,

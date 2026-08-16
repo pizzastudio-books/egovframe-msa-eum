@@ -208,7 +208,7 @@ SELECT to_char(g.d, 'YYYYMM'), v.use_type_cd, v.base_fee, v.sewer_rate, v.water_
 -- 가정용만 세 구간이고 나머지는 단일 단가다.
 -- from_ton · to_ton 은 고지서에 그대로 찍히는 표기값이라 0~20, 21~30, 31~ 으로 적었다.
 -- 계산은 '20톤 초과 30톤 이하' 로 한다. from_ton 이 0 이 아니면 1을 빼고 셈한다.
--- 이 규칙이 요금 계산 코드와 어긋나면 16장 두 벌 대조에서 바로 드러난다.
+-- 이 규칙이 요금 계산 코드와 어긋나면 16장 옛것과 새것 대조에서 바로 드러난다.
 
 -- 옛 구간 (2024년 8월 ~ 10월)
 INSERT INTO tb_tariff_step (tariff_ym, use_type_cd, step_no, from_ton, to_ton, unit_price)
@@ -274,7 +274,7 @@ SELECT
     CASE WHEN mod(g.n, 17) = 0 THEN NULL
          ELSE '010-' || LPAD((mod(g.n * 31, 9000) + 1000)::text, 4, '0')
                      || '-' || LPAD((mod(g.n * 57, 9000) + 1000)::text, 4, '0') END,
-    -- 오라클: DECODE 를 겹쳐 썼다. 옮기면서 CASE 로 폈다
+    -- 오라클: DECODE 를 여러 번 썼다. 옮기면서 CASE 로 폈다
     CASE WHEN mod(g.n, 50) < 39 THEN '10'
          WHEN mod(g.n, 50) < 45 THEN '20'
          WHEN mod(g.n, 50) < 49 THEN '30'
@@ -467,7 +467,7 @@ SELECT r.read_ym, c.area_cd, MAX(r.read_dt), MIN(r.reader_id), COUNT(*), COUNT(*
 
 
 -- ── 이상 검침 ───────────────────────────────────────────────────
--- 지난 달보다 두 배 반 넘게 늘면 급증, 5분의 2 밑으로 줄면 급감이다.
+-- 지난 달보다 2.5배 넘게 늘면 급증, 5분의 2 밑으로 줄면 급감이다.
 
 INSERT INTO tb_reading_error (read_ym, cust_no, error_cd, prev_avg, curr_ton, confirm_yn, confirm_id)
 WITH r AS (
@@ -598,7 +598,7 @@ SELECT a.read_ym,
             floor(sqrt(mod((substr(a.cust_no, 3, 8)::int / 4) * 7, 400)))::int AS start_mo
  ) k;
 
--- 누진 구간별 산정 내역. 16장 두 벌 대조의 근거가 되는 표다.
+-- 누진 구간별 산정 내역. 16장 옛것과 새것 대조의 근거가 되는 표다.
 INSERT INTO tb_bill_step (bill_ym, cust_no, step_no, step_ton, unit_price, step_amt)
 SELECT b.bill_ym, b.cust_no, s.step_no, st.step_ton, s.unit_price, st.step_ton * s.unit_price
   FROM tb_bill b
@@ -705,7 +705,7 @@ UPDATE tb_payment
    SET cancel_yn = 'Y'
  WHERE mod(pay_seq, 2000) = 137;
 
--- 취소한 건은 고지를 다시 미납으로 되돌린다. 이 두 단계 사이에서 프로세스가 죽으면
+-- 취소한 건은 고지를 다시 미납으로 되돌린다. 이 2단계 사이에서 프로세스가 죽으면
 -- 수납은 취소됐는데 고지는 수납으로 남는다. 19장에서 이 상태를 재현한다.
 UPDATE tb_bill b
    SET pay_stat_cd = '10'

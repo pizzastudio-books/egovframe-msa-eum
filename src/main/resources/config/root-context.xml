@@ -66,7 +66,7 @@
   </bean>
   <tx:annotation-driven transaction-manager="transactionManager"/>
 
-  <!-- 야간 배치가 웹과 같은 프로세스에서 돈다. 11장에서 뗀다 -->
+  <!-- 야간 배치가 웹과 같은 프로세스에서 돈다. 11장에서 분리한다 -->
   <task:annotation-driven scheduler="batchScheduler"/>
   <task:scheduler id="batchScheduler" pool-size="2"/>
 </beans>

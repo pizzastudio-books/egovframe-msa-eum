@@ -41,7 +41,7 @@ public class SmsClient {
 
     /**
      * 문자 한 통을 보내고 결과 코드를 돌려준다.
-     * 발송에 실패해도 예외를 올리지 않는다. 고지서 발송 배치가 한 건 때문에 멈추면
+     * 발송에 실패해도 예외를 올리지 않는다. 고지서 발송 배치가 한 건 때문에 중단되면
      * 다음 건이 못 나가기 때문에 2015년에 이렇게 바꿨다.
      */
     public String send(String custNo, String mobileNo, String msg) {

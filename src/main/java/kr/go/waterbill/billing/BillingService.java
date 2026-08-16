@@ -128,7 +128,7 @@ public class BillingService {
     private BillVO calculateOne(BillTargetVO target, Date dueDt) {
         TariffVO tariff = getTariff(target.getBillYm(), target.getUseTypeCd());
         if (tariff == null) {
-            // 단가표가 없으면 그 건만 건너뛴다. 부과 자체를 멈추지는 않는다.
+            // 단가표가 없으면 그 건만 건너뛴다. 부과 자체를 중단하지는 않는다.
             log.warn("단가표가 없다 billYm={} useTypeCd={} custNo={}",
                     new Object[] { target.getBillYm(), target.getUseTypeCd(), target.getCustNo() });
             return null;

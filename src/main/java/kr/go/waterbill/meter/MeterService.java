@@ -67,7 +67,7 @@ public class MeterService {
      * 계량기 교체.
      *
      * 번호가 그대로면 마지막 지침만 바꾸고, 번호가 바뀌면 예전 계량기를 철거 처리한 뒤
-     * 새 번호로 한 행을 만든다. 어느 쪽이든 이력을 한 개 남긴다.
+     * 새 번호로 한 행을 만든다. 어느 쪽이나 이력을 한 개 남긴다.
      */
     @Transactional
     public void changeMeter(MeterHistVO hist) {

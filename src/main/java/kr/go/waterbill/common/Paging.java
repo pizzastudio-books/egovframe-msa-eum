@@ -1,6 +1,6 @@
 package kr.go.waterbill.common;
 
-/** 목록 화면의 쪽 나누기. 오라클 ROWNUM 으로 만들었던 것을 옮겼다. */
+/** 목록 화면의 쪽 분할. 오라클 ROWNUM 으로 만들었던 것을 옮겼다. */
 public class Paging {
 
     private int page = 1;

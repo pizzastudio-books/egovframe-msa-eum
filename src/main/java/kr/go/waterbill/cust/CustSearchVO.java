@@ -5,7 +5,7 @@ import kr.go.waterbill.common.Paging;
 /**
  * 수용가 목록 검색 조건.
  *
- * 이름·주소·급수구역으로 찾는다. 쪽 나누기는 common.Paging 을 그대로 쓴다.
+ * 이름·주소·급수구역으로 찾는다. 쪽 분할은 common.Paging 을 그대로 쓴다.
  */
 public class CustSearchVO extends Paging {
 

@@ -49,7 +49,7 @@ public class BillInquiryController {
         int next = (count == null ? 0 : count.intValue()) + 1;
         session.setAttribute("inquiryCount", Integer.valueOf(next));
         if (next > MAX_INQUIRY) {
-            model.addAttribute("message", "조회 횟수를 넘었습니다. 잠시 뒤에 다시 시도하십시오.");
+            model.addAttribute("message", "조회 횟수를 넘었습니다. 잠시 뒤에 다시 조회할 수 있습니다.");
             return "billing/inquiry";
         }
 

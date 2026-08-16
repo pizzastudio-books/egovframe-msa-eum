@@ -12,7 +12,7 @@ import javax.persistence.TemporalType;
 /**
  * 수용가 JPA 엔티티.
  *
- * 2019년에 연락처 수정 화면을 JPA 로 새로 만들다 멈췄다. 그때 만든 것이 이 클래스와
+ * 2019년에 연락처 수정 화면을 JPA 로 새로 만들다 중단했다. 그때 만든 것이 이 클래스와
  * CustService.updateContact 하나뿐이다. 조회는 지금도 전부 MyBatis 로 돈다.
  *
  * root-context.xml 의 이름 규칙이 PhysicalNamingStrategyStandardImpl 이라 필드 이름을
