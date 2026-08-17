@@ -9,4 +9,6 @@ resources:
   - session.yaml
   - objectstore.yaml
   - deployment.yaml
+  - pdb.yaml
+  - hpa.yaml
   - cronjob.yaml

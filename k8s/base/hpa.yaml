@@ -1,0 +1,22 @@
+# 자동 확장. 12.4절에서 넣었다.
+#
+# 읽는 값은 요청량 대비 사용률이다. deployment.yaml 의 requests 가 없으면
+# 이 설정은 동작하지 않는다. CPU 요청량이 200m 이므로 70퍼센트는 140m 이다.
+#
+# maxReplicas 4 는 노트북에 맞춘 값이다. 파드마다 512Mi 를 요청하므로
+# 4개면 2Gi 이고, 같은 노트북에서 데이터베이스와 저장소도 자원을 쓴다.
+# 운영에서 얼마까지 둘 수 있는지는 12.6절 요청서로 넘긴다.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: waterbill
+  namespace: waterbill
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: waterbill}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}

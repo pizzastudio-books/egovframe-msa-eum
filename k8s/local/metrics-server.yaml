@@ -1,0 +1,30 @@
+# 지표 수집기의 노트북 실습용 덧대기. 12.4절에서 넣었다.
+#
+# kind 의 kubelet 인증서에는 노드 IP 가 이름으로 안 들어 있다. 그래서 수집기가
+# 인증서 검증에서 막힌다.
+#
+#   Failed to scrape node ... tls: failed to verify certificate:
+#   x509: cannot validate certificate for 172.18.0.2 because it doesn't
+#   contain any IP SANs
+#
+# --kubelet-insecure-tls 를 붙여 검증을 건너뛴다.
+#
+# ★ 노트북 실습 전용이다. 운영 클러스터에 그대로 쓰면 안 된다.
+#   13.6절 점검 항목 대조표에 "노트북 실습 전용 설정"으로 적는다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metrics-server
+  namespace: kube-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: metrics-server
+          args:
+            - --cert-dir=/tmp
+            - --secure-port=10250
+            - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+            - --kubelet-use-node-status-port
+            - --metric-resolution=15s
+            - --kubelet-insecure-tls

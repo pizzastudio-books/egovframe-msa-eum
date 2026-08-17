@@ -1,0 +1,18 @@
+# 중단 허용치. 12.3절에서 넣었다.
+#
+# 노드를 비우는 동안에도 준비된 파드가 1개 미만으로 안 내려가게 한다.
+# 노드 2대를 동시에 비우려 하면 두 번째 명령이 대기한다.
+#
+# 파드 수와 같은 값(2)을 넣으면 안 된다. 파드 하나를 내보내는 순간 조건이 깨져
+# 비우기가 끝나지 않는다.
+#
+# 이 설정은 비우기에만 걸린다. 노드가 갑자기 정지하는 경우에는 안 걸린다.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: waterbill
+  namespace: waterbill
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: waterbill}

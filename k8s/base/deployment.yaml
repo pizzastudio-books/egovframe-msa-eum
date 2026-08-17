@@ -16,6 +16,15 @@ spec:
     metadata:
       labels: {app: waterbill}
     spec:
+      # 파드를 노드에 흩어 놓는다. 12.3절에서 넣었다.
+      # 노드가 3개이고 파드가 2개면 두 노드에 하나씩 간다.
+      # ScheduleAnyway 라 자원이 모자랄 때는 한곳에 몰리더라도 파드는 뜬다.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: waterbill}
       containers:
         - name: waterbill
           image: waterbill:1.0.4
