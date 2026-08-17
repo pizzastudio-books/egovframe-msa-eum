@@ -75,6 +75,16 @@ data:
         Parser      waterbill_app
         Reserve_Data On
 
+    # 개인정보를 가린다. 20.6절에서 넣었다.
+    #
+    # 거르는 자리가 수집기라 파드 안에는 원본이 남는다. kubectl logs 로 보면
+    # 그대로 보인다. 파드 안까지 없애려면 그 로그 문장을 코드에서 지워야 한다.
+    [FILTER]
+        Name          lua
+        Match         kube.*
+        script        mask.lua
+        call          mask
+
     [OUTPUT]
         Name        loki
         Match       kube.*
@@ -85,6 +95,25 @@ data:
         # 이라는 이름으로 들어간다
         Label_Keys  $kubernetes['pod_name'],$kubernetes['container_name'],$level
         Line_Format json
+
+  mask.lua: |
+    -- 휴대폰 번호와 계좌번호를 가린다. 20.6절.
+    --
+    -- 휴대폰은 뒤 네 자리만 남긴다. 창구에서 어느 고객인지 대조할 때 쓴다.
+    -- 계좌번호는 통째로 가린다. 뒤 네 자리도 남기지 않는다. 13.4절에서
+    -- 업무 부서가 그렇게 정했다.
+    function mask(tag, ts, record)
+        local line = record["log"]
+        if line == nil then
+            return 0, ts, record
+        end
+        -- 010-1234-5678 · 01012345678
+        line = string.gsub(line, "(01[016789])%-?(%d%d%d%d?)%-?(%d%d%d%d)", "%1-****-%3")
+        -- 계좌번호. 세 마디로 끊어 적는 형식이다
+        line = string.gsub(line, "(%d%d%d)%-(%d%d)%-(%d%d%d%d%d%d)", "***-**-******")
+        record["log"] = line
+        return 2, ts, record
+    end
 
   parsers.conf: |
     # 컨테이너 런타임이 줄마다 앞에 넣는 시각과 표시를 걷어 낸다.
