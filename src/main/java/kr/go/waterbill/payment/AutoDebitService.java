@@ -12,7 +12,10 @@ import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -39,6 +42,15 @@ public class AutoDebitService {
 
     @Resource
     private PaymentService paymentService;
+
+    /**
+     * 자기 자신을 빈으로 받는다. 같은 객체 안에서 그냥 부르면 프록시를 안 거쳐
+     * 전파 속성이 안 걸린다. 스프링 4.3 에는 @Transactional 을 자기 호출에
+     * 적용하는 방법이 이것뿐이다.
+     */
+    @Autowired
+    @Lazy
+    private AutoDebitService self;
 
     @Resource
     private KftcFileClient kftcClient;
@@ -140,6 +152,17 @@ public class AutoDebitService {
      * 레코드 하나가 한 행이고 수용가번호,결과코드,금액 순서다.
      * 결과 코드가 10 이면 수납으로 넣는다. 20 잔액부족과 30 계좌오류는 미납으로 남는다.
      */
+    /**
+     * 수납 한 건을 자기 트랜잭션에서 넣는다. 19.1절에서 넣었다.
+     *
+     * 전파 속성을 REQUIRES_NEW 로 준다. 바깥 트랜잭션을 잠시 미루고 새 트랜잭션을
+     * 연다. 이 건이 실패하면 이 건만 되돌아가고 바깥에는 되돌림 표시가 안 남는다.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void registerOne(PaymentVO payment) {
+        paymentService.register(payment, "BATCH");
+    }
+
     @Transactional
     public int receiveResult(long reqSeq) {
         AutoDebitReqVO req = autoDebitMapper.selectRequest(reqSeq);
@@ -154,6 +177,7 @@ public class AutoDebitService {
 
         String[] lines = text.split("\n");
         int paidCount = 0;
+        int failCount = 0;
         for (int i = 0; i < lines.length; i++) {
             String record = lines[i].trim();
             if (record.length() == 0) {
@@ -184,17 +208,22 @@ public class AutoDebitService {
                 payment.setPayAmt(res.getResAmt());
                 payment.setPayWayCd("10");
                 payment.setKftcSeq(reqSeq + "-" + res.getCustNo());
-                paymentService.register(payment, "BATCH");
+                // 건별로 트랜잭션을 따로 연다. 한 건이 실패해도 그 건만 되돌아간다.
+                // 19.1절에서 이 호출이 바깥 트랜잭션에 참여해 그날 결과 전체를
+                // 되돌리는 것을 확인했다.
+                self.registerOne(payment);
                 paidCount++;
             } catch (Exception e) {
-                // 한 건이 실패해도 나머지를 계속 처리한다. 실패한 건은 로그에만 남는다.
-                // 다음 날 아침에 수납 담당이 미납 목록을 보고 손으로 찾아야 한다.
+                // 한 건이 실패해도 나머지를 계속 처리한다. 실패한 건은 로그에 남고,
+                // 19.5절 점검 배치가 다음 날 새벽에 목록으로 올린다.
+                failCount++;
                 log.error("자동이체 수납 등록 실패. 수용가=" + res.getCustNo(), e);
             }
         }
 
-        log.info("자동이체 결과 처리. 청구번호={} 수납={}건",
-                Long.valueOf(reqSeq), Integer.valueOf(paidCount));
+        log.info("자동이체 결과 처리. 청구번호={} 수납={}건 실패={}건",
+                new Object[] { Long.valueOf(reqSeq), Integer.valueOf(paidCount),
+                        Integer.valueOf(failCount) });
         return paidCount;
     }
 

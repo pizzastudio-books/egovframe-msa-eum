@@ -1,0 +1,52 @@
+# 사건을 받는 파드. 19.3절에서 넣었다.
+#
+# 웹 파드에 넣지 않았다. 웹은 부하에 따라 늘고 줄어서 그때마다 파티션이 다시 나뉜다.
+# 그리고 사건이 밀리는 것과 화면이 느려지는 것을 따로 봐야 한다.
+#
+# 한 개만 둔다. 파티션이 3개라 늘릴 수 있지만, 이 규모에서는 한 개로 충분하다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: waterbill-consumer
+  namespace: waterbill
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: waterbill-consumer
+  template:
+    metadata:
+      labels:
+        app: waterbill-consumer
+        # 네트워크 정책이 이 라벨로 안팎을 가른다(13.4절)
+        waterbill: "true"
+    spec:
+      # 받던 사건을 마저 처리하고 끝낸다
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: consumer
+          image: waterbill:1.6.0
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "/usr/local/bin/run-consumer.sh"]
+          envFrom:
+            - configMapRef: {name: waterbill-config}
+            - secretRef: {name: waterbill-secret}
+          env:
+            - name: CATALINA_OPTS
+              value: >-
+                -Duser.timezone=Asia/Seoul -Dfile.encoding=UTF-8
+                -Ddb.url=jdbc:postgresql://waterbill-db:5432/waterbill
+                -Ddb.username=waterbill -Ddb.password=waterbill!2013
+                -Ddb.pool.max=5
+                -Dbroker.servers=waterbill-broker-0.waterbill-broker:9092
+                -Dbroker.topic=waterbill.payment
+                -Dbroker.group=waterbill-main
+                -Dexternal.kftc.url=http://mock-external:8080/kftc
+                -Dexternal.gov.url=http://mock-external:8080/gov
+                -Dexternal.sms.url=http://mock-external:8080/sms
+                -Dsign.mode=remote -Dsign.service.url=http://sign-service
+                -Dsign.token=sign-2026-hanbit-8f3a2c
+                -Dbilling.service.url=http://billing-service
+          resources:
+            requests: {memory: 384Mi, cpu: 100m}
+            limits: {memory: 768Mi}

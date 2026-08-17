@@ -34,4 +34,7 @@ COPY target/waterbill.war /usr/local/tomcat/webapps/
 # 웹과 같은 이미지를 쓴다. 반입 품목이 안 는다.
 COPY docker/run-batch.sh /usr/local/bin/run-batch.sh
 
+# 사건을 받는 파드가 부른다. 19.3절에서 넣었다.
+COPY docker/run-consumer.sh /usr/local/bin/run-consumer.sh
+
 EXPOSE 8080

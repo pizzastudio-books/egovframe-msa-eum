@@ -1,0 +1,115 @@
+# 브로커 1대. 19.3절에서 넣었다.
+#
+# 5.4절 반입 목록 24번 품목이다. 판을 3.9.1 로 확정했다.
+# 주키퍼를 안 쓰는 판이라 이미지가 하나다. 반입할 tar 가 하나면 반입 절차도 한 번이다.
+#
+# 노트북 구성이다. 복제본을 안 두고 저장소도 하나다. 브로커가 죽으면 그동안 사건이
+# 안 나간다. 발신 보관함에는 남아 있으므로 브로커가 살아나면 그때 나간다.
+# 운영에서 이대로 둘지는 21.5절에서 다시 정한다.
+apiVersion: v1
+kind: Service
+metadata:
+  name: waterbill-broker
+  namespace: waterbill
+spec:
+  clusterIP: None          # 브로커가 광고하는 이름과 파드 이름을 맞춘다
+  # 준비 검사를 통과하기 전에도 이름을 잡히게 둔다. 브로커는 기동 중에 자기가
+  # 광고한 이름으로 자신을 부른다
+  publishNotReadyAddresses: true
+  selector:
+    app: waterbill-broker
+  ports:
+    - name: client
+      port: 9092
+      targetPort: 9092
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: waterbill-broker
+  namespace: waterbill
+spec:
+  serviceName: waterbill-broker
+  replicas: 1
+  selector:
+    matchLabels:
+      app: waterbill-broker
+  template:
+    metadata:
+      labels:
+        app: waterbill-broker
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: kafka
+          image: apache/kafka:3.9.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: client
+              containerPort: 9092
+          env:
+            # 클러스터 식별자를 박아 둔다. 안 주면 파드가 다시 뜰 때마다 새 식별자로
+            # 저장소를 포맷한다. 그러면 앞서 만든 항목이 사라지고, 사건을 보내는 쪽은
+            # 없는 항목으로 보내다 실패한다
+            - name: CLUSTER_ID
+              value: waterbill-broker-0001
+            # 한 대가 브로커와 조정자를 겸한다
+            - name: KAFKA_NODE_ID
+              value: "1"
+            - name: KAFKA_PROCESS_ROLES
+              value: broker,controller
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: 1@waterbill-broker-0.waterbill-broker:9093
+            - name: KAFKA_LISTENERS
+              value: PLAINTEXT://:9092,CONTROLLER://:9093
+            - name: KAFKA_ADVERTISED_LISTENERS
+              value: PLAINTEXT://waterbill-broker-0.waterbill-broker:9092
+            - name: KAFKA_CONTROLLER_LISTENER_NAMES
+              value: CONTROLLER
+            - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+              value: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+            # 한 대뿐이라 복제본을 1로 내린다. 기본값 3으로 두면 기동은 되고
+            # 항목을 만들 때 실패한다
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: "1"
+            # 사건을 며칠 둔다. 점검 배치가 하루 단위로 돌기 때문이다(19.5절)
+            - name: KAFKA_LOG_RETENTION_HOURS
+              value: "168"
+            - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
+              value: "false"
+            - name: KAFKA_HEAP_OPTS
+              value: -Xms256m -Xmx512m
+            - name: KAFKA_LOG_DIRS
+              value: /var/lib/kafka/data
+          volumeMounts:
+            # 이미지가 이 경로를 볼륨으로 선언해 두었다. 한 칸 위에 마운트하면 이 경로만
+            # 컨테이너 쓰기 계층으로 가서 파드를 다시 세울 때 사건이 사라진다.
+            # 경로를 정확히 맞춰 마운트한다
+            - name: data
+              mountPath: /var/lib/kafka/data
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 100m
+            limits:
+              memory: 1Gi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 2Gi

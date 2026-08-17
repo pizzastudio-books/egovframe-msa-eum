@@ -19,6 +19,11 @@ data:
 
     DELAY_MS = int(os.environ.get("DELAY_MS", "0"))
     FAIL_RATE = int(os.environ.get("FAIL_RATE", "0"))
+
+    # 자동이체 결과 파일 설정. 19.1절에서 넣었다.
+    RESULT_ROWS = int(os.environ.get("RESULT_ROWS", "100"))
+    BAD_ROW = int(os.environ.get("BAD_ROW", "0"))
+    CUST_LIST = [c for c in os.environ.get("CUST_LIST", "").split(",") if c]
     COUNT = {"kftc": 0, "gov": 0, "sms": 0}
 
 
@@ -59,11 +64,32 @@ data:
                 self._answer({"result": "FAIL", "message": "모의 실패"}, 500)
                 return
             if who == "kftc":
+                # 자동이체 결과 파일. 19.1절에서 넣었다.
+                # RESULT_ROWS 에 적은 수만큼 정상 건을 만들고, BAD_ROW 번째 줄의
+                # 수용가 번호를 없는 값으로 바꿔 등록이 실패하게 만든다.
+                if self.path.startswith("/kftc/autodebit/result"):
+                    self._result_file()
+                    return
                 self._answer({"result": "OK", "resCd": "00", "kftcSeq": "M%08d" % COUNT[who]})
             elif who == "gov":
                 self._answer({"result": "OK", "familyCnt": 3, "addr": "한빛시 중앙동 중앙8길 24"})
             else:
                 self._answer({"result": "OK", "msgId": "S%08d" % COUNT[who]})
+
+        def _result_file(self):
+            """자동이체 결과 파일. 수용가번호,결과코드,금액 형식이다."""
+            rows = []
+            for i in range(RESULT_ROWS):
+                cust = CUST_LIST[i % len(CUST_LIST)] if CUST_LIST else "0100000001"
+                if BAD_ROW and (i + 1) == BAD_ROW:
+                    cust = "9999999999"     # 없는 수용가. 등록에서 걸린다
+                rows.append("%s,10,18600" % cust)
+            data = ("\n".join(rows) + "\n").encode("euc-kr")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=euc-kr")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
 
         do_GET = _handle
         do_POST = _handle
@@ -93,6 +119,10 @@ spec:
           env:
             - {name: DELAY_MS, value: "0"}
             - {name: FAIL_RATE, value: "0"}
+            # 자동이체 결과 파일. 19.1절.
+            - {name: RESULT_ROWS, value: "100"}
+            - {name: BAD_ROW, value: "0"}
+            - {name: CUST_LIST, value: ""}
           ports: [{containerPort: 8080}]
           volumeMounts:
             - {name: src, mountPath: /src}

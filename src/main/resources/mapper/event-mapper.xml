@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.waterbill.event.EventSeenMapper">
+
+  <!-- 19.3절. 받은 사건을 남긴다. 같은 사건이 두 번째로 오면 기본 키가 막는다. -->
+  <insert id="insertSeen">
+    INSERT INTO tb_event_seen (event_id, seen_dt, event_type, biz_key)
+    VALUES (#{eventId}, CURRENT_TIMESTAMP, #{eventType}, #{bizKey})
+  </insert>
+
+  <select id="countSeen" resultType="int">
+    SELECT COUNT(*) FROM tb_event_seen WHERE event_id = #{eventId}
+  </select>
+
+</mapper>

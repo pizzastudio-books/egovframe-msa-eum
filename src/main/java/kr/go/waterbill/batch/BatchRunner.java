@@ -37,7 +37,8 @@ public final class BatchRunner {
 
     public static void main(String[] args) {
         if (args.length < 1) {
-            System.err.println("배치 식별자가 없습니다. READING_CLOSE · BILLING · NOTICE · ARREAR");
+            System.err.println("배치 식별자가 없습니다. READING_CLOSE · BILLING · NOTICE · ARREAR"
+                    + " · AUTODEBIT_REQ · AUTODEBIT_RES · CONSISTENCY");
             System.exit(3);
         }
 
@@ -85,6 +86,32 @@ public final class BatchRunner {
         }
         if (ArrearBatch.BATCH_ID.equals(batchId)) {
             return context.getBean(ArrearBatch.class).execute(targetYm, runBy);
+        }
+        // 정합성 점검. 19.5절에서 넣었다.
+        if (kr.go.waterbill.check.ConsistencyBatch.BATCH_ID.equals(batchId)) {
+            return context.getBean(kr.go.waterbill.check.ConsistencyBatch.class)
+                    .execute(targetYm, runBy);
+        }
+        // 대조 조회 다섯 개의 실행 시간만 잰다. 목록에 안 넣는다.
+        if ("CONSISTENCY_TIME".equals(batchId)) {
+            context.getBean(kr.go.waterbill.check.ConsistencyBatch.class).timeQueries(targetYm);
+            return 0;
+        }
+        // 자동이체. 19.1절에서 사고를 재현하려고 진입점을 열었다.
+        if ("AUTODEBIT_REQ".equals(batchId)) {
+            long seq = context.getBean(kr.go.waterbill.payment.AutoDebitService.class)
+                    .makeRequestFile(targetYm);
+            log.info("자동이체 청구 파일을 만들었다. 청구번호={}", Long.valueOf(seq));
+            return (int) seq;
+        }
+        if ("AUTODEBIT_RES".equals(batchId)) {
+            kr.go.waterbill.payment.AutoDebitService svc =
+                    context.getBean(kr.go.waterbill.payment.AutoDebitService.class);
+            int sum = 0;
+            for (kr.go.waterbill.payment.AutoDebitReqVO req : svc.getRequestList(targetYm)) {
+                sum = sum + svc.receiveResult(req.getReqSeq().longValue());
+            }
+            return sum;
         }
         throw new IllegalArgumentException("모르는 배치 식별자입니다: " + batchId);
     }

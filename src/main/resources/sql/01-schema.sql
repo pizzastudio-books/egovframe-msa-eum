@@ -395,3 +395,66 @@ COMMENT ON TABLE tb_batch_log IS '배치 실행 이력';
 CREATE UNIQUE INDEX uk_batch_log_done
     ON tb_batch_log (batch_id, target_ym)
  WHERE result_cd IN ('RUN', 'OK');
+
+-- ─────────────────────────────────────────────────────────────
+-- 발신 보관함. 19.3절에서 넣었다.
+--
+-- 업무 데이터를 고치는 트랜잭션 안에서 이 표에도 한 행을 넣는다. 둘이 같이
+-- 커밋되거나 같이 되돌아간다. 브로커로 내보내는 일은 뒤에 오는 전송 프로세스가
+-- 맡는다. 커밋과 발행 사이의 틈이 여기서 없어진다.
+-- ─────────────────────────────────────────────────────────────
+CREATE TABLE tb_outbox (
+    event_id     VARCHAR(36)  NOT NULL,   -- 받는 쪽 중복 방지 키. 재시도해도 같은 값
+    occurred_dt  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    event_type   VARCHAR(30)  NOT NULL,   -- PAYMENT_DONE · PAYMENT_CANCELED
+    biz_key      VARCHAR(30)  NOT NULL,   -- 고지연월-수용가번호. 파티션 키로도 쓴다
+    payload      VARCHAR(2000) NOT NULL,  -- 금액·수납 방법·처리자
+    sent_dt      TIMESTAMP,               -- 비어 있으면 아직 안 보냈다
+    try_cnt      INTEGER      DEFAULT 0 NOT NULL,
+    last_error   VARCHAR(500),
+    gave_up_dt   TIMESTAMP,               -- 재시도 상한을 넘겨 손 뗀 시각(19.4절)
+    CONSTRAINT pk_outbox PRIMARY KEY (event_id)
+);
+COMMENT ON TABLE tb_outbox IS '발신 보관함';
+
+-- 전송 프로세스가 안 보낸 행만 발생 순서로 읽는다.
+CREATE INDEX ix_outbox_unsent ON tb_outbox (occurred_dt)
+    WHERE sent_dt IS NULL AND gave_up_dt IS NULL;
+
+-- ─────────────────────────────────────────────────────────────
+-- 받은 사건. 19.3절에서 넣었다.
+--
+-- 이 구조가 보장하는 것은 최소 한 번 전달이다. 같은 사건이 두 번 올 수 있으므로
+-- 받는 쪽이 걸러야 한다. 처리한 사건 식별자를 여기 남기고, 이미 있으면 버린다.
+-- ─────────────────────────────────────────────────────────────
+CREATE TABLE tb_event_seen (
+    event_id     VARCHAR(36)  NOT NULL,
+    seen_dt      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    event_type   VARCHAR(30)  NOT NULL,
+    biz_key      VARCHAR(30)  NOT NULL,
+    CONSTRAINT pk_event_seen PRIMARY KEY (event_id)
+);
+COMMENT ON TABLE tb_event_seen IS '받아서 처리한 사건';
+
+-- ─────────────────────────────────────────────────────────────
+-- 점검 목록. 19.5절에서 넣었다.
+--
+-- 점검 배치가 찾은 어긋난 건을 여기 남긴다. 화면은 11장 배치 재실행 화면 옆에 둔다.
+-- 감리에서 정합성을 어떻게 보는지 물으면 이 표의 건수와 처리 이력이 답이 된다(13.6절).
+-- ─────────────────────────────────────────────────────────────
+CREATE TABLE tb_check_item (
+    item_seq     BIGSERIAL,
+    check_ymd    VARCHAR(8)   NOT NULL,   -- 점검한 날
+    check_type   VARCHAR(30)  NOT NULL,   -- 대조 종류
+    bill_ym      VARCHAR(6),
+    cust_no      VARCHAR(12),
+    detail       VARCHAR(500) NOT NULL,   -- 무엇이 어떻게 어긋났나
+    fix_kind     VARCHAR(20)  NOT NULL,   -- AUTO 자동 보정 · MANUAL 사람이 확인
+    fixed_dt     TIMESTAMP,               -- 비어 있으면 아직 안 고침
+    fixed_by     VARCHAR(20),
+    reg_dt       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_check_item PRIMARY KEY (item_seq)
+);
+COMMENT ON TABLE tb_check_item IS '정합성 점검 목록';
+
+CREATE INDEX ix_check_item_ymd ON tb_check_item (check_ymd, check_type);

@@ -126,6 +126,15 @@
       <version>3.0.11.RELEASE</version>
     </dependency>
 
+    <!-- 브로커에서 사건을 받는다. 19.3절에서 넣었다.
+         클라이언트만 넣는다. 스프링 카프카는 스프링 5 부터라 본체에 못 넣는다.
+         이 판까지가 JDK 8 을 지원한다. -->
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>3.9.1</version>
+    </dependency>
+
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
