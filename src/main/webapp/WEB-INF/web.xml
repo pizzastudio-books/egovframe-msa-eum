@@ -9,7 +9,11 @@
 
   <context-param>
     <param-name>contextConfigLocation</param-name>
-    <param-value>classpath:config/root-context.xml</param-value>
+    <!--
+      스케줄러 설정을 읽을지 말지를 시스템 프로퍼티로 정한다(11.3절).
+      값을 안 주면 읽는다. 크론잡으로 옮긴 뒤에는 컨피그맵에서 빈 값을 준다.
+    -->
+    <param-value>classpath:config/root-context.xml classpath:config/session-context.xml ${spring.extra.context:classpath:config/scheduler-context.xml}</param-value>
   </context-param>
 
   <listener>

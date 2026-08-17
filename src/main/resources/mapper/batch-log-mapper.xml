@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  배치 실행 이력. 11.5절에서 넣었다.
+  파드가 몇 개든 데이터베이스는 하나라 여기가 유일한 기록이다.
+-->
+<mapper namespace="kr.go.waterbill.batch.BatchLogMapper">
+
+  <resultMap id="batchLogMap" type="kr.go.waterbill.batch.BatchLogVO">
+    <result property="batchId"  column="batch_id"/>
+    <result property="targetYm" column="target_ym"/>
+    <result property="runSeq"   column="run_seq"/>
+    <result property="batchNm"  column="batch_nm"/>
+    <result property="runBy"    column="run_by"/>
+    <result property="runHost"  column="run_host"/>
+    <result property="startDt"  column="start_dt"/>
+    <result property="endDt"    column="end_dt"/>
+    <result property="resultCd" column="result_cd"/>
+    <result property="procCnt"  column="proc_cnt"/>
+    <result property="failCnt"  column="fail_cnt"/>
+    <result property="message"  column="message"/>
+  </resultMap>
+
+  <!--
+    시작할 때 넣는다. 같은 대상이 이미 RUN 이거나 OK 면 uk_batch_log_done 에 걸려
+    예외가 난다. 그 예외가 두 번째 실행을 막는 장치다.
+  -->
+  <insert id="insertStart" parameterType="kr.go.waterbill.batch.BatchLogVO">
+    INSERT INTO tb_batch_log
+           (batch_id, target_ym, run_seq, batch_nm, run_by, run_host, result_cd)
+    VALUES (#{batchId}, #{targetYm}, #{runSeq}, #{batchNm}, #{runBy}, #{runHost}, 'RUN')
+  </insert>
+
+  <update id="updateEnd" parameterType="kr.go.waterbill.batch.BatchLogVO">
+    UPDATE tb_batch_log
+       SET end_dt    = CURRENT_TIMESTAMP,
+           result_cd = #{resultCd},
+           proc_cnt  = #{procCnt},
+           fail_cnt  = #{failCnt},
+           message   = #{message}
+     WHERE batch_id  = #{batchId}
+       AND target_ym = #{targetYm}
+       AND run_seq   = #{runSeq}
+  </update>
+
+  <insert id="insertSkip" parameterType="kr.go.waterbill.batch.BatchLogVO">
+    INSERT INTO tb_batch_log
+           (batch_id, target_ym, run_seq, batch_nm, run_by, run_host,
+            end_dt, result_cd, message)
+    VALUES (#{batchId}, #{targetYm}, #{runSeq}, #{batchNm}, #{runBy}, #{runHost},
+            CURRENT_TIMESTAMP, 'SKIP', #{message})
+  </insert>
+
+  <!-- 다음 회차 번호. 실패로 끝난 대상만 회차가 올라간다. -->
+  <select id="selectNextRunSeq" resultType="int">
+    SELECT COALESCE(MAX(run_seq), 0) + 1
+      FROM tb_batch_log
+     WHERE batch_id  = #{batchId}
+       AND target_ym = #{targetYm}
+  </select>
+
+  <select id="selectHistory" resultMap="batchLogMap">
+    SELECT * FROM tb_batch_log
+     ORDER BY start_dt DESC
+     LIMIT 50
+  </select>
+
+  <!-- 배치별 마지막 실행. 재실행 화면 위쪽 표에 쓴다. -->
+  <select id="selectLastList" resultMap="batchLogMap">
+    SELECT DISTINCT ON (batch_id) *
+      FROM tb_batch_log
+     ORDER BY batch_id, start_dt DESC
+  </select>
+</mapper>

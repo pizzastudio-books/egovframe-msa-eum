@@ -1,64 +1,89 @@
 package kr.go.waterbill.batch;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.net.InetAddress;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+
+import javax.annotation.Resource;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 /**
  * 배치 시작·끝·건수를 남긴다.
  *
- * 남기는 곳이 2군데다. 하나는 파일 로그(/var/log/waterbill/waterbill.log)이고,
- * 다른 하나는 이 객체 안의 맵과 목록이다. 재실행 화면이 그 맵을 읽어 표를 그린다.
+ * 11.5 절 전에는 이 객체 안의 맵과 목록에 남겼다. 프로세스가 하나일 때 만든 방식이라
+ * 파드가 2 개가 되자 화면을 받은 쪽의 이력만 보였다. 배치를 크론잡으로 분리한 뒤에는
+ * 배치를 실행한 파드가 끝나면서 사라져 아무 데도 안 남았다.
  *
- * 프로세스가 하나일 때 만든 방식이다. 프로세스가 2개가 되면 화면을 받은 쪽의 이력만
- * 보이고, 배치를 실행한 쪽의 이력은 안 보인다. 10장과 11장에서 이 문제를 다룬다.
+ * 지금은 tb_batch_log 에 남긴다. 파드가 몇 개든 데이터베이스는 하나다.
+ *
+ * 같은 대상을 두 번 실행하는 것은 uk_batch_log_done 이 막는다. 앞 회차가 실패로
+ * 끝난 대상만 다음 회차를 허용한다.
  */
 @Service
 public class BatchLogService {
 
     private static final Logger log = LoggerFactory.getLogger(BatchLogService.class);
 
-    /** 이력을 몇 건까지 들고 있을지. 넘으면 오래된 것부터 버린다. */
-    private static final int MAX_HISTORY = 50;
+    @Resource
+    private BatchLogMapper batchLogMapper;
 
-    private final List<BatchLogVO> history = new ArrayList<BatchLogVO>();
-    private final Map<String, BatchLogVO> lastMap = new LinkedHashMap<String, BatchLogVO>();
-
+    /**
+     * 이력 행을 넣고 돌려준다.
+     *
+     * 같은 대상이 이미 실행 중이거나 성공으로 끝났으면 {@link AlreadyRunException} 이 난다.
+     * 부르는 쪽이 이 예외를 받아 그대로 끝낸다.
+     */
     public BatchLogVO start(String batchId, String batchNm, String targetYm, String runBy) {
         BatchLogVO batchLog = new BatchLogVO();
         batchLog.setBatchId(batchId);
         batchLog.setBatchNm(batchNm);
         batchLog.setTargetYm(targetYm);
         batchLog.setRunBy(runBy);
+        batchLog.setRunHost(hostName());
+        batchLog.setRunSeq(batchLogMapper.selectNextRunSeq(batchId, targetYm));
         batchLog.setStartDt(new Date());
         batchLog.setResultCd(BatchLogVO.RESULT_RUN);
 
-        log.info("배치 시작 - {} 대상 {} 실행자 {}", batchNm, targetYm, runBy);
-        add(batchLog);
+        try {
+            batchLogMapper.insertStart(batchLog);
+        } catch (DuplicateKeyException e) {
+            log.warn("이미 실행 중이거나 끝난 대상이다 - {} 대상 {}", batchNm, targetYm);
+            throw new AlreadyRunException(batchId, targetYm);
+        }
+
+        log.info("배치 시작 - {} 대상 {} 회차 {} 실행자 {} 파드 {}",
+                new Object[] { batchNm, targetYm, Integer.valueOf(batchLog.getRunSeq()),
+                               runBy, batchLog.getRunHost() });
         return batchLog;
     }
 
     public void success(BatchLogVO batchLog, int procCnt) {
+        success(batchLog, procCnt, 0);
+    }
+
+    public void success(BatchLogVO batchLog, int procCnt, int failCnt) {
         batchLog.setEndDt(new Date());
         batchLog.setProcCnt(procCnt);
+        batchLog.setFailCnt(failCnt);
         batchLog.setResultCd(BatchLogVO.RESULT_OK);
-        batchLog.setMessage("처리 건수 " + procCnt);
+        batchLog.setMessage("처리 건수 " + procCnt + " 실패 건수 " + failCnt);
+        batchLogMapper.updateEnd(batchLog);
 
-        log.info("배치 종료 - {} 대상 {} 건수 {} 소요 {}초",
+        log.info("배치 종료 - {} 대상 {} 건수 {} 실패 {} 소요 {}초",
                 new Object[] { batchLog.getBatchNm(), batchLog.getTargetYm(),
-                               Integer.valueOf(procCnt), Long.valueOf(batchLog.getElapsedSec()) });
+                               Integer.valueOf(procCnt), Integer.valueOf(failCnt),
+                               Long.valueOf(batchLog.getElapsedSec()) });
     }
 
     public void fail(BatchLogVO batchLog, String message) {
         batchLog.setEndDt(new Date());
         batchLog.setResultCd(BatchLogVO.RESULT_ERR);
         batchLog.setMessage(message);
+        batchLogMapper.updateEnd(batchLog);
 
         log.error("배치 실패 - {} 대상 {} 사유 {}",
                 new Object[] { batchLog.getBatchNm(), batchLog.getTargetYm(), message });
@@ -74,33 +99,43 @@ public class BatchLogService {
         batchLog.setBatchNm(batchNm);
         batchLog.setTargetYm(targetYm);
         batchLog.setRunBy(runBy);
+        batchLog.setRunHost(hostName());
+        batchLog.setRunSeq(batchLogMapper.selectNextRunSeq(batchId, targetYm));
         batchLog.setStartDt(new Date());
         batchLog.setEndDt(new Date());
         batchLog.setResultCd(BatchLogVO.RESULT_SKIP);
         batchLog.setMessage(message);
+        batchLogMapper.insertSkip(batchLog);
 
         log.warn("배치 건너뜀 - {} 대상 {} 사유 {}",
                 new Object[] { batchNm, targetYm, message });
-        add(batchLog);
     }
 
-    /** 최근에 실행한 것이 위로 오게 뒤집어 돌려준다. */
+    /** 최근에 실행한 것이 위로 오게 돌려준다. */
     public List<BatchLogVO> getHistory() {
-        List<BatchLogVO> copy = new ArrayList<BatchLogVO>(history);
-        Collections.reverse(copy);
-        return copy;
+        return batchLogMapper.selectHistory();
     }
 
     /** 배치별 마지막 실행 결과. 재실행 화면 위쪽 표에 쓴다. */
     public List<BatchLogVO> getLastList() {
-        return new ArrayList<BatchLogVO>(lastMap.values());
+        return batchLogMapper.selectLastList();
     }
 
-    private void add(BatchLogVO batchLog) {
-        history.add(batchLog);
-        if (history.size() > MAX_HISTORY) {
-            history.remove(0);
+    private String hostName() {
+        try {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (Exception e) {
+            return "unknown";
         }
-        lastMap.put(batchLog.getBatchId(), batchLog);
+    }
+
+    /** 같은 대상이 이미 실행 중이거나 성공으로 끝났을 때 난다. */
+    public static class AlreadyRunException extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        public AlreadyRunException(String batchId, String targetYm) {
+            super("이미 실행 중이거나 끝난 대상입니다: " + batchId + " " + targetYm);
+        }
     }
 }

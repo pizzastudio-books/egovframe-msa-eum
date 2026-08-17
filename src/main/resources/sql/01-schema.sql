@@ -364,3 +364,34 @@ CREATE TABLE tb_sms_log (
     CONSTRAINT pk_sms_log PRIMARY KEY (sms_seq)
 );
 COMMENT ON TABLE tb_sms_log IS '문자 발송 이력';
+
+-- 배치 실행 이력. 11.5절에서 넣었다.
+--
+-- 그 전까지 이력은 BatchLogService 안의 맵에 있었다. 프로세스가 하나일 때 만든
+-- 방식이라 파드가 2개가 되면 화면을 받은 쪽의 이력만 보였다. 크론잡으로 분리한
+-- 뒤에는 배치를 실행한 파드가 끝나면서 사라져 아무 데도 안 남는다.
+--
+-- (batch_id, target_ym, run_seq) 가 기본 키다. run_seq 는 회차다.
+-- 성공으로 끝난 대상은 uk_batch_log_done 에 걸려 다시 실행되지 않는다.
+-- 실패로 끝난 대상은 다음 회차를 허용한다.
+CREATE TABLE tb_batch_log (
+    batch_id     VARCHAR(20)  NOT NULL,   -- READING_CLOSE · BILLING · NOTICE · ARREAR
+    target_ym    VARCHAR(6)   NOT NULL,   -- 대상 연월
+    run_seq      INTEGER      NOT NULL,   -- 회차. 1부터
+    batch_nm     VARCHAR(60)  NOT NULL,
+    run_by       VARCHAR(20)  NOT NULL,   -- scheduler · cronjob · 직원 아이디
+    run_host     VARCHAR(60),             -- 실행한 파드 이름
+    start_dt     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    end_dt       TIMESTAMP,
+    result_cd    VARCHAR(4)   DEFAULT 'RUN' NOT NULL,   -- RUN · OK · ERR · SKIP
+    proc_cnt     INTEGER      DEFAULT 0 NOT NULL,
+    fail_cnt     INTEGER      DEFAULT 0 NOT NULL,
+    message      VARCHAR(500),
+    CONSTRAINT pk_batch_log PRIMARY KEY (batch_id, target_ym, run_seq)
+);
+COMMENT ON TABLE tb_batch_log IS '배치 실행 이력';
+
+-- 같은 대상을 두 번 성공시키지 않는다. 실행 주체가 무엇이든 데이터베이스가 막는다.
+CREATE UNIQUE INDEX uk_batch_log_done
+    ON tb_batch_log (batch_id, target_ym)
+ WHERE result_cd IN ('RUN', 'OK');

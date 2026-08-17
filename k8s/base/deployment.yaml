@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: waterbill
-          image: waterbill:1.0.3
+          image: waterbill:1.0.4
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           env:
@@ -48,6 +48,8 @@ spec:
               valueFrom: {secretKeyRef: {name: waterbill-secret, key: OBJECT_ACCESS_KEY}}
             - name: OBJECT_SECRET_KEY
               valueFrom: {secretKeyRef: {name: waterbill-secret, key: OBJECT_SECRET_KEY}}
+            - name: SPRING_EXTRA_CONTEXT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SPRING_EXTRA_CONTEXT}}
             - name: CATALINA_OPTS
               value: >-
                 -Djava.library.path=/opt/sign/lib
@@ -66,6 +68,7 @@ spec:
                 -Dobject.bucket=$(OBJECT_BUCKET)
                 -Dobject.access.key=$(OBJECT_ACCESS_KEY)
                 -Dobject.secret.key=$(OBJECT_SECRET_KEY)
+                -Dspring.extra.context=$(SPRING_EXTRA_CONTEXT)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
           # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
           # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.

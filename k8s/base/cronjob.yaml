@@ -1,0 +1,212 @@
+# 야간 배치 4개. 11.3절에서 웹 파드에서 떼어 냈다.
+#
+# 그 전까지는 웹 파드 안에서 @Scheduled 로 돌았다. 파드가 2개가 되자 같은 배치가
+# 2개 파드에서 동시에 시작해 469명이 문자를 두 번 받았다(11.1절).
+#
+# 크론잡 하나가 잡 하나를 만들고, 잡이 파드 하나를 만든다. 웹 파드가 몇 개든
+# 배치 실행 횟수는 크론잡이 만드는 잡의 수와 같다.
+#
+# ★ 웹 파드의 스케줄러도 함께 꺼야 한다. 안 그러면 크론잡 1 + 웹 파드 2 로
+#   세 번 실행된다. 끄는 자리는 컨피그맵의 SPRING_EXTRA_CONTEXT 다.
+#
+# schedule 은 5칸이다. @Scheduled 의 6칸에서 맨 앞 초 칸을 뺀 것이다.
+# timeZone 을 안 적으면 컨트롤러의 시간대로 해석한다. 클러스터가 UTC 면
+# 새벽 3시로 적은 배치가 낮 12시에 돈다(3.2절).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: waterbill-reading-close
+  namespace: waterbill
+spec:
+  schedule: "0 1 25 * *"
+  timeZone: "Asia/Seoul"
+  concurrencyPolicy: Forbid
+  # 검침 마감은 늦어서라도 해야 한다. 클러스터가 꺼져 있었으면 6시간까지 밀린 것을 돌린다.
+  startingDeadlineSeconds: 21600
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      # 실패한 잡을 다시 실행하지 않는다. 재실행이 안전한지는 배치마다 다르다(11.4절).
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: batch
+              image: waterbill:1.0.4
+              imagePullPolicy: IfNotPresent
+              command: ["/usr/local/bin/run-batch.sh", "READING_CLOSE"]
+              envFrom:
+                - configMapRef: {name: waterbill-config}
+                - secretRef: {name: waterbill-secret}
+              env:
+                - name: CATALINA_OPTS
+                  value: >-
+                    -Duser.timezone=Asia/Seoul
+                    -Dfile.encoding=UTF-8
+                    -Djava.library.path=/opt/sign/lib
+                    -Ddb.url=$(DB_URL)
+                    -Ddb.username=$(DB_USERNAME)
+                    -Ddb.password=$(DB_PASSWORD)
+                    -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
+                    -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
+                    -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
+                    -Dsession.host=$(SESSION_HOST)
+                    -Dsession.port=$(SESSION_PORT)
+                    -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
+                    -Dobject.endpoint=$(OBJECT_ENDPOINT)
+                    -Dobject.bucket=$(OBJECT_BUCKET)
+                    -Dobject.access.key=$(OBJECT_ACCESS_KEY)
+                    -Dobject.secret.key=$(OBJECT_SECRET_KEY)
+              resources:
+                requests: {memory: 384Mi, cpu: 100m}
+                limits: {memory: 768Mi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: waterbill-billing
+  namespace: waterbill
+spec:
+  schedule: "0 2 25 * *"
+  timeZone: "Asia/Seoul"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 21600
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: batch
+              image: waterbill:1.0.4
+              imagePullPolicy: IfNotPresent
+              command: ["/usr/local/bin/run-batch.sh", "BILLING"]
+              envFrom:
+                - configMapRef: {name: waterbill-config}
+                - secretRef: {name: waterbill-secret}
+              env:
+                - name: CATALINA_OPTS
+                  value: >-
+                    -Duser.timezone=Asia/Seoul
+                    -Dfile.encoding=UTF-8
+                    -Djava.library.path=/opt/sign/lib
+                    -Ddb.url=$(DB_URL)
+                    -Ddb.username=$(DB_USERNAME)
+                    -Ddb.password=$(DB_PASSWORD)
+                    -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
+                    -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
+                    -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
+                    -Dsession.host=$(SESSION_HOST)
+                    -Dsession.port=$(SESSION_PORT)
+                    -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
+                    -Dobject.endpoint=$(OBJECT_ENDPOINT)
+                    -Dobject.bucket=$(OBJECT_BUCKET)
+                    -Dobject.access.key=$(OBJECT_ACCESS_KEY)
+                    -Dobject.secret.key=$(OBJECT_SECRET_KEY)
+              resources:
+                requests: {memory: 384Mi, cpu: 200m}
+                limits: {memory: 768Mi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: waterbill-notice
+  namespace: waterbill
+spec:
+  schedule: "0 3 25 * *"
+  timeZone: "Asia/Seoul"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 21600
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: batch
+              image: waterbill:1.0.4
+              imagePullPolicy: IfNotPresent
+              command: ["/usr/local/bin/run-batch.sh", "NOTICE"]
+              envFrom:
+                - configMapRef: {name: waterbill-config}
+                - secretRef: {name: waterbill-secret}
+              env:
+                - name: CATALINA_OPTS
+                  value: >-
+                    -Duser.timezone=Asia/Seoul
+                    -Dfile.encoding=UTF-8
+                    -Djava.library.path=/opt/sign/lib
+                    -Ddb.url=$(DB_URL)
+                    -Ddb.username=$(DB_USERNAME)
+                    -Ddb.password=$(DB_PASSWORD)
+                    -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
+                    -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
+                    -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
+                    -Dsession.host=$(SESSION_HOST)
+                    -Dsession.port=$(SESSION_PORT)
+                    -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
+                    -Dobject.endpoint=$(OBJECT_ENDPOINT)
+                    -Dobject.bucket=$(OBJECT_BUCKET)
+                    -Dobject.access.key=$(OBJECT_ACCESS_KEY)
+                    -Dobject.secret.key=$(OBJECT_SECRET_KEY)
+              resources:
+                requests: {memory: 384Mi, cpu: 200m}
+                limits: {memory: 768Mi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: waterbill-arrear
+  namespace: waterbill
+spec:
+  schedule: "0 4 1 * *"
+  timeZone: "Asia/Seoul"
+  concurrencyPolicy: Forbid
+  # 미납 이월은 그날 안 돌면 다음 달에 돌린다. 놓친 것을 밀어서 돌리지 않는다.
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: batch
+              image: waterbill:1.0.4
+              imagePullPolicy: IfNotPresent
+              command: ["/usr/local/bin/run-batch.sh", "ARREAR"]
+              envFrom:
+                - configMapRef: {name: waterbill-config}
+                - secretRef: {name: waterbill-secret}
+              env:
+                - name: CATALINA_OPTS
+                  value: >-
+                    -Duser.timezone=Asia/Seoul
+                    -Dfile.encoding=UTF-8
+                    -Djava.library.path=/opt/sign/lib
+                    -Ddb.url=$(DB_URL)
+                    -Ddb.username=$(DB_USERNAME)
+                    -Ddb.password=$(DB_PASSWORD)
+                    -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
+                    -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
+                    -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
+                    -Dsession.host=$(SESSION_HOST)
+                    -Dsession.port=$(SESSION_PORT)
+                    -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
+                    -Dobject.endpoint=$(OBJECT_ENDPOINT)
+                    -Dobject.bucket=$(OBJECT_BUCKET)
+                    -Dobject.access.key=$(OBJECT_ACCESS_KEY)
+                    -Dobject.secret.key=$(OBJECT_SECRET_KEY)
+              resources:
+                requests: {memory: 384Mi, cpu: 100m}
+                limits: {memory: 768Mi}

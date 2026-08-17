@@ -30,6 +30,24 @@ public class BatchLogVO {
     private String resultCd = RESULT_RUN;
     private String message;
 
+    /** 회차. 11.5절에서 넣었다. 실패로 끝난 대상만 회차가 올라간다. */
+    private int runSeq = 1;
+
+    /** 실행한 파드 이름. 크론잡 파드인지 웹 파드인지 여기서 갈린다. */
+    private String runHost;
+
+    /** 실패 건수. 11.5절의 집계에 쓴다. */
+    private int failCnt;
+
+    public int getRunSeq() { return runSeq; }
+    public void setRunSeq(int runSeq) { this.runSeq = runSeq; }
+
+    public String getRunHost() { return runHost; }
+    public void setRunHost(String runHost) { this.runHost = runHost; }
+
+    public int getFailCnt() { return failCnt; }
+    public void setFailCnt(int failCnt) { this.failCnt = failCnt; }
+
     public String getResultNm() {
         if (RESULT_OK.equals(resultCd)) {
             return "정상";
