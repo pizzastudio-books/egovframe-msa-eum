@@ -1,5 +1,8 @@
 # 노트북에서 실행하는 실습용 클러스터.
 # 노드 3개다. 12장에서 한 대를 정지시켜 파드가 어디로 가는지 확인한다.
+#
+# 사설 레지스트리를 쓰려면 아래 containerdConfigPatches 를 켠다(13.2절).
+# 인증서만 노드에 넣어서는 안 되고 그 폴더를 쓰라고 적어 줘야 한다.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: waterbill
@@ -15,5 +18,22 @@ nodes:
       - containerPort: 30080
         hostPort: 8080
         protocol: TCP
+      # 인그레스 컨트롤러가 받는 포트. 7.3절에서 넣었다.
+      # kind 는 클러스터를 만든 뒤에 이 설정을 못 바꾼다. 나중에 넣으려면
+      # 클러스터를 지우고 다시 만들어야 하고, 그때 데이터베이스 볼륨도 사라진다.
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
   - role: worker
   - role: worker
+
+# 13.2절. 노드 안 런타임이 사설 레지스트리 인증서를 읽게 한다.
+# 이 줄이 없으면 /etc/containerd/certs.d 에 인증서를 넣어도 안 읽는다.
+#   tls: failed to verify certificate: x509: certificate signed by unknown authority
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.cri.v1.images".registry]
+      config_path = "/etc/containerd/certs.d"
