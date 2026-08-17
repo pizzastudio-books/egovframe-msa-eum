@@ -20,3 +20,7 @@ external:
   kftc: http://kftc-dev.example.local/api
   gov: http://gov-dev.example.local/api
   sms: http://sms-dev.example.local/api
+
+# 연계는 기관 것을 쓴다. 모의 서버를 안 세운다.
+mockExternal:
+  enabled: false

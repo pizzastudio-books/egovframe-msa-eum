@@ -1,0 +1,53 @@
+{{/* 세션 저장소. 10.3절에서 넣었다. 파드가 둘이 되면 세션이 필요하다. */}}
+{{- if .Values.session.enabled }}
+# 세션 저장소. 10.3절에서 파드 밖에 두기로 정한 것이다.
+#
+# 고른 기준 세 (10.3절)
+#   - 이미지 tar 1개로 반입된다. 폐쇄망 반입 절차가 1건만 는다
+#   - 파드 1개로 뜬다
+#   - 만료를 저장소가 처리한다. 앱이 지우면 파드 수만큼 중복 실행된다
+#
+# 반입 목록 17번이 이것이다. 판 칸에 7.4-alpine 을 적는다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: waterbill-session
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: waterbill-session}
+  template:
+    metadata:
+      labels: {app: waterbill-session}
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          # 만료를 저장소가 처리한다. web.xml 61행의 30분과 같은 값이다.
+          # 메모리가 차면 만료가 가까운 것부터 지운다.
+          args:
+            - redis-server
+            - --maxmemory
+            - 128mb
+            - --maxmemory-policy
+            - volatile-ttl
+            - --save
+            - ""
+          ports: [{containerPort: 6379}]
+          readinessProbe:
+            exec: {command: ["redis-cli", "ping"]}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: {memory: 160Mi, cpu: 50m}
+            limits: {memory: 200Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: waterbill-session
+spec:
+  selector: {app: waterbill-session}
+  ports: [{port: 6379, targetPort: 6379}]
+
+{{- end }}

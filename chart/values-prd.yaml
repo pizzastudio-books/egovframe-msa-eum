@@ -26,3 +26,7 @@ observability:
   enabled: true
   tempo: http://tempo.observability:4318
   prometheus: http://prometheus.observability:9090/api/v1/otlp/v1/metrics
+
+# 연계는 기관 것을 쓴다. 모의 서버를 안 세운다.
+mockExternal:
+  enabled: false

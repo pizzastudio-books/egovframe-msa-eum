@@ -18,3 +18,7 @@ external:
   kftc: http://kftc-stg.example.local/api
   gov: http://gov-stg.example.local/api
   sms: http://sms-stg.example.local/api
+
+# 연계는 기관 것을 쓴다. 모의 서버를 안 세운다.
+mockExternal:
+  enabled: false
