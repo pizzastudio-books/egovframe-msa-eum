@@ -2,6 +2,9 @@ package kr.go.waterbill.billing;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  * 누진 구간 하나의 산정 내역.
  *
@@ -14,7 +17,15 @@ public class CalcStep {
     private final BigDecimal unitPrice;
     private final BigDecimal stepAmt;
 
-    public CalcStep(int stepNo, BigDecimal stepTon, BigDecimal unitPrice, BigDecimal stepAmt) {
+    /**
+     * 16.3 절에서 붙였다. 계산이 망 건너에서 오면서 이 객체를 JSON 에서 되살려야 한다.
+     * 어느 칸이 어느 자리인지 이름으로 알려 준다.
+     */
+    @JsonCreator
+    public CalcStep(@JsonProperty("stepNo") int stepNo,
+                    @JsonProperty("stepTon") BigDecimal stepTon,
+                    @JsonProperty("unitPrice") BigDecimal unitPrice,
+                    @JsonProperty("stepAmt") BigDecimal stepAmt) {
         this.stepNo = stepNo;
         this.stepTon = stepTon;
         this.unitPrice = unitPrice;

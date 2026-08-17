@@ -16,6 +16,7 @@ import java.util.Map;
 import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import kr.go.waterbill.common.Paging;
@@ -64,7 +65,18 @@ public class BillingService {
      * 스프링 빈이 아니다. 데이터베이스도 안 보고 설정도 안 읽는다.
      * 16장에서 이 클래스만 새 서비스로 옮긴다.
      */
-    private final BillCalculator calculator = new BillCalculator();
+    @Resource
+    private BillingClient billingClient;
+
+    /**
+     * 새 서비스로 보낼 비율. 16.5절의 스위치다.
+     * 0 이면 전부 본체가 계산하고 100 이면 전부 새 서비스가 계산한다.
+     */
+    @Value("${billing.split.percent:0}")
+    private int splitPercent;
+
+    /** 되돌아갈 자리. 비율이 100 이 되고 한 달이 지나면 지운다. */
+    private final BillCalculator localCalculator = new BillCalculator();
 
     /**
      * 단가표를 프로세스 안 맵에 담아 둔다. 부과할 때 수만 건이 같은 단가표를 보기 때문에
@@ -83,7 +95,20 @@ public class BillingService {
      * 구역 하나가 트랜잭션 하나다. 수용가 수천 건이 한 트랜잭션에 들어간다.
      * 16장에서 계산을 분리하면 이 트랜잭션 경계가 문제가 된다.
      */
-    @Transactional
+    /**
+     * 구역 하나를 부과한다.
+     *
+     * 16.2 절에서 순서를 바꿨다. 그 전에는 이 메서드 전체가 트랜잭션 하나였고
+     * 그 안에서 건마다 계산했다. 계산이 망 호출이 된 지금 그대로 두면
+     * 트랜잭션이 열린 채로 망을 수천 번 다녀오게 된다.
+     *
+     * 지금은 세 토막이다.
+     *   1. 대상과 단가표를 읽는다 (트랜잭션 밖)
+     *   2. 요금 산정 서비스에 한 번에 보내 계산을 마친다 (트랜잭션 밖)
+     *   3. 결과만 저장한다 (트랜잭션 안)
+     *
+     * 저장 구간에는 망 호출이 없다. 상대가 느려도 트랜잭션 유지 시간이 안 늘어난다.
+     */
     public int calculateArea(String billYm, String areaCd, String regId) {
         String closeYn = billMapper.selectReadingCloseYn(billYm, areaCd);
         if (!"Y".equals(closeYn)) {
@@ -93,16 +118,37 @@ public class BillingService {
         Date dueDt = dueDateOf(billYm);
         List<BillTargetVO> targetList = billMapper.selectTargetList(billYm, areaCd);
 
-        int count = 0;
-        BigDecimal sum = BigDecimal.ZERO;
+        // 1단계. 단가표를 읽어 요청을 만든다
+        List<BillTargetVO> okList = new ArrayList<BillTargetVO>();
+        List<BillingClient.CalcInput> inputList = new ArrayList<BillingClient.CalcInput>();
         for (int i = 0; i < targetList.size(); i++) {
             BillTargetVO target = targetList.get(i);
-            BillVO bill = calculateOne(target, dueDt);
-            if (bill == null) {
+            TariffVO tariff = getTariff(target.getBillYm(), target.getUseTypeCd());
+            if (tariff == null) {
+                // 단가표가 없으면 그 건만 건너뛴다. 부과 자체를 중단하지는 않는다.
+                log.warn("단가표가 없다 billYm={} useTypeCd={} custNo={}",
+                        new Object[] { target.getBillYm(), target.getUseTypeCd(), target.getCustNo() });
                 continue;
             }
-            count++;
-            sum = sum.add(bill.getTotalAmt());
+            List<TariffStepVO> stepList = getTariffStepList(tariff.getTariffYm(), target.getUseTypeCd());
+            okList.add(target);
+            inputList.add(new BillingClient.CalcInput(target.getUseTypeCd(), target.getUseTon(),
+                    tariff, stepList, target.getDiscountRate()));
+        }
+
+        // 2단계. 계산. 여기가 유일한 망 호출이고 트랜잭션 밖이다.
+        //
+        // 16.5절의 비율 스위치가 여기서 걸린다. 수용가 번호로 가르므로 같은
+        // 수용가는 늘 같은 쪽으로 간다. 무작위로 가르면 이번 달과 지난달이
+        // 다른 쪽으로 가서, 금액이 달라졌을 때 계산 차이인지 검침값 차이인지
+        // 못 가린다.
+        List<CalcResult> resultList = calculateSplit(okList, inputList);
+
+        // 3단계. 저장
+        int count = saveAll(okList, resultList, dueDt);
+        BigDecimal sum = BigDecimal.ZERO;
+        for (int i = 0; i < resultList.size(); i++) {
+            sum = sum.add(resultList.get(i).getTotalAmt());
         }
 
         log.info("부과 완료 billYm={} areaCd={} 건수={} 합계={} 담당={}",
@@ -110,6 +156,66 @@ public class BillingService {
 
         writeSummaryFile(billYm, areaCd, count, sum, regId);
         billLinkService.sendBillSummary(billYm, areaCd, count, sum);
+        return count;
+    }
+
+    /**
+     * 비율만큼만 새 서비스로 보낸다. 나머지는 본체가 계산한다.
+     *
+     * {@code billing.split.percent} 가 0 이면 전부 본체이고 100 이면 전부 새 서비스다.
+     * 이 값이 15.3절의 되돌림 스위치다. 0 으로 내리면 본체 계산으로 돌아온다.
+     */
+    private List<CalcResult> calculateSplit(List<BillTargetVO> targetList,
+                                            List<BillingClient.CalcInput> inputList) {
+
+        List<CalcResult> out = new ArrayList<CalcResult>(inputList.size());
+        List<BillingClient.CalcInput> remote = new ArrayList<BillingClient.CalcInput>();
+        List<Integer> remoteIdx = new ArrayList<Integer>();
+
+        for (int i = 0; i < inputList.size(); i++) {
+            out.add(null);
+            if (toNewService(targetList.get(i).getCustNo())) {
+                remote.add(inputList.get(i));
+                remoteIdx.add(Integer.valueOf(i));
+            } else {
+                BillingClient.CalcInput in = inputList.get(i);
+                out.set(i, localCalculator.calculate(in.useTypeCd, in.useTon,
+                        in.tariff, in.stepList, in.discountRate));
+            }
+        }
+        if (!remote.isEmpty()) {
+            List<CalcResult> got = billingClient.calculateAll(remote);
+            for (int i = 0; i < got.size(); i++) {
+                out.set(remoteIdx.get(i).intValue(), got.get(i));
+            }
+        }
+        log.info("계산 배분 새서비스={}건 본체={}건 비율={}",
+                new Object[] { Integer.valueOf(remote.size()),
+                               Integer.valueOf(inputList.size() - remote.size()),
+                               Integer.valueOf(splitPercent) });
+        return out;
+    }
+
+    /** 수용가 번호의 끝 두 자리로 가른다. 같은 수용가는 늘 같은 쪽이다. */
+    private boolean toNewService(String custNo) {
+        if (splitPercent <= 0) {
+            return false;
+        }
+        if (splitPercent >= 100) {
+            return true;
+        }
+        int key = Math.abs(custNo.hashCode()) % 100;
+        return key < splitPercent;
+    }
+
+    /** 저장만 한다. 망 호출이 없으므로 상대 상태에 안 걸린다. */
+    @Transactional
+    protected int saveAll(List<BillTargetVO> targetList, List<CalcResult> resultList, Date dueDt) {
+        int count = 0;
+        for (int i = 0; i < targetList.size(); i++) {
+            saveBill(targetList.get(i), resultList.get(i), dueDt);
+            count++;
+        }
         return count;
     }
 
@@ -128,17 +234,22 @@ public class BillingService {
     private BillVO calculateOne(BillTargetVO target, Date dueDt) {
         TariffVO tariff = getTariff(target.getBillYm(), target.getUseTypeCd());
         if (tariff == null) {
-            // 단가표가 없으면 그 건만 건너뛴다. 부과 자체를 중단하지는 않는다.
             log.warn("단가표가 없다 billYm={} useTypeCd={} custNo={}",
                     new Object[] { target.getBillYm(), target.getUseTypeCd(), target.getCustNo() });
             return null;
         }
         List<TariffStepVO> stepList = getTariffStepList(tariff.getTariffYm(), target.getUseTypeCd());
 
-        CalcResult result = calculator.calculate(
+        // 16.3절에서 바뀌었다. 같은 프로세스 안의 호출이 망 호출이 됐다.
+        CalcResult result = billingClient.calculate(
                 target.getUseTypeCd(), target.getUseTon(), tariff, stepList,
                 target.getDiscountRate());
 
+        return saveBill(target, result, dueDt);
+    }
+
+    /** 계산 결과를 저장한다. 망 호출이 없다. */
+    private BillVO saveBill(BillTargetVO target, CalcResult result, Date dueDt) {
         BillVO bill = new BillVO();
         bill.setBillYm(target.getBillYm());
         bill.setCustNo(target.getCustNo());
