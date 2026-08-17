@@ -34,9 +34,20 @@ spec:
         runAsGroup: 10002
       containers:
         - name: sign-service
-          image: sign-service:1.0.1-arm64
+          image: sign-service:1.1.0-arm64
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
+          env:
+            # 부르는 쪽을 확인하는 토큰. 18.4절.
+            - name: SIGN_TOKEN
+              valueFrom: {secretKeyRef: {name: waterbill-secret, key: SIGN_TOKEN}}
+            - name: JAVA_OPTS
+              value: >-
+                -XX:MaxRAMPercentage=70
+                -Djava.library.path=/opt/sign/lib
+                -Dfile.encoding=UTF-8
+                -Duser.timezone=Asia/Seoul
+                -Dsign.token=$(SIGN_TOKEN)
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
