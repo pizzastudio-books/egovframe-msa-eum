@@ -38,6 +38,10 @@ public class SignClient {
     @Value("${sign.service.url}")
     private String baseUrl;
 
+    /** 서명 서비스에 낼 토큰. 18.4절에서 넣었다. 시크릿에 있다. */
+    @Value("${sign.token:}")
+    private String token;
+
     @Resource
     private CallLimit callLimit;
 
@@ -73,6 +77,9 @@ public class SignClient {
             callLimit.applyBatch(conn);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            if (!token.isEmpty()) {
+                conn.setRequestProperty("X-Waterbill-Token", token);
+            }
             conn.setDoOutput(true);
 
             OutputStream out = conn.getOutputStream();

@@ -1,0 +1,36 @@
+# 서비스 사이 통신 제한. 18.4절에서 넣었다.
+#
+# 그 전에는 클러스터 안의 아무 파드나 서명 서비스를 부를 수 있었다.
+# 다른 네임스페이스에서 불러도 서명값이 나왔다.
+#
+# 토큰(18.4절)과 함께 두 겹으로 막는다. 토큰은 애플리케이션이 확인하고
+# 이 정책은 망에서 막는다. 토큰이 새어 나가도 망에서 한 번 더 걸린다.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sign-service
+  namespace: waterbill
+spec:
+  podSelector:
+    matchLabels: {app: sign-service}
+  policyTypes: [Ingress]
+  ingress:
+    # 본체만 부를 수 있다. 라벨이 app: waterbill 인 파드다.
+    - from:
+        - podSelector: {matchLabels: {app: waterbill}}
+      ports: [{protocol: TCP, port: 8080}]
+---
+# 요금 산정 서비스도 같은 방식으로 막는다.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: billing-service
+  namespace: waterbill
+spec:
+  podSelector:
+    matchLabels: {app: billing-service}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: waterbill}}
+      ports: [{protocol: TCP, port: 8080}]

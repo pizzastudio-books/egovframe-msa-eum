@@ -11,5 +11,6 @@ resources:
   # 5부에서 track 라벨로 가르며 k8s/strangler 로 옮겼다(15.1절).
   # - deployment.yaml
   - pdb.yaml
+  - networkpolicy.yaml
   - hpa.yaml
   - cronjob.yaml

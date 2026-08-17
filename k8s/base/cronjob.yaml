@@ -30,11 +30,15 @@ spec:
       # 실패한 잡을 다시 실행하지 않는다. 재실행이 안전한지는 배치마다 다르다(11.4절).
       backoffLimit: 0
       template:
+        metadata:
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
+          labels: {app: waterbill}
         spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.4.0
+              image: waterbill:1.4.1
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "READING_CLOSE"]
               envFrom:
@@ -59,6 +63,8 @@ spec:
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_MODE}}
                 - name: SIGN_SERVICE_URL
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_SERVICE_URL}}
+                - name: SIGN_TOKEN
+                  valueFrom: {secretKeyRef: {name: waterbill-secret, key: SIGN_TOKEN}}
                 - name: CATALINA_OPTS
                   value: >-
                     -Duser.timezone=Asia/Seoul
@@ -87,6 +93,7 @@ spec:
                     -Dexternal.breaker.open.ms=$(BREAKER_OPEN_MS)
                     -Dsign.mode=$(SIGN_MODE)
                     -Dsign.service.url=$(SIGN_SERVICE_URL)
+                    -Dsign.token=$(SIGN_TOKEN)
               resources:
                 requests: {memory: 384Mi, cpu: 100m}
                 limits: {memory: 768Mi}
@@ -107,11 +114,15 @@ spec:
     spec:
       backoffLimit: 0
       template:
+        metadata:
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
+          labels: {app: waterbill}
         spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.4.0
+              image: waterbill:1.4.1
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "BILLING"]
               envFrom:
@@ -136,6 +147,8 @@ spec:
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_MODE}}
                 - name: SIGN_SERVICE_URL
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_SERVICE_URL}}
+                - name: SIGN_TOKEN
+                  valueFrom: {secretKeyRef: {name: waterbill-secret, key: SIGN_TOKEN}}
                 - name: CATALINA_OPTS
                   value: >-
                     -Duser.timezone=Asia/Seoul
@@ -164,6 +177,7 @@ spec:
                     -Dexternal.breaker.open.ms=$(BREAKER_OPEN_MS)
                     -Dsign.mode=$(SIGN_MODE)
                     -Dsign.service.url=$(SIGN_SERVICE_URL)
+                    -Dsign.token=$(SIGN_TOKEN)
               resources:
                 requests: {memory: 384Mi, cpu: 200m}
                 limits: {memory: 768Mi}
@@ -184,11 +198,15 @@ spec:
     spec:
       backoffLimit: 0
       template:
+        metadata:
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
+          labels: {app: waterbill}
         spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.4.0
+              image: waterbill:1.4.1
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "NOTICE"]
               envFrom:
@@ -213,6 +231,8 @@ spec:
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_MODE}}
                 - name: SIGN_SERVICE_URL
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_SERVICE_URL}}
+                - name: SIGN_TOKEN
+                  valueFrom: {secretKeyRef: {name: waterbill-secret, key: SIGN_TOKEN}}
                 - name: CATALINA_OPTS
                   value: >-
                     -Duser.timezone=Asia/Seoul
@@ -241,6 +261,7 @@ spec:
                     -Dexternal.breaker.open.ms=$(BREAKER_OPEN_MS)
                     -Dsign.mode=$(SIGN_MODE)
                     -Dsign.service.url=$(SIGN_SERVICE_URL)
+                    -Dsign.token=$(SIGN_TOKEN)
               resources:
                 requests: {memory: 384Mi, cpu: 200m}
                 limits: {memory: 768Mi}
@@ -262,11 +283,15 @@ spec:
     spec:
       backoffLimit: 0
       template:
+        metadata:
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
+          labels: {app: waterbill}
         spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.4.0
+              image: waterbill:1.4.1
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "ARREAR"]
               envFrom:
@@ -291,6 +316,8 @@ spec:
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_MODE}}
                 - name: SIGN_SERVICE_URL
                   valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_SERVICE_URL}}
+                - name: SIGN_TOKEN
+                  valueFrom: {secretKeyRef: {name: waterbill-secret, key: SIGN_TOKEN}}
                 - name: CATALINA_OPTS
                   value: >-
                     -Duser.timezone=Asia/Seoul
@@ -319,6 +346,7 @@ spec:
                     -Dexternal.breaker.open.ms=$(BREAKER_OPEN_MS)
                     -Dsign.mode=$(SIGN_MODE)
                     -Dsign.service.url=$(SIGN_SERVICE_URL)
+                    -Dsign.token=$(SIGN_TOKEN)
               resources:
                 requests: {memory: 384Mi, cpu: 100m}
                 limits: {memory: 768Mi}
