@@ -133,7 +133,8 @@ public class BillingService {
             List<TariffStepVO> stepList = getTariffStepList(tariff.getTariffYm(), target.getUseTypeCd());
             okList.add(target);
             inputList.add(new BillingClient.CalcInput(target.getUseTypeCd(), target.getUseTon(),
-                    tariff, stepList, target.getDiscountRate()));
+                    tariff, stepList, target.getDiscountRate(),
+                    target.getBillYm() + "-" + target.getCustNo()));
         }
 
         // 2단계. 계산. 여기가 유일한 망 호출이고 트랜잭션 밖이다.

@@ -79,7 +79,8 @@ public class BillingClient {
         List<Map<String, Object>> body = new ArrayList<Map<String, Object>>();
         for (int i = 0; i < inputList.size(); i++) {
             CalcInput in = inputList.get(i);
-            body.add(requestOf(in.useTypeCd, in.useTon, in.tariff, in.stepList, in.discountRate));
+            body.add(requestOf(in.useTypeCd, in.useTon, in.tariff, in.stepList,
+                    in.discountRate, in.requestId));
         }
         String json = call("/api/billing/calc-batch", MAPPER.valueToTree(body).toString());
         try {
@@ -96,7 +97,22 @@ public class BillingClient {
 
     private Map<String, Object> requestOf(String useTypeCd, BigDecimal useTon, TariffVO tariff,
                                           List<TariffStepVO> stepList, BigDecimal discountRate) {
+        return requestOf(useTypeCd, useTon, tariff, stepList, discountRate, null);
+    }
+
+    /**
+     * 요청 식별자를 함께 보낸다. 17.5 절에서 넣었다.
+     *
+     * 같은 부과 연월의 같은 수용가는 늘 같은 식별자다. 재시도로 같은 요청이 두 번
+     * 도착해도 받는 쪽이 앞서 낸 결과를 그대로 돌려준다.
+     */
+    private Map<String, Object> requestOf(String useTypeCd, BigDecimal useTon, TariffVO tariff,
+                                          List<TariffStepVO> stepList, BigDecimal discountRate,
+                                          String requestId) {
         Map<String, Object> body = new HashMap<String, Object>();
+        if (requestId != null) {
+            body.put("requestId", requestId);
+        }
         body.put("useTypeCd", useTypeCd);
         body.put("useTon", useTon);
         body.put("tariff", tariff);
@@ -160,8 +176,18 @@ public class BillingClient {
         public final List<TariffStepVO> stepList;
         public final BigDecimal discountRate;
 
+        /** 부과 연월과 수용가 번호를 이어 만든 값. 17.5절. */
+        public final String requestId;
+
         public CalcInput(String useTypeCd, BigDecimal useTon, TariffVO tariff,
                          List<TariffStepVO> stepList, BigDecimal discountRate) {
+            this(useTypeCd, useTon, tariff, stepList, discountRate, null);
+        }
+
+        public CalcInput(String useTypeCd, BigDecimal useTon, TariffVO tariff,
+                         List<TariffStepVO> stepList, BigDecimal discountRate,
+                         String requestId) {
+            this.requestId = requestId;
             this.useTypeCd = useTypeCd;
             this.useTon = useTon;
             this.tariff = tariff;
