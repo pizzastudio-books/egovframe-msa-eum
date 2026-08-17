@@ -37,6 +37,9 @@ public class SmsClient {
     private String baseUrl;
 
     @Resource
+    private CallLimit callLimit;
+
+    @Resource
     private SmsLogMapper smsLogMapper;
 
     /**
@@ -94,6 +97,7 @@ public class SmsClient {
         try {
             URL url = new URL(baseUrl + path);
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyBatch(conn);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
             conn.setDoOutput(true);

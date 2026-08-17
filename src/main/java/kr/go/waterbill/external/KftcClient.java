@@ -31,6 +31,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component("externalKftcClient")
 public class KftcClient {
 
+    @javax.annotation.Resource
+    private CallLimit callLimit;
+
     private static final Logger log = LoggerFactory.getLogger(KftcClient.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -70,6 +73,7 @@ public class KftcClient {
         try {
             URL url = new URL(baseUrl + path);
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyBatch(conn);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
             conn.setDoOutput(true);

@@ -5,6 +5,8 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import kr.go.waterbill.external.CallBreaker;
+import kr.go.waterbill.external.CallLimit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +21,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustLinkService {
 
+    /** 연계 상대 이름. 차단을 상대마다 따로 센다. */
+    private static final String TARGET = "GOV";
+
+    @javax.annotation.Resource
+    private CallLimit callLimit;
+
+    @javax.annotation.Resource
+    private CallBreaker callBreaker;
+
     private static final Logger log = LoggerFactory.getLogger(CustLinkService.class);
 
     @Value("${external.gov.url}")
@@ -32,6 +43,11 @@ public class CustLinkService {
      * 7장에서 이 호출이 파드 재기동 뒤에 막히고, 17장에서 값을 정해 넣는다.
      */
     public int getFamilyCnt(String custNm, String addr) {
+        // 17.4절. 막혀 있으면 안 부른다. 안 부르면 스레드가 안 잠긴다.
+        if (!callBreaker.allow(TARGET)) {
+            log.warn("행정정보 연계가 막혀 있어 세대원 수를 확인하지 않았습니다.");
+            return 0;
+        }
         HttpURLConnection conn = null;
         BufferedReader reader = null;
         try {
@@ -39,11 +55,13 @@ public class CustLinkService {
                     + "&addr=" + URLEncoder.encode(addr, "UTF-8");
             URL url = new URL(govUrl + "/family" + query);
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyScreen(conn);
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Accept", "text/plain");
 
             reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
             String line = reader.readLine();
+            callBreaker.onSuccess(TARGET);
             if (line == null || line.trim().length() == 0) {
                 return 0;
             }
@@ -51,6 +69,7 @@ public class CustLinkService {
         } catch (Exception e) {
             // 연계가 안 되면 세대원 수를 0 으로 두고 등록은 그대로 진행한다.
             // 나중에 감면 대상에서 빠져 민원이 들어오는데, 로그를 봐야 알 수 있다. 20장에서 다룬다.
+            callBreaker.onFailure(TARGET);
             log.error("행정정보 연계 실패 custNm=" + custNm, e);
             return 0;
         } finally {

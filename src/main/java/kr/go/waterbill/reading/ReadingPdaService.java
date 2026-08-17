@@ -9,6 +9,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Resource;
+import kr.go.waterbill.external.CallLimit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,9 @@ public class ReadingPdaService {
 
     /** 위탁 업체 서버 주소. 여기에 박아 두었다. 주소가 바뀌면 war 를 다시 만든다 */
     private static final String PDA_URL = "http://localhost:18081/pda/reading";
+
+    @Resource
+    private CallLimit callLimit;
 
     @Resource
     private ReadingService readingService;
@@ -68,6 +72,7 @@ public class ReadingPdaService {
         try {
             URL url = new URL(PDA_URL + "?ym=" + readYm + "&dt=" + readDate);
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyBatch(conn);
             conn.setRequestMethod("GET");
             // 제한 시간을 걸지 않았다. 상대가 안 끊으면 여기서 계속 기다린다
             conn.connect();

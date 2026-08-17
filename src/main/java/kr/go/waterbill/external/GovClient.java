@@ -25,6 +25,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component
 public class GovClient {
 
+    @javax.annotation.Resource
+    private CallLimit callLimit;
+
     private static final Logger log = LoggerFactory.getLogger(GovClient.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -67,6 +70,7 @@ public class GovClient {
 
             URL url = new URL(baseUrl + path + "?" + query.toString());
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyScreen(conn);
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Accept", "application/json");
             /* 타임아웃을 설정하지 않는다. 상대가 응답할 때까지 기다린다. */

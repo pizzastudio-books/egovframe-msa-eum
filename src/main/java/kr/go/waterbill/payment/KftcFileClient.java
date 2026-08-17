@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+import kr.go.waterbill.external.CallLimit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class KftcFileClient {
+
+    @javax.annotation.Resource
+    private CallLimit callLimit;
 
     private static final Logger log = LoggerFactory.getLogger(KftcFileClient.class);
 
@@ -39,6 +43,7 @@ public class KftcFileClient {
         try {
             URL url = new URL(kftcUrl + "/autodebit/request?billYm=" + billYm);
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyBatch(conn);
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "text/plain; charset=EUC-KR");

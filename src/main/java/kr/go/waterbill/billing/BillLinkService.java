@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import kr.go.waterbill.external.CallLimit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class BillLinkService {
 
+    @javax.annotation.Resource
+    private CallLimit callLimit;
+
     private static final Logger log = LoggerFactory.getLogger(BillLinkService.class);
 
     @Value("${external.gov.url}")
@@ -32,6 +36,7 @@ public class BillLinkService {
         try {
             URL url = new URL(govUrl + "/bill/summary");
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyScreen(conn);
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");

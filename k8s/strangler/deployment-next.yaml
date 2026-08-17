@@ -33,7 +33,7 @@ spec:
             matchLabels: {app: waterbill}
       containers:
         - name: waterbill
-          image: waterbill:1.2.0
+          image: waterbill:1.3.0
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           env:
@@ -69,6 +69,18 @@ spec:
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: BILLING_SERVICE_URL}}
             - name: BILLING_SPLIT_PERCENT
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: BILLING_SPLIT_PERCENT}}
+            - name: TIMEOUT_SCREEN_CONNECT_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_SCREEN_CONNECT_MS}}
+            - name: TIMEOUT_SCREEN_READ_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_SCREEN_READ_MS}}
+            - name: TIMEOUT_BATCH_CONNECT_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_BATCH_CONNECT_MS}}
+            - name: TIMEOUT_BATCH_READ_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_BATCH_READ_MS}}
+            - name: BREAKER_FAIL_THRESHOLD
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: BREAKER_FAIL_THRESHOLD}}
+            - name: BREAKER_OPEN_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: BREAKER_OPEN_MS}}
             - name: CATALINA_OPTS
               value: >-
                 -Djava.library.path=/opt/sign/lib
@@ -90,6 +102,12 @@ spec:
                 -Dspring.extra.context=$(SPRING_EXTRA_CONTEXT)
                 -Dbilling.service.url=$(BILLING_SERVICE_URL)
                 -Dbilling.split.percent=$(BILLING_SPLIT_PERCENT)
+                -Dexternal.timeout.screen.connect.ms=$(TIMEOUT_SCREEN_CONNECT_MS)
+                -Dexternal.timeout.screen.read.ms=$(TIMEOUT_SCREEN_READ_MS)
+                -Dexternal.timeout.batch.connect.ms=$(TIMEOUT_BATCH_CONNECT_MS)
+                -Dexternal.timeout.batch.read.ms=$(TIMEOUT_BATCH_READ_MS)
+                -Dexternal.breaker.fail.threshold=$(BREAKER_FAIL_THRESHOLD)
+                -Dexternal.breaker.open.ms=$(BREAKER_OPEN_MS)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
           # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
           # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.

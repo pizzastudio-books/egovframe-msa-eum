@@ -12,6 +12,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import kr.go.waterbill.external.CallLimit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,7 +35,7 @@ import kr.go.waterbill.external.ExternalException;
  * 세 번째가 중요하다. 단가표를 이쪽이 들고 있으면 본체와 새 서비스가 서로 다른
  * 단가표를 볼 수 있고, 그러면 같은 검침값에 다른 요금이 나온다.
  *
- * 시간 제한 값에는 아직 근거가 없다. 17.2 절에서 실측값으로 바꾼다.
+ * 시간 제한은 CallLimit 이 건다. 값은 설정에 있다(17.3절).
  */
 @Component
 public class BillingClient {
@@ -46,12 +47,11 @@ public class BillingClient {
             .configure(com.fasterxml.jackson.databind.DeserializationFeature
                     .FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-    /** 근거 없는 값이다. 17.2절에서 바꾼다. */
-    private static final int CONNECT_TIMEOUT_MS = 2000;
-    private static final int READ_TIMEOUT_MS = 10000;
-
     @Value("${billing.service.url}")
     private String baseUrl;
+
+    @Resource
+    private CallLimit callLimit;
 
     @Resource
     private BillMapper billMapper;
@@ -110,10 +110,9 @@ public class BillingClient {
         try {
             URL url = new URL(baseUrl + path);
             conn = (HttpURLConnection) url.openConnection();
+            callLimit.applyScreen(conn);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setDoOutput(true);
 
             OutputStream out = conn.getOutputStream();
