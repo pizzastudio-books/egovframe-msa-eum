@@ -25,7 +25,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: consumer
-          image: waterbill:1.6.0
+          image: waterbill:1.8.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "/usr/local/bin/run-consumer.sh"]
           envFrom:

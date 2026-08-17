@@ -1,5 +1,6 @@
 package kr.go.waterbill.billing;
 
+import kr.go.waterbill.sys.RequestId;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigDecimal;
@@ -26,7 +27,7 @@ import kr.go.waterbill.external.ExternalException;
  * 요금 산정 서비스를 부른다. 16.3 절에서 만들었다.
  *
  * 그 전까지 계산은 같은 프로세스 안의 메서드 호출이었다. 지금은 망 호출이다.
- * 달라지는 것이 세 가지다.
+ * 달라지는 것이 셋다.
  *
  *   1. 상대가 안 받으면 부과가 안 된다
  *   2. 상대가 느리면 그만큼 기다린다
@@ -126,6 +127,8 @@ public class BillingClient {
         try {
             URL url = new URL(baseUrl + path);
             conn = (HttpURLConnection) url.openConnection();
+            // 요청 식별자를 실어 보낸다. 받는 쪽이 같은 값으로 로그를 남긴다(20.3절)
+            RequestId.apply(conn);
             callLimit.applyScreen(conn);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");

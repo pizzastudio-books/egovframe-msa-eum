@@ -34,7 +34,7 @@ spec:
             matchLabels: {app: waterbill}
       containers:
         - name: waterbill
-          image: waterbill:1.5.0
+          image: waterbill:1.8.0
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           env:
@@ -88,8 +88,30 @@ spec:
               valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_SERVICE_URL}}
             - name: SIGN_TOKEN
               valueFrom: {secretKeyRef: {name: waterbill-secret, key: SIGN_TOKEN}}
+            # 추적을 남긴다. 20.3절에서 넣었다. 켜고 끄는 것을 설정으로 둔다
+            - name: OTEL_JAVAAGENT_ENABLED
+              value: "true"
+            - name: OTEL_SERVICE_NAME
+              value: waterbill-main
+            # 에이전트 2.x 는 기본이 http/protobuf 다. 4317 은 gRPC 포트라
+            # 그리로 보내면 내보내기가 실패한다
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://tempo:4318
+            - name: OTEL_TRACES_EXPORTER
+              value: otlp
+            # 지표도 같은 에이전트가 낸다(20.4절). 지표 저장소가 OTLP 창구를
+            # 열어 두었으므로 그리로 민다. 수집기를 따로 안 들인다
+            - name: OTEL_METRICS_EXPORTER
+              value: otlp
+            - name: OTEL_EXPORTER_OTLP_METRICS_ENDPOINT
+              value: http://prometheus:9090/api/v1/otlp/v1/metrics
+            - name: OTEL_METRIC_EXPORT_INTERVAL
+              value: "15000"
+            - name: OTEL_LOGS_EXPORTER
+              value: none
             - name: CATALINA_OPTS
               value: >-
+                -javaagent:/opt/otel/opentelemetry-javaagent.jar
                 -Djava.library.path=/opt/sign/lib
                 -Dfile.encoding=UTF-8
                 -Duser.timezone=Asia/Seoul

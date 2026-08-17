@@ -1,0 +1,98 @@
+# 추적 저장소. 20.3절에서 넣었다.
+#
+# 로그는 줄이고 추적은 구간이다. 요청 하나가 본체에서 몇 밀리초, 요금 산정
+# 서비스에서 몇 밀리초 걸렸는지가 여기 남는다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo-config
+  namespace: waterbill
+data:
+  tempo.yaml: |
+    server:
+      http_listen_port: 3200
+      log_level: warn
+    distributor:
+      receivers:
+        otlp:
+          protocols:
+            grpc:
+              endpoint: 0.0.0.0:4317
+            http:
+              endpoint: 0.0.0.0:4318
+    storage:
+      trace:
+        backend: local
+        local:
+          path: /var/tempo/blocks
+        wal:
+          path: /var/tempo/wal
+    compactor:
+      compaction:
+        # 추적은 오래 안 둔다. 사고 다음 날까지면 된다
+        block_retention: 72h
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempo
+  namespace: waterbill
+spec:
+  selector:
+    app: tempo
+  ports:
+    - name: http
+      port: 3200
+    - name: otlp-grpc
+      port: 4317
+    - name: otlp-http
+      port: 4318
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tempo
+  namespace: waterbill
+spec:
+  serviceName: tempo
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tempo
+  template:
+    metadata:
+      labels:
+        app: tempo
+    spec:
+      securityContext:
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.6.1
+          args: ["-config.file=/etc/tempo/tempo.yaml"]
+          ports:
+            - containerPort: 3200
+            - containerPort: 4317
+            - containerPort: 4318
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+            - name: data
+              mountPath: /var/tempo
+          readinessProbe:
+            httpGet: {path: /ready, port: 3200}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: {memory: 192Mi, cpu: 100m}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: config
+          configMap: {name: tempo-config}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 3Gi}}

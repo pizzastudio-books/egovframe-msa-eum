@@ -1,5 +1,6 @@
 package kr.go.waterbill.payment;
 
+import kr.go.waterbill.sys.RequestId;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -43,6 +44,8 @@ public class KftcFileClient {
         try {
             URL url = new URL(kftcUrl + "/autodebit/request?billYm=" + billYm);
             conn = (HttpURLConnection) url.openConnection();
+            // 요청 식별자를 실어 보낸다. 받는 쪽이 같은 값으로 로그를 남긴다(20.3절)
+            RequestId.apply(conn);
             callLimit.applyBatch(conn);
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
@@ -85,6 +88,8 @@ public class KftcFileClient {
         try {
             URL url = new URL(kftcUrl + "/autodebit/result?reqSeq=" + reqSeq);
             conn = (HttpURLConnection) url.openConnection();
+            // 요청 식별자를 실어 보낸다. 받는 쪽이 같은 값으로 로그를 남긴다(20.3절)
+            RequestId.apply(conn);
             conn.setRequestMethod("GET");
             // 여기도 타임아웃이 없다.
 

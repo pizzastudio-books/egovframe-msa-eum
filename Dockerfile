@@ -28,6 +28,13 @@ COPY native/license.dat /opt/report/
 # java.library.path 도 함께 뺐다. 본체가 아키텍처에 안 묶인다.
 ENV CATALINA_OPTS="-Dfile.encoding=UTF-8"
 
+# 액세스 로그를 표준 출력으로 내는 설정. 20.2절에서 넣었다.
+COPY docker/tomcat/server.xml /usr/local/tomcat/conf/server.xml
+
+# 추적을 남기는 자바 에이전트. 20.3절에서 넣었다.
+# 본체 코드는 한 줄도 안 고친다. 기동할 때 붙이는 방식이라 스프링 4.3 에도 걸린다.
+COPY native/opentelemetry-javaagent.jar /opt/otel/opentelemetry-javaagent.jar
+
 COPY target/waterbill.war /usr/local/tomcat/webapps/
 
 # 배치 실행 스크립트. 11.3절에서 넣었다. 크론잡 파드가 이것을 부른다.

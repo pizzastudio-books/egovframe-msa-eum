@@ -1,0 +1,144 @@
+# 로그 수집기. 20.2절에서 넣었다.
+#
+# 노드마다 하나씩 돈다. 컨테이너가 표준 출력으로 낸 것은 노드에 파일로 쌓이고,
+# 수집기가 그 파일을 읽어 저장소로 보낸다. 앱은 저장소를 모른다.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fluent-bit
+  namespace: waterbill
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fluent-bit
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "namespaces"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: fluent-bit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: fluent-bit
+subjects:
+  - kind: ServiceAccount
+    name: fluent-bit
+    namespace: waterbill
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluent-bit-config
+  namespace: waterbill
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush        5
+        Daemon       Off
+        Log_Level    warn
+        Parsers_File parsers.conf
+
+    [INPUT]
+        Name              tail
+        # 모으는 대상을 파드 이름으로 정한다. 본체와 배치 크론잡, 브로커,
+        # 사건 받는 파드, 그리고 분리한 서비스 셋이다
+        Path              /var/log/containers/waterbill-*_waterbill_*.log,/var/log/containers/billing-service-*_waterbill_*.log,/var/log/containers/sign-service-*_waterbill_*.log,/var/log/containers/payment-service-*_waterbill_*.log
+        # 데이터베이스는 클러스터 밖에 두기로 했다(6.3절 결정 6-1). 실습에서는
+        # 안에 있지만 운영과 같은 범위로 모은다
+        Exclude_Path      /var/log/containers/waterbill-db-*.log
+        Parser            cri
+        Tag               kube.*
+        Mem_Buf_Limit     10MB
+        Skip_Long_Lines   On
+        Refresh_Interval  10
+
+    [FILTER]
+        Name                kubernetes
+        Match               kube.*
+        Kube_Tag_Prefix     kube.var.log.containers.
+        Merge_Log           Off
+        Keep_Log            On
+        Labels              On
+        Annotations         Off
+
+    # 애플리케이션 형식을 칸으로 가른다. 톰캣 로그는 안 걸리고 통째로 남는다.
+    # 20.3절에서 상관관계 식별자 칸이 늘면 이 규칙도 같이 고친다
+    [FILTER]
+        Name        parser
+        Match       kube.*
+        Key_Name    log
+        Parser      waterbill_app
+        Reserve_Data On
+
+    [OUTPUT]
+        Name        loki
+        Match       kube.*
+        Host        loki
+        Port        3100
+        Labels      job=waterbill
+        # 파드 이름과 로그 수준으로 좁혀 읽는다. 저장소에는 kubernetes_pod_name
+        # 이라는 이름으로 들어간다
+        Label_Keys  $kubernetes['pod_name'],$kubernetes['container_name'],$level
+        Line_Format json
+
+  parsers.conf: |
+    # 컨테이너 런타임이 줄마다 앞에 넣는 시각과 표시를 걷어 낸다.
+    # 이 파일을 우리 것으로 바꾸면 이미지에 딸려 오던 규칙도 같이 사라지므로
+    # 여기에 다시 적는다
+    [PARSER]
+        Name        cri
+        Format      regex
+        Regex       ^(?<time>[^ ]+) (?<stream>stdout|stderr) (?<logtag>[^ ]*) ?(?<log>.*)$
+        Time_Key    time
+        Time_Format %Y-%m-%dT%H:%M:%S.%L%z
+
+    [PARSER]
+        Name   waterbill_app
+        Format regex
+        Regex  ^(?<time>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \[(?<thread>[^\]]*)\] (?<level>[A-Z]+) +(?<logger>\S+) - (?<message>.*)$
+        Time_Key time
+        Time_Format %Y-%m-%d %H:%M:%S
+        Time_Keep  On
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluent-bit
+  namespace: waterbill
+spec:
+  selector:
+    matchLabels:
+      app: fluent-bit
+  template:
+    metadata:
+      labels:
+        app: fluent-bit
+    spec:
+      serviceAccountName: fluent-bit
+      tolerations:
+        # 제어 평면 노드에도 올린다. 거기서도 파드가 돈다
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: fluent-bit
+          image: fluent/fluent-bit:3.1.9
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log
+              readOnly: true
+            - name: config
+              mountPath: /fluent-bit/etc/
+          resources:
+            requests: {memory: 64Mi, cpu: 50m}
+            limits: {memory: 128Mi}
+      volumes:
+        - name: varlog
+          hostPath: {path: /var/log}
+        - name: config
+          configMap: {name: fluent-bit-config}

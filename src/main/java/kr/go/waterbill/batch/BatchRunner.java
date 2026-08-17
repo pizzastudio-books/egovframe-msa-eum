@@ -45,6 +45,10 @@ public final class BatchRunner {
         String batchId = args[0];
         String targetYm = args.length >= 2 ? args[1] : lastMonth();
 
+        // 배치에는 들어오는 요청이 없다. 대신 무엇을 몇 번째로 돌렸는지를 식별자로
+        // 삼는다. 그러면 한 회차에서 난 로그가 다 같은 값을 단다(20.3절)
+        kr.go.waterbill.sys.RequestId.put(batchId + "-" + targetYm);
+
         ClassPathXmlApplicationContext context = null;
         int exitCode = 0;
         try {

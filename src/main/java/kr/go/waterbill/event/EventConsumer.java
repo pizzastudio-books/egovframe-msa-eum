@@ -12,13 +12,15 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import kr.go.waterbill.sys.RequestId;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * 브로커에서 사건을 받아 처리기에 넘긴다. 19.3절.
  *
- * 상주 파드로 돈다. 웹 파드에 넣지 않은 이유는 두 가지다. 웹 파드는 부하에 따라
+ * 상주 파드로 돈다. 웹 파드에 넣지 않은 이유는 둘다. 웹 파드는 부하에 따라
  * 늘고 줄어서(12.3절 HPA) 그때마다 파티션이 다시 나뉜다. 그리고 사건 처리가 밀리는
  * 것과 화면이 느려지는 것을 따로 봐야 한다.
  *
@@ -50,6 +52,17 @@ public class EventConsumer implements Runnable {
         running = false;
     }
 
+    /** 메시지 헤더에서 요청 식별자를 꺼내 담는다. 없으면 사건 식별자로 대신한다. */
+    private void putRequestId(ConsumerRecord<String, String> record) {
+        org.apache.kafka.common.header.Header header =
+                record.headers().lastHeader(RequestId.HEADER);
+        if (header != null && header.value() != null && header.value().length > 0) {
+            RequestId.put(new String(header.value(), java.nio.charset.Charset.forName("UTF-8")));
+        } else {
+            RequestId.put(RequestId.newId());
+        }
+    }
+
     public void run() {
         Properties props = new Properties();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, servers);
@@ -73,6 +86,9 @@ public class EventConsumer implements Runnable {
                 int skipped = 0;
                 for (ConsumerRecord<String, String> record : records) {
                     try {
+                        // 보낸 쪽이 헤더에 실어 준 요청 식별자를 꺼내 자기 로그에 단다.
+                        // 브로커를 지나면 스레드가 끊기므로 여기서 다시 담아야 한다(20.3절)
+                        putRequestId(record);
                         PaymentEvent event = json.readValue(record.value(), PaymentEvent.class);
                         if (handler.handle(event)) {
                             done++;
@@ -84,6 +100,8 @@ public class EventConsumer implements Runnable {
                         // 못 처리한 건은 19.5절 점검 배치가 찾는다
                         log.error("사건을 못 처리했다. 파티션=" + record.partition()
                                 + " 자리=" + record.offset(), e);
+                    } finally {
+                        RequestId.clear();
                     }
                 }
                 if (!records.isEmpty()) {

@@ -1,5 +1,6 @@
 package kr.go.waterbill.external;
 
+import kr.go.waterbill.sys.RequestId;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -73,6 +74,8 @@ public class KftcClient {
         try {
             URL url = new URL(baseUrl + path);
             conn = (HttpURLConnection) url.openConnection();
+            // 요청 식별자를 실어 보낸다. 받는 쪽이 같은 값으로 로그를 남긴다(20.3절)
+            RequestId.apply(conn);
             callLimit.applyBatch(conn);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");

@@ -38,7 +38,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.5.0
+              image: waterbill:1.8.0
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "READING_CLOSE"]
               envFrom:
@@ -122,7 +122,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.5.0
+              image: waterbill:1.8.0
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "BILLING"]
               envFrom:
@@ -206,7 +206,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.5.0
+              image: waterbill:1.8.0
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "NOTICE"]
               envFrom:
@@ -291,7 +291,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: batch
-              image: waterbill:1.5.0
+              image: waterbill:1.8.0
               imagePullPolicy: IfNotPresent
               command: ["/usr/local/bin/run-batch.sh", "ARREAR"]
               envFrom:
