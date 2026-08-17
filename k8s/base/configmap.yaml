@@ -28,6 +28,9 @@ data:
   # 반복 실패하는 상대를 일시 격리한다. 17.4절.
   BREAKER_FAIL_THRESHOLD: "5"
   BREAKER_OPEN_MS: "30000"
+  # 전자서명. 18.2절에서 분리했다. jni 로 되돌리면 본체 안에서 부른다.
+  SIGN_MODE: remote
+  SIGN_SERVICE_URL: http://sign-service
   # 웹 파드가 더 읽을 스프링 설정. 11.3절에서 넣었다.
   # 스케줄러를 실행하지 않는 파일을 가리킨다. 배치는 크론잡이 실행한다.
   # scheduler-context.xml 로 되돌리면 크론잡 1개 + 웹 파드 2개로 세 번 실행된다.

@@ -24,9 +24,9 @@ RUN mkdir -p /opt/report
 COPY native/license.dat /opt/report/
 
 # 설치 안내서 10번 — 전자서명 모듈
-RUN mkdir -p /opt/sign/lib
-COPY native/libsign.so /opt/sign/lib/
-ENV CATALINA_OPTS="-Djava.library.path=/opt/sign/lib -Dfile.encoding=UTF-8"
+# 18.2절에서 서명 모듈을 걷어냈다. 서명은 sign-service 가 한다.
+# java.library.path 도 함께 뺐다. 본체가 아키텍처에 안 묶인다.
+ENV CATALINA_OPTS="-Dfile.encoding=UTF-8"
 
 COPY target/waterbill.war /usr/local/tomcat/webapps/
 

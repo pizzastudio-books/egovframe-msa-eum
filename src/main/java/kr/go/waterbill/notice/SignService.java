@@ -3,9 +3,11 @@ package kr.go.waterbill.notice;
 import java.io.UnsupportedEncodingException;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,10 +22,29 @@ public class SignService {
 
     private static final Logger log = LoggerFactory.getLogger(SignService.class);
 
+    /**
+     * 서명을 어디서 받을지 정하는 스위치. 18.2 절에서 넣었다.
+     *
+     * jni      본체 안에서 직접 부른다. 이미지에 libsign.so 가 있어야 한다
+     * remote   서명 서비스를 부른다
+     *
+     * 15.3 절의 되돌림 스위치와 같은 자리다. 서명 서비스에 문제가 생기면
+     * 이 값을 jni 로 되돌리고 옛 판 본체 이미지로 배포한다.
+     */
+    @Value("${sign.mode:remote}")
+    private String mode;
+
+    @Resource
+    private SignClient signClient;
+
     private SignNative signNative;
 
     @PostConstruct
     public void init() {
+        if (!"jni".equals(mode)) {
+            log.info("서명은 서명 서비스가 합니다.");
+            return;
+        }
         try {
             signNative = new SignNative();
             log.info("전자서명 모듈을 읽었습니다.");
@@ -42,6 +63,9 @@ public class SignService {
      * 부르는 쪽에서 null 을 확인하지 않아도 발송은 그대로 진행된다.
      */
     public String sign(String billYm, String custNo, String pdfPath) {
+        if (!"jni".equals(mode)) {
+            return signClient.sign(toBytes(billYm + "|" + custNo + "|" + pdfPath));
+        }
         if (signNative == null) {
             log.warn("전자서명 모듈이 없어 서명을 건너뜁니다. {} {}", billYm, custNo);
             return null;
@@ -61,6 +85,12 @@ public class SignService {
 
     /** 서명 값이 맞는지 확인한다. 모듈이 없으면 확인하지 않고 true 를 돌려준다. */
     public boolean verify(String billYm, String custNo, String pdfPath, String signValue) {
+        if (!"jni".equals(mode)) {
+            if (signValue == null) {
+                return true;
+            }
+            return signClient.verify(toBytes(billYm + "|" + custNo + "|" + pdfPath), signValue);
+        }
         if (signNative == null || signValue == null) {
             return true;
         }
