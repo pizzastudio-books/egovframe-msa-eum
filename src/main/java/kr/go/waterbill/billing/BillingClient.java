@@ -42,7 +42,7 @@ public class BillingClient {
     private static final Logger log = LoggerFactory.getLogger(BillingClient.class);
     private static final ObjectMapper MAPPER = new ObjectMapper()
             // 상대가 칸을 더 보내도 읽는다. 서비스가 갈리면 양쪽 판이 서로 다른
-            // 시점에 올라간다. 새 칸이 하나 생겼다고 부과가 멈추면 안 된다.
+            // 시점에 올라간다. 새 칸이 하나 생겼다고 부과가 중단되면 안 된다.
             .configure(com.fasterxml.jackson.databind.DeserializationFeature
                     .FAIL_ON_UNKNOWN_PROPERTIES, false);
 

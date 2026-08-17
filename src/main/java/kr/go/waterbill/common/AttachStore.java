@@ -29,7 +29,7 @@ import com.amazonaws.util.IOUtils;
  * 8 장과 5 장으로 갈렸다.
  *
  * 여기서 다루는 것은 파일이 아니라 키와 바이트다. mkdirs 도 없고 File 도 없다.
- * 그래서 어느 파드에서 부르든 같은 것이 나온다.
+ * 그래서 어느 파드에서 불러도 같은 것이 나온다.
  */
 @Component
 public class AttachStore {
@@ -62,7 +62,7 @@ public class AttachStore {
                 .withCredentials(new AWSStaticCredentialsProvider(
                         new BasicAWSCredentials(accessKey, secretKey)))
                 .withClientConfiguration(conf)
-                // 이름을 호스트 앞에 붙이는 방식은 사설 저장소에서 안 통한다
+                // 이름을 호스트 앞에 두는 방식은 사설 저장소에서 안 통한다
                 .withPathStyleAccessEnabled(true)
                 .build();
 

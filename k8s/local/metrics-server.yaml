@@ -7,9 +7,9 @@
 #   x509: cannot validate certificate for 172.18.0.2 because it doesn't
 #   contain any IP SANs
 #
-# --kubelet-insecure-tls 를 붙여 검증을 건너뛴다.
+# --kubelet-insecure-tls 로 검증을 건너뛴다.
 #
-# ★ 노트북 실습 전용이다. 운영 클러스터에 그대로 쓰면 안 된다.
+# 노트북 실습 전용이다. 운영 클러스터에 그대로 쓰면 안 된다.
 #   13.6절 점검 항목 대조표에 "노트북 실습 전용 설정"으로 적는다.
 apiVersion: apps/v1
 kind: Deployment

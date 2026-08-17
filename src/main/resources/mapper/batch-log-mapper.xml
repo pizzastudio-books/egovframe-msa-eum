@@ -3,7 +3,7 @@
     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <!--
   배치 실행 이력. 11.5절에서 넣었다.
-  파드가 몇 개든 데이터베이스는 하나라 여기가 유일한 기록이다.
+  파드가 몇 개여도 데이터베이스는 하나라 여기가 유일한 기록이다.
 -->
 <mapper namespace="kr.go.waterbill.batch.BatchLogMapper">
 

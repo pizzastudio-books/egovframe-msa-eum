@@ -18,7 +18,7 @@ public class CalcStep {
     private final BigDecimal stepAmt;
 
     /**
-     * 16.3 절에서 붙였다. 계산이 망 건너에서 오면서 이 객체를 JSON 에서 되살려야 한다.
+     * 16.3 절에서 더했다. 계산이 망 건너에서 오면서 이 객체를 JSON 에서 되살려야 한다.
      * 어느 칸이 어느 자리인지 이름으로 알려 준다.
      */
     @JsonCreator

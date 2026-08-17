@@ -179,7 +179,7 @@ public class ReadingController {
         }
 
         // 10.4 절에서 바뀌었다. 서버 디스크가 아니라 객체 저장소에서 읽는다.
-        // 어느 파드가 받든 같은 것이 나온다.
+        // 어느 파드가 받아도 같은 것이 나온다.
         byte[] body = attachStore.get(photo.getFilePath());
         if (body == null) {
             log.warn("검침 사진이 보관소에 없다: {}", photo.getFilePath());

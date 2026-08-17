@@ -391,7 +391,7 @@ CREATE TABLE tb_batch_log (
 );
 COMMENT ON TABLE tb_batch_log IS '배치 실행 이력';
 
--- 같은 대상을 두 번 성공시키지 않는다. 실행 주체가 무엇이든 데이터베이스가 막는다.
+-- 같은 대상을 두 번 성공시키지 않는다. 실행 주체가 무엇이어도 데이터베이스가 막는다.
 CREATE UNIQUE INDEX uk_batch_log_done
     ON tb_batch_log (batch_id, target_ym)
  WHERE result_cd IN ('RUN', 'OK');
