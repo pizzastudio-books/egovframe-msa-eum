@@ -1,0 +1,72 @@
+# 전자서명 서비스. 18.2절에서 넣었다.
+#
+# 이 서비스만 아키텍처에 묶인다. libsign.so 가 특정 아키텍처로 빌드된 파일이다.
+# 이미지 태그에 아키텍처를 적는다(18.3절). 반입 대장에는 태그마다 한 행이 남는다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sign-service
+  namespace: waterbill
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: sign-service}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: sign-service}
+    spec:
+      # 아키텍처가 맞는 노드에만 배치한다. 안 맞는 노드에 가면 파드가
+      # UnsatisfiedLinkError 로 죽는다.
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: sign-service}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10002
+        runAsGroup: 10002
+      containers:
+        - name: sign-service
+          image: sign-service:1.0.1-arm64
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          # 준비 상태는 모듈이 실제로 읽혔는지로 판단한다. 프로세스가 떠도
+          # .so 를 못 읽으면 서명이 안 된다.
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: 8080}
+            initialDelaySeconds: 3
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          lifecycle:
+            preStop: {exec: {command: ["sh", "-c", "sleep 5"]}}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests: {memory: 256Mi, cpu: 100m}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sign-service
+  namespace: waterbill
+spec:
+  selector: {app: sign-service}
+  ports: [{port: 80, targetPort: 8080}]
