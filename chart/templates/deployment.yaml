@@ -1,0 +1,172 @@
+{{/*
+  본체 디플로이먼트. 21.1절에서 차트로 옮겼다.
+
+  값으로 뺀 것은 환경마다 달라지는 것뿐이다. 준비 상태 검사 경로와 종료 전
+  대기, 교체 중 최소 대수는 안 뺐다. 8장에서 실패 요청을 0건으로 만든 설정이라
+  환경마다 다르면 그 근거가 한 환경에서만 성립한다.
+*/}}
+# 본체. 15.1절에서 track 라벨을 더해 갈랐다.
+#
+# 디플로이먼트의 spec.selector 는 만든 뒤에 못 고친다. 그래서 지금 도는
+# waterbill 디플로이먼트에 track 을 더할 수 없다. 새 이름으로 하나 만들고
+# 옛 것을 지우는 순서로 넘어간다. 그 사이에 서비스 뒤 파드 수가 4개가 된다.
+#
+# 서비스 셀렉터는 app: waterbill 하나뿐이라 양쪽 파드가 다 요청을 받는다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: waterbill-main
+  namespace: waterbill
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {app: waterbill, track: main}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels: {app: waterbill, track: main}
+    spec:
+      # 파드를 노드에 흩어 놓는다. 12.3절에서 넣었다.
+      # 노드가 3개이고 파드가 2개면 두 노드에 하나씩 간다.
+      # ScheduleAnyway 라 자원이 모자랄 때는 한곳에 몰리더라도 파드는 뜬다.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: waterbill}
+      containers:
+        - name: waterbill
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{containerPort: 8080}]
+          env:
+            - name: DB_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: DB_URL}}
+            - name: DB_USERNAME
+              valueFrom: {secretKeyRef: {name: {{ .Values.database.secretName }}, key: DB_USERNAME}}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.database.secretName }}, key: DB_PASSWORD}}
+            - name: EXTERNAL_KFTC_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_KFTC_URL}}
+            - name: EXTERNAL_GOV_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_GOV_URL}}
+            - name: EXTERNAL_SMS_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: EXTERNAL_SMS_URL}}
+            - name: SESSION_HOST
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_HOST}}
+            - name: SESSION_PORT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_PORT}}
+            - name: SESSION_TIMEOUT_SECONDS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SESSION_TIMEOUT_SECONDS}}
+            - name: OBJECT_ENDPOINT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: OBJECT_ENDPOINT}}
+            - name: OBJECT_BUCKET
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: OBJECT_BUCKET}}
+            - name: OBJECT_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.database.secretName }}, key: OBJECT_ACCESS_KEY}}
+            - name: OBJECT_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.database.secretName }}, key: OBJECT_SECRET_KEY}}
+            - name: SPRING_EXTRA_CONTEXT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SPRING_EXTRA_CONTEXT}}
+            - name: BILLING_SERVICE_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: BILLING_SERVICE_URL}}
+            - name: BILLING_SPLIT_PERCENT
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: BILLING_SPLIT_PERCENT}}
+            - name: TIMEOUT_SCREEN_CONNECT_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_SCREEN_CONNECT_MS}}
+            - name: TIMEOUT_SCREEN_READ_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_SCREEN_READ_MS}}
+            - name: TIMEOUT_BATCH_CONNECT_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_BATCH_CONNECT_MS}}
+            - name: TIMEOUT_BATCH_READ_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: TIMEOUT_BATCH_READ_MS}}
+            - name: BREAKER_FAIL_THRESHOLD
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: BREAKER_FAIL_THRESHOLD}}
+            - name: BREAKER_OPEN_MS
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: BREAKER_OPEN_MS}}
+            - name: SIGN_MODE
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_MODE}}
+            - name: SIGN_SERVICE_URL
+              valueFrom: {configMapKeyRef: {name: waterbill-config, key: SIGN_SERVICE_URL}}
+            - name: SIGN_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ .Values.database.secretName }}, key: SIGN_TOKEN}}
+            # 추적을 남긴다. 20.3절에서 넣었다. 켜고 끄는 것을 설정으로 둔다
+            - name: OTEL_JAVAAGENT_ENABLED
+              value: "true"
+            - name: OTEL_SERVICE_NAME
+              value: waterbill-main
+            # 에이전트 2.x 는 기본이 http/protobuf 다. 4317 은 gRPC 포트라
+            # 그리로 보내면 내보내기가 실패한다
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.observability.tempo }}
+            - name: OTEL_TRACES_EXPORTER
+              value: otlp
+            # 지표도 같은 에이전트가 낸다(20.4절). 지표 저장소가 OTLP 창구를
+            # 열어 두었으므로 그리로 민다. 수집기를 따로 안 들인다
+            - name: OTEL_METRICS_EXPORTER
+              value: otlp
+            - name: OTEL_EXPORTER_OTLP_METRICS_ENDPOINT
+              value: {{ .Values.observability.prometheus }}
+            - name: OTEL_METRIC_EXPORT_INTERVAL
+              value: "15000"
+            - name: OTEL_LOGS_EXPORTER
+              value: none
+            - name: CATALINA_OPTS
+              value: >-
+                -javaagent:/opt/otel/opentelemetry-javaagent.jar
+                -Djava.library.path=/opt/sign/lib
+                -Dfile.encoding=UTF-8
+                -Duser.timezone=Asia/Seoul
+                -Ddb.url=$(DB_URL)
+                -Ddb.username=$(DB_USERNAME)
+                -Ddb.password=$(DB_PASSWORD)
+                -Dexternal.kftc.url=$(EXTERNAL_KFTC_URL)
+                -Dexternal.gov.url=$(EXTERNAL_GOV_URL)
+                -Dexternal.sms.url=$(EXTERNAL_SMS_URL)
+                -Dsession.host=$(SESSION_HOST)
+                -Dsession.port=$(SESSION_PORT)
+                -Dsession.timeout.seconds=$(SESSION_TIMEOUT_SECONDS)
+                -Dobject.endpoint=$(OBJECT_ENDPOINT)
+                -Dobject.bucket=$(OBJECT_BUCKET)
+                -Dobject.access.key=$(OBJECT_ACCESS_KEY)
+                -Dobject.secret.key=$(OBJECT_SECRET_KEY)
+                -Dspring.extra.context=$(SPRING_EXTRA_CONTEXT)
+                -Dbilling.service.url=$(BILLING_SERVICE_URL)
+                -Dbilling.split.percent=$(BILLING_SPLIT_PERCENT)
+                -Dexternal.timeout.screen.connect.ms=$(TIMEOUT_SCREEN_CONNECT_MS)
+                -Dexternal.timeout.screen.read.ms=$(TIMEOUT_SCREEN_READ_MS)
+                -Dexternal.timeout.batch.connect.ms=$(TIMEOUT_BATCH_CONNECT_MS)
+                -Dexternal.timeout.batch.read.ms=$(TIMEOUT_BATCH_READ_MS)
+                -Dexternal.breaker.fail.threshold=$(BREAKER_FAIL_THRESHOLD)
+                -Dexternal.breaker.open.ms=$(BREAKER_OPEN_MS)
+                -Dsign.mode=$(SIGN_MODE)
+                -Dsign.service.url=$(SIGN_SERVICE_URL)
+                -Dsign.token=$(SIGN_TOKEN)
+          # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
+          # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
+          # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.
+          readinessProbe:
+            httpGet: {path: /waterbill/bill/inquiry, port: 8080}
+            initialDelaySeconds: 10
+            periodSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /waterbill/health, port: 8080}
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 3
+          # 종료 신호를 받은 뒤에도 엔드포인트에서 빠지는 데 시간이 걸린다.
+          # 그 사이에 들어온 요청을 받으려고 잠깐 기다린다.
+          lifecycle:
+            preStop:
+              exec: {command: ["sh", "-c", "sleep 5"]}
+          resources:
+            requests:
+              memory: {{ .Values.resources.requests.memory }}
+              cpu: {{ .Values.resources.requests.cpu }}
+            limits: {memory: 1Gi}

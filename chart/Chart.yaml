@@ -1,0 +1,11 @@
+# 상수도 요금관리 시스템 차트. 21.1절에서 만들었다.
+apiVersion: v2
+name: waterbill
+description: 상수도 요금관리 시스템
+type: application
+
+# 차트 자체의 판. 템플릿을 고치면 올린다
+version: 1.0.0
+
+# 배포하는 애플리케이션의 판. 이미지 태그와 맞춘다
+appVersion: "1.8.0"

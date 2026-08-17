@@ -1,0 +1,57 @@
+# 기본값. 환경마다 다른 값만 여기 둔다.
+#
+# 환경별 파일(values-dev.yaml 등)이 이 값을 덮어쓴다. 여기 없는 것은
+# 템플릿에 박혀 있고, 그것은 환경이 달라도 안 바뀌어야 하는 값이다(21.1절).
+
+# 이미지
+image:
+  repository: waterbill
+  tag: "1.8.0"
+  pullPolicy: IfNotPresent
+
+# 파드 수. 노트북은 2, 운영은 더 둔다
+replicaCount: 2
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 200m
+  limits:
+    memory: 1Gi
+
+service:
+  # 노트북에서는 노드포트로 연다. 운영에서는 인그레스만 쓴다
+  type: NodePort
+  nodePort: 30080
+  # 15.3절 되돌림 스위치. main 이면 본체, next 면 새 경로다
+  track: main
+
+# 데이터베이스. 노트북은 클러스터 안에 한 대를 띄우고,
+# 운영에서는 기관이 운영하는 것을 가리킨다(6.3절 결정 6-1)
+database:
+  # false 로 두면 차트가 데이터베이스를 안 만든다
+  deployInCluster: true
+  url: jdbc:postgresql://waterbill-db:5432/waterbill
+  storage: 3Gi
+  # 계정은 값 파일에 안 적는다. 시크릿 이름만 받는다(9.3절)
+  secretName: waterbill-secret
+
+# 연계 기관 주소. 노트북은 모의 서버를 가리킨다
+external:
+  kftc: http://mock-external:8080/kftc
+  gov: http://mock-external:8080/gov
+  sms: http://mock-external:8080/sms
+
+# 분리한 서비스
+billing:
+  url: http://billing-service
+  splitPercent: 100
+sign:
+  url: http://sign-service
+  mode: remote
+
+# 관측. 20장에서 들인 것들이다
+observability:
+  enabled: true
+  tempo: http://tempo:4318
+  prometheus: http://prometheus:9090/api/v1/otlp/v1/metrics

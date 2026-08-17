@@ -1,0 +1,18 @@
+{{/*
+  본체 서비스. 노트북에서는 노드포트로 열고 운영에서는 인그레스만 쓴다(7.3절).
+*/}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: waterbill
+  namespace: waterbill
+spec:
+  type: {{ .Values.service.type }}
+  # 15.3절 되돌림 스위치. 이 라벨 하나로 어느 쪽 파드에 보낼지 정한다
+  selector:
+    app: waterbill
+    track: {{ .Values.service.track }}
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: {{ .Values.service.nodePort }}

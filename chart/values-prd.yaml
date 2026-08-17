@@ -1,0 +1,28 @@
+# 운영. 21.2절.
+#
+# 파드 수와 자원 값은 12.2절 자원 산정 근거 문서에서 가져온다. 여기서 임의로
+# 정하지 않는다. 산정이 안 끝났으면 이 파일을 못 채운다.
+replicaCount: 4
+
+service:
+  type: ClusterIP
+  track: main
+
+resources:
+  requests: {memory: 1Gi, cpu: 500m}
+  limits: {memory: 2Gi}
+
+database:
+  deployInCluster: false
+  url: jdbc:oracle:thin:@db-prd.example.local:1521/WATERBILL
+  secretName: waterbill-secret
+
+external:
+  kftc: https://kftc.example.go.kr/api
+  gov: https://gov.example.go.kr/api
+  sms: https://sms.example.go.kr/api
+
+observability:
+  enabled: true
+  tempo: http://tempo.observability:4318
+  prometheus: http://prometheus.observability:9090/api/v1/otlp/v1/metrics

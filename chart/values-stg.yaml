@@ -1,0 +1,20 @@
+# 검증. 21.2절.
+replicaCount: 2
+
+service:
+  type: ClusterIP
+  track: main
+
+resources:
+  requests: {memory: 512Mi, cpu: 200m}
+  limits: {memory: 1Gi}
+
+database:
+  deployInCluster: false
+  url: jdbc:postgresql://db-stg.example.local:5432/waterbill
+  secretName: waterbill-secret
+
+external:
+  kftc: http://kftc-stg.example.local/api
+  gov: http://gov-stg.example.local/api
+  sms: http://sms-stg.example.local/api

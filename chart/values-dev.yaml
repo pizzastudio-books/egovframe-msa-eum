@@ -1,0 +1,22 @@
+# 개발. 21.2절.
+#
+# 데이터베이스는 기관 것을 쓴다. 차트가 안 만든다.
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  track: main
+
+resources:
+  requests: {memory: 512Mi, cpu: 200m}
+  limits: {memory: 1Gi}
+
+database:
+  deployInCluster: false
+  url: jdbc:postgresql://db-dev.example.local:5432/waterbill
+  secretName: waterbill-secret
+
+external:
+  kftc: http://kftc-dev.example.local/api
+  gov: http://gov-dev.example.local/api
+  sms: http://sms-dev.example.local/api
