@@ -3,7 +3,9 @@
 # docs/install.md 의 12단계를 그대로 옮긴 것이다. 서버에 손으로 하던 일을
 # 여기에 적는다.
 
-FROM tomcat:8.5.100-jdk8-temurin-jammy
+# 4.5절에서 판을 올렸다. 톰캣 9 · JDK 17 이다.
+# 데비안 계열을 유지한다. 전자서명 모듈이 이 계열에서 만들어졌다(4.2절).
+FROM tomcat:9.0-jdk17-temurin-jammy
 
 # 톰캣 기본 화면을 지운다. 운영 서버에도 없다.
 RUN rm -rf /usr/local/tomcat/webapps/*

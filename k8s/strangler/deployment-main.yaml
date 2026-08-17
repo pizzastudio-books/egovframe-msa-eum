@@ -34,7 +34,7 @@ spec:
             matchLabels: {app: waterbill}
       containers:
         - name: waterbill
-          image: waterbill:1.8.0
+          image: waterbill:2.0.1
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           env:

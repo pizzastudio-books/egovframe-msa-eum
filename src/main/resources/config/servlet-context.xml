@@ -27,17 +27,17 @@
     타임리프. 2021년에 옮기려다 두 화면만 하고 중단했다.
     뷰 이름이 th/ 로 시작하면 이쪽이 받는다.
   -->
-  <bean id="templateResolver" class="org.thymeleaf.spring4.templateresolver.SpringResourceTemplateResolver">
+  <bean id="templateResolver" class="org.thymeleaf.spring5.templateresolver.SpringResourceTemplateResolver">
     <property name="prefix" value="/WEB-INF/templates/"/>
     <property name="suffix" value=".html"/>
     <property name="templateMode" value="HTML"/>
     <property name="characterEncoding" value="UTF-8"/>
     <property name="cacheable" value="false"/>
   </bean>
-  <bean id="templateEngine" class="org.thymeleaf.spring4.SpringTemplateEngine">
+  <bean id="templateEngine" class="org.thymeleaf.spring5.SpringTemplateEngine">
     <property name="templateResolver" ref="templateResolver"/>
   </bean>
-  <bean class="org.thymeleaf.spring4.view.ThymeleafViewResolver">
+  <bean class="org.thymeleaf.spring5.view.ThymeleafViewResolver">
     <property name="templateEngine" ref="templateEngine"/>
     <property name="characterEncoding" value="UTF-8"/>
     <property name="viewNames" value="th/*"/>
