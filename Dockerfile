@@ -34,7 +34,7 @@ ENV CATALINA_OPTS="-Dfile.encoding=UTF-8"
 COPY docker/tomcat/server.xml /usr/local/tomcat/conf/server.xml
 
 # 추적을 남기는 자바 에이전트. 20.3절에서 넣었다.
-# 본체 코드는 한 줄도 안 고친다. 기동할 때 붙이는 방식이라 스프링 4.3 에도 걸린다.
+# 본체 코드는 하나도 안 고친다. 기동할 때 얹는 방식이라 부트가 아니어도 걸린다.
 COPY native/opentelemetry-javaagent.jar /opt/otel/opentelemetry-javaagent.jar
 
 COPY target/waterbill.war /usr/local/tomcat/webapps/
