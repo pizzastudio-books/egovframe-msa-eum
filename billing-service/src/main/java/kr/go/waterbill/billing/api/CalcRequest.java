@@ -32,6 +32,15 @@ public class CalcRequest {
 
     private BigDecimal discountRate;
 
+    /**
+     * 요청 식별자. 17.5 절에서 넣었다.
+     *
+     * 재시도가 망 호출이 되면서 같은 요청이 두 번 도착할 수 있게 됐다. 보낸 쪽은
+     * 답을 못 받아 다시 보내지만 받은 쪽은 이미 처리한 뒤일 수 있다. 이 값이 같으면
+     * 두 번째는 앞서 낸 결과를 그대로 돌려준다.
+     */
+    private String requestId;
+
     public String getUseTypeCd() { return useTypeCd; }
     public void setUseTypeCd(String useTypeCd) { this.useTypeCd = useTypeCd; }
 
@@ -46,4 +55,7 @@ public class CalcRequest {
 
     public BigDecimal getDiscountRate() { return discountRate; }
     public void setDiscountRate(BigDecimal discountRate) { this.discountRate = discountRate; }
+
+    public String getRequestId() { return requestId; }
+    public void setRequestId(String requestId) { this.requestId = requestId; }
 }

@@ -32,7 +32,7 @@ spec:
         runAsGroup: 10001
       containers:
         - name: billing-service
-          image: billing-service:1.0.0
+          image: billing-service:1.1.0
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
           securityContext:
