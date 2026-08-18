@@ -95,7 +95,7 @@
              t.install_dt = #{installDt}, t.last_idx = #{lastIdx},
              t.remove_dt = NULL, t.use_yn = 'Y'
         WHEN NOT MATCHED THEN INSERT (...) VALUES (...)
-      철거한 번호를 나중에 다시 다는 곳이 있어서 덮어쓰기로 만들었다.
+      철거한 번호를 나중에 다시 다는 부분이 있어서 덮어쓰기로 만들었다.
     -->
     INSERT INTO tb_meter (meter_no, cust_no, caliber, install_dt, remove_dt, last_idx, use_yn)
     VALUES (#{meterNo}, #{custNo}, #{caliber}, #{installDt}, NULL, #{lastIdx}, 'Y')

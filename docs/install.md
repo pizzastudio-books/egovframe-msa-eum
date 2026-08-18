@@ -46,7 +46,7 @@ psql -h localhost -p 15432 -U waterbill -d waterbill -f src/main/resources/sql/0
 psql -h localhost -p 15432 -U waterbill -d waterbill -f src/main/resources/sql/02-seed.sql
 ```
 
-수용가 3,000 명과 최근 24개월 검침·고지가 들어갑니다. 1분쯤 걸립니다.
+수용가 3,000명과 최근 24개월 검침·고지가 들어갑니다. 1분쯤 걸립니다.
 
 ## 6. 첨부 파일 폴더 만들기
 

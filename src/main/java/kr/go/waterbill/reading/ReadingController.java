@@ -167,7 +167,7 @@ public class ReadingController {
      * 검침 사진 내려주기.
      *
      * 서버 로컬 디스크에서 바로 읽는다. 파일이 없으면 404 를 낸다. 컨테이너를 다시 만들거나
-     * 파드가 둘이 되면 여기에서 404 가 난다. 3장과 10장에서 다룬다.
+     * 파드가 2개가 되면 여기에서 404 가 난다. 3장과 10장에서 다룬다.
      */
     @RequestMapping("/photo")
     public void photo(@RequestParam("photoSeq") long photoSeq, HttpServletResponse response) {

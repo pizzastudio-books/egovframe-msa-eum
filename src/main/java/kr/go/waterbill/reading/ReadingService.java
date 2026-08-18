@@ -57,7 +57,7 @@ public class ReadingService {
     /**
      * 구역별 마감 진행 상황. 화면 위쪽 막대에 쓴다.
      *
-     * 프로세스 안 맵이다. 서버가 한 대일 때 만들었다. 프로세스가 둘이 되면 한쪽에서 입력한
+     * 프로세스 안 맵이다. 서버가 한 대일 때 만들었다. 프로세스가 2개가 되면 한쪽에서 입력한
      * 것이 다른 쪽 막대에 안 보인다. 10장에서 이 문제를 다룬다.
      */
     private final Map<String, String> closeProgress = new HashMap<String, String>();
@@ -101,7 +101,7 @@ public class ReadingService {
      * 검침 한 건을 넣거나 고친다.
      *
      * 사용량을 계산하고, 계량기의 마지막 지침을 고치고, 계획의 실적 수를 다시 세고,
-     * 이상 검침을 다시 남긴다. 넷이 한 트랜잭션이다.
+     * 이상 검침을 다시 남긴다. 4개가 한 트랜잭션이다.
      */
     @Transactional
     public void saveReading(ReadingVO reading, String readerId) {
@@ -155,7 +155,7 @@ public class ReadingService {
      *
      * 이번 지침에서 지난 지침을 뺀 값이다. 계량기를 교체한 달만 계산이 다르다.
      * 교체 전 계량기가 마지막으로 가리킨 값까지가 앞의 사용량이고, 새 계량기가 처음 가리킨
-     * 값부터 이번 지침까지가 뒤의 사용량이다. 둘을 더한다.
+     * 값부터 이번 지침까지가 뒤의 사용량이다. 두 값을 더한다.
      */
     private BigDecimal calcUseTon(ReadingVO reading, MeterChangeVO change) {
 

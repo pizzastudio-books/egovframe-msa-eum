@@ -38,7 +38,7 @@ public class PaymentController {
      * 수납 목록.
      *
      * 조회 조건을 세션에 담아 둔다. 등록 화면에 들어갔다 돌아와도 조건이 남아 있게 하려고
-     * 2014년에 이렇게 했다. 프로세스가 둘이 되면 조건이 왔다 갔다 한다. 10장에서 다룬다.
+     * 2014년에 이렇게 했다. 프로세스가 2개가 되면 조건이 왔다 갔다 한다. 10장에서 다룬다.
      */
     @RequestMapping("/list")
     public String list(PaymentSearchVO search,

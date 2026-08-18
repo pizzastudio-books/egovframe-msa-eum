@@ -121,7 +121,7 @@ public class GovClient {
         try {
             return MAPPER.readValue(json, Map.class);
         } catch (Exception e) {
-            // 지저분한 곳 — 응답을 못 읽으면 로그만 남기고 빈 값을 돌려준다.
+            // 지저분한 부분 — 응답을 못 읽으면 로그만 남기고 빈 값을 돌려준다.
             log.error("행정정보 공동이용 응답을 읽지 못했습니다. 응답 " + json, e);
             return new HashMap<String, Object>();
         }

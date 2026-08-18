@@ -31,7 +31,7 @@ spec:
     spec:
       # 파드를 노드에 흩어 놓는다. 12.3절에서 넣었다.
       # 노드가 3개이고 파드가 2개면 두 노드에 하나씩 간다.
-      # ScheduleAnyway 라 자원이 모자랄 때는 한곳에 몰리더라도 파드는 뜬다.
+      # ScheduleAnyway 라 자원이 모자랄 때는 한 부분에 몰리더라도 파드는 실행된다.
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -147,7 +147,7 @@ spec:
                 -Dsign.service.url=$(SIGN_SERVICE_URL)
                 -Dsign.token=$(SIGN_TOKEN)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
-          # 1장에서 잰 것처럼 war 가 풀리기 전에는 404 가 나온다.
+          # 1장에서 측정한 것처럼 war 가 풀리기 전에는 404 가 나온다.
           # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.
           readinessProbe:
             httpGet: {path: /waterbill/bill/inquiry, port: 8080}

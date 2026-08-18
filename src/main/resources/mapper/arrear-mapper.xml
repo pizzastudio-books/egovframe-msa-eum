@@ -5,7 +5,7 @@
   미납·가산금·독촉 매퍼.
 
   오라클 11g 에서 옮겼다. MERGE 와 MONTHS_BETWEEN 이 이 파일에 몰려 있어서
-  옮길 때 손이 가장 많이 간 곳이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+  옮길 때 손이 가장 많이 간 부분이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
 -->
 <mapper namespace="kr.go.waterbill.arrear.ArrearMapper">
 

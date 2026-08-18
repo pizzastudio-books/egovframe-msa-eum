@@ -32,7 +32,7 @@ public class MeterService {
 
     /**
      * 오늘 교체한 건수를 프로세스 안에서 센다. 화면 위쪽에 숫자로 보여 준다.
-     * 서버가 한 대일 때 만든 방식이다. 10장에서 파드가 둘이 되면 두 파드의 숫자가 갈린다.
+     * 서버가 한 대일 때 만든 방식이다. 10장에서 파드가 2개가 되면 두 파드의 숫자가 갈린다.
      */
     private static final Map<String, Integer> CHANGE_COUNT = new HashMap<String, Integer>();
 

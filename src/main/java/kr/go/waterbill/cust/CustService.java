@@ -52,7 +52,7 @@ public class CustService {
     /**
      * 급수구역 목록을 프로세스 안 맵에 담아 둔다.
      * 서버가 한 대일 때 만든 방식이다. 급수구역을 고치면 서버를 다시 실행해야 반영된다.
-     * 10장에서 파드가 둘이 되면 두 파드가 서로 다른 목록을 보여 준다.
+     * 10장에서 파드가 2개가 되면 두 파드가 서로 다른 목록을 보여 준다.
      */
     private final Map<String, List<Map<String, Object>>> baseCache =
             new HashMap<String, List<Map<String, Object>>>();

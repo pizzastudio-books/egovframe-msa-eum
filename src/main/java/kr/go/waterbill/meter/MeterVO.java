@@ -3,7 +3,7 @@ package kr.go.waterbill.meter;
 import java.math.BigDecimal;
 import java.util.Date;
 
-/** 계량기. 수용가 하나에 계량기 하나가 기준인데 공동주택은 여럿인 곳이 있다. */
+/** 계량기. 수용가 하나에 계량기 하나가 기준인데 공동주택은 여럿인 부분이 있다. */
 public class MeterVO {
 
     private String meterNo;

@@ -18,7 +18,7 @@ import javax.servlet.http.HttpServletResponse;
  * 부른 요청을 같은 코드로 다룰 수 있다.
  *
  * MDC 는 SLF4J 가 스레드마다 들고 있는 값 저장소다. 여기 담아 두면 로그 문장
- * 110곳을 안 고쳐도 모든 줄에 이 값이 실린다.
+ * 110개을 안 고쳐도 모든 줄에 이 값이 실린다.
  */
 public class RequestIdFilter implements Filter {
 

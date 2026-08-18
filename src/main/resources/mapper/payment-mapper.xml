@@ -70,7 +70,7 @@
     <!--
       // TODO 점검 지적 사항
       정렬 컬럼과 방향이 화면에서 그대로 들어온다. #{} 로 넘기지 않고 ${} 로 넘겨서
-      값이 SQL 에 그대로 박힌다. 감리에서 SQL 삽입 가능으로 지적받은 곳이다. 13장에서 다룬다.
+      값이 SQL 에 그대로 박힌다. 감리에서 SQL 삽입 가능으로 지적받은 부분이다. 13장에서 다룬다.
     -->
      ORDER BY ${sortColumn} ${sortOrder}
     <!-- 오라클: SELECT * FROM ( SELECT a.*, ROWNUM rn FROM ( ... ) a WHERE ROWNUM &lt;= #{offset} + #{size} ) WHERE rn &gt; #{offset} -->

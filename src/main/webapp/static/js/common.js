@@ -24,7 +24,7 @@ var CAL_MONTH = 0;
 
 $(document).ready(function () {
 
-    // 달력을 그릴 곳을 문서 끝에 만들어 둔다.
+    // 달력을 그릴 부분을 문서 끝에 만들어 둔다.
     if ($("#wbCalendar").length === 0) {
         $("body").append('<div id="wbCalendar" class="calendar"></div>');
     }
@@ -329,7 +329,7 @@ function downloadAttach(fileSeq) {
    서버의 산정 계산을 그대로 옮겨 적은 것이고 단가는 2019년 가정용 값이다.
    단가가 바뀌면 서버와 이 함수를 함께 고쳐야 하는데 2020년 조정 때 이 함수를
    빠뜨려서 미리 보기 금액과 고지 금액이 달랐다. 16장에서 요금 산정을 분리할 때
-   같은 검침값으로 두 곳의 결과를 대조한다. */
+   같은 검침값으로 2개의 결과를 대조한다. */
 function previewFee(useTon) {
     var ton = parseInt(unComma(useTon), 10);
     if (isNaN(ton) || ton < 0) {

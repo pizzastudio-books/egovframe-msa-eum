@@ -7,7 +7,7 @@ metadata:
   name: waterbill
 spec:
   type: {{ .Values.service.type }}
-  # 15.3절 되돌림 스위치. 이 라벨 하나로 어느 쪽 파드에 보낼지 정한다
+  # 15.3절 롤백 스위치. 이 라벨 하나로 어느 쪽 파드에 보낼지 정한다
   selector:
     app: waterbill
     track: {{ .Values.service.track }}

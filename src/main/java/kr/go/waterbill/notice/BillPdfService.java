@@ -133,7 +133,7 @@ public class BillPdfService {
                 try {
                     out.close();
                 } catch (IOException e) {
-                    // 지저분한 곳 — 닫다가 난 예외는 그냥 넘긴다.
+                    // 지저분한 부분 — 닫다가 난 예외는 그냥 넘긴다.
                     log.warn("PDF 파일을 닫지 못했습니다. {}", pdfPath);
                 }
             }
@@ -151,7 +151,7 @@ public class BillPdfService {
         try {
             return BaseFont.createFont(fontPath, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
         } catch (Exception e) {
-            // 지저분한 곳 — 예외를 삼키고 로그만 남긴다.
+            // 지저분한 부분 — 예외를 삼키고 로그만 남긴다.
             log.error("한글 폰트 파일을 읽지 못했습니다. 경로 " + fontPath, e);
             try {
                 return BaseFont.createFont(BaseFont.HELVETICA, BaseFont.WINANSI,

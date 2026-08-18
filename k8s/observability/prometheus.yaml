@@ -42,7 +42,7 @@ data:
       - /etc/prometheus/rules/*.yaml
 
     scrape_configs:
-      # 새 서비스 셋은 계측이 지표를 내놓는다. 파드를 찾아 긁어 온다
+      # 새 서비스 3개는 계측이 지표를 내놓는다. 파드를 찾아 긁어 온다
       - job_name: waterbill-services
         kubernetes_sd_configs:
           - role: pod

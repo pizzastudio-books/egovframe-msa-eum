@@ -28,7 +28,7 @@ public class SignService {
      * jni      본체 안에서 직접 부른다. 이미지에 libsign.so 가 있어야 한다
      * remote   서명 서비스를 부른다
      *
-     * 15.3 절의 되돌림 스위치와 같은 자리다. 서명 서비스에 문제가 생기면
+     * 15.3 절의 롤백 스위치와 같은 자리다. 서명 서비스에 문제가 생기면
      * 이 값을 jni 로 되돌리고 옛 판 본체 이미지로 배포한다.
      */
     @Value("${sign.mode:remote}")
@@ -49,7 +49,7 @@ public class SignService {
             signNative = new SignNative();
             log.info("전자서명 모듈을 읽었습니다.");
         } catch (UnsatisfiedLinkError e) {
-            // 지저분한 곳 — 예외를 삼키고 로그만 남긴다. 서명 없이 고지서가 나간다.
+            // 지저분한 부분 — 예외를 삼키고 로그만 남긴다. 서명 없이 고지서가 나간다.
             log.error("전자서명 모듈(libsign.so)을 읽지 못했습니다. 서명 없이 넘어갑니다.", e);
             signNative = null;
         } catch (Throwable t) {

@@ -18,7 +18,7 @@ public class NoticeVO {
     private String signValue;
     private String sendTypeCd;      // 10 우편 · 20 문자 · 30 이메일
     private Date sendDt;
-    private String sendStatCd;      // 00 미생성 · 10 대기 · 20 발송 · 30 실패
+    private String sendStatCd;      // 00 미생성 · 10대기 · 20 발송 · 30 실패
 
     /* tb_cust 에서 가져온다 */
     private String custNm;

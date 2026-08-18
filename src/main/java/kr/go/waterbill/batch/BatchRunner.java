@@ -96,7 +96,7 @@ public final class BatchRunner {
             return context.getBean(kr.go.waterbill.check.ConsistencyBatch.class)
                     .execute(targetYm, runBy);
         }
-        // 대조 조회 다섯 개의 실행 시간만 잰다. 목록에 안 넣는다.
+        // 대조 조회 다섯 개의 실행 시간만 측정한다. 목록에 안 넣는다.
         if ("CONSISTENCY_TIME".equals(batchId)) {
             context.getBean(kr.go.waterbill.check.ConsistencyBatch.class).timeQueries(targetYm);
             return 0;

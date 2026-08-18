@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 자동이체 청구와 결과 처리.
  *
  * 매달 납기 나흘 전에 청구 파일을 만들어 금융결제원에 보내고, 이틀 뒤에 결과를 받는다.
- * 결과 코드는 정상·잔액부족·계좌오류 셋이다. 정상만 수납으로 넣는다.
+ * 결과 코드는 정상·잔액부족·계좌오류 3개다. 정상만 수납으로 넣는다.
  */
 @Service
 public class AutoDebitService {
@@ -156,7 +156,7 @@ public class AutoDebitService {
      * 수납 한 건을 자기 트랜잭션에서 넣는다. 19.1절에서 넣었다.
      *
      * 전파 속성을 REQUIRES_NEW 로 준다. 바깥 트랜잭션을 잠시 미루고 새 트랜잭션을
-     * 연다. 이 건이 실패하면 이 건만 되돌아가고 바깥에는 되돌림 표시가 안 남는다.
+     * 연다. 이 건이 실패하면 이 건만 되돌아가고 바깥에는 롤백 표시가 안 남는다.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registerOne(PaymentVO payment) {

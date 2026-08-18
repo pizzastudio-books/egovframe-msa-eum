@@ -50,7 +50,7 @@ public class BillingService {
     private static final BigDecimal TEN = new BigDecimal("10");
 
     /**
-     * 부과 요약 파일을 떨어뜨리는 곳. 결재 올릴 때 이 파일을 첨부한다.
+     * 부과 요약 파일을 떨어뜨리는 부분. 결재 올릴 때 이 파일을 첨부한다.
      * 경로가 코드에 박혀 있고 서버 로컬 디스크를 본다. 3장과 10장에서 걸린다.
      */
     private static final String BILLING_DIR = "/data/attach/billing";
@@ -164,7 +164,7 @@ public class BillingService {
      * 비율만큼만 새 서비스로 보낸다. 나머지는 본체가 계산한다.
      *
      * {@code billing.split.percent} 가 0 이면 전부 본체이고 100 이면 전부 새 서비스다.
-     * 이 값이 15.3절의 되돌림 스위치다. 0 으로 내리면 본체 계산으로 돌아온다.
+     * 이 값이 15.3절의 롤백 스위치다. 0 으로 내리면 본체 계산으로 돌아온다.
      */
     private List<CalcResult> calculateSplit(List<BillTargetVO> targetList,
                                             List<BillingClient.CalcInput> inputList) {
