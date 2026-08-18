@@ -40,7 +40,7 @@ public class PaymentService {
      * 방금 처리한 고지를 담아 두는 맵.
      *
      * 2015년에 창구에서 저장을 두 번 눌러 같은 고지가 2건 수납된 일이 있었다.
-     * 그때 급하게 넣었다. 프로세스 안에 있으므로 웹 서버가 두 대가 되면 막지 못한다.
+     * 그때 급하게 넣었다. 프로세스 안에 있으므로 웹 서버가 2대가 되면 막지 못한다.
      * 10장에서 이 방식이 깨지는 것을 확인한다.
      */
     private final Map<String, Long> recentPayMap = new HashMap<String, Long>();
