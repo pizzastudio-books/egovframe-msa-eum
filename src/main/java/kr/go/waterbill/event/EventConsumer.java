@@ -69,7 +69,7 @@ public class EventConsumer implements Runnable {
         props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        // 처리가 끝난 뒤에 손으로 적는다. 자동으로 적으면 처리 전에 적히는 일이 생긴다
+        // 처리가 끝난 뒤에 수동으로 적는다. 자동으로 적으면 처리 전에 적히는 일이 생긴다
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "50");

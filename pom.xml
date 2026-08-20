@@ -12,7 +12,7 @@
 
   <!--
     2013년에 만들어 계속 고쳐 온 시스템이다. 판올림은 4장에서 한다.
-    지금 손대면 책의 출발점이 사라진다.
+    지금 고치면 책의 출발점이 사라진다.
   -->
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

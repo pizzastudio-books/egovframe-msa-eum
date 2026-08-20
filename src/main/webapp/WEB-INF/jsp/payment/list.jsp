@@ -96,7 +96,7 @@
 </div>
 
 <h2>자동이체</h2>
-<p>배치가 실패한 날 수납 담당이 여기서 손으로 처리한다.</p>
+<p>배치가 실패한 날 수납 담당이 여기서 수동으로 처리한다.</p>
 
 <form method="post" action="${pageContext.request.contextPath}/payment/autodebit/make">
   <label>고지연월 <input type="text" name="billYm" maxlength="6" size="8" value="${search.billYm}"></label>

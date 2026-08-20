@@ -412,7 +412,7 @@ CREATE TABLE tb_outbox (
     sent_dt      TIMESTAMP,               -- 비어 있으면 아직 안 보냈다
     try_cnt      INTEGER      DEFAULT 0 NOT NULL,
     last_error   VARCHAR(500),
-    gave_up_dt   TIMESTAMP,               -- 재시도 상한을 넘겨 손 뗀 시각(19.4절)
+    gave_up_dt   TIMESTAMP,               -- 재시도 상한을 넘겨 중단한 시각(19.4절)
     req_id       VARCHAR(40),             -- 이 사건을 만든 요청의 식별자(20.3절)
     CONSTRAINT pk_outbox PRIMARY KEY (event_id)
 );

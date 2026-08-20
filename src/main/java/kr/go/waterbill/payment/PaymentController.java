@@ -136,7 +136,7 @@ public class PaymentController {
         return "redirect:/payment/list";
     }
 
-    /** 자동이체 청구 파일 만들기. 배치가 실패한 날 수납 담당이 손으로 실행한다. */
+    /** 자동이체 청구 파일 만들기. 배치가 실패한 날 수납 담당이 수동으로 실행한다. */
     @RequestMapping(value = "/autodebit/make", method = RequestMethod.POST)
     public String makeAutoDebit(@RequestParam("billYm") String billYm,
                                 RedirectAttributes redirect) {

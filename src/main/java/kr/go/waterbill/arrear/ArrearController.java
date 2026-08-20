@@ -95,7 +95,7 @@ public class ArrearController {
         return "redirect:/arrear/notice";
     }
 
-    /** 가산금 다시 계산. 요금 조정이 있었던 달에 수납 담당이 손으로 실행한다. */
+    /** 가산금 다시 계산. 요금 조정이 있었던 달에 수납 담당이 수동으로 실행한다. */
     @RequestMapping(value = "/interest/calc", method = RequestMethod.POST)
     public String calcInterest(@RequestParam("calcYm") String calcYm,
                                RedirectAttributes redirect) {

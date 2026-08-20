@@ -109,7 +109,7 @@ export CATALINA_OPTS="$CATALINA_OPTS -Djava.library.path=/opt/sign/lib"
 `src/main/resources/application.properties` 를 서버에 맞게 고칩니다. 데이터베이스
 주소와 비밀번호, 연계 주소가 들어 있습니다.
 
-개발과 운영이 같은 파일이라 배포할 때마다 손으로 바꿉니다. 바꾸는 것을 잊으면
+개발과 운영이 같은 파일이라 배포할 때마다 수동으로 바꿉니다. 바꾸는 것을 잊으면
 개발 데이터베이스를 보게 됩니다. 2019년에 한 번 그런 일이 있었습니다.
 
 ## 12. 빌드와 배포

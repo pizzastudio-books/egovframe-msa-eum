@@ -626,7 +626,7 @@ SELECT b.bill_ym, b.cust_no, i.item_cd,
   JOIN tb_tariff t ON t.tariff_ym = b.bill_ym AND t.use_type_cd = c.use_type_cd
  CROSS JOIN (VALUES ('10'), ('20'), ('30'), ('40')) AS i(item_cd);
 
--- 요금 조정. 민원이 들어와 손으로 고친 것이다.
+-- 요금 조정. 민원이 들어와 수동으로 고친 것이다.
 INSERT INTO tb_bill_adjust (bill_ym, cust_no, adjust_cd, adjust_amt, reason, reg_id, reg_dt)
 SELECT b.bill_ym, b.cust_no,
        (ARRAY['10','20','30'])[mod(substr(b.cust_no, 3, 8)::int / 3, 3) + 1],
@@ -746,7 +746,7 @@ SELECT q.req_seq,
 -- ── 미납 ────────────────────────────────────────────────────────
 -- 미납은 고지에서 그대로 옮겨 담는다. 기준월은 2026년 7월이다.
 -- 가산금은 3퍼센트를 한 번만 매긴 값이다. 실제 조례는 달마다 다시 계산하지만,
--- 2016년에 손으로 고친 뒤로 이 값 그대로 굳었다.
+-- 2016년에 수동으로 고친 뒤로 이 값 그대로 굳었다.
 
 INSERT INTO tb_arrear (bill_ym, cust_no, arrear_amt, interest_amt, over_month, stat_cd, upd_dt)
 SELECT b.bill_ym,

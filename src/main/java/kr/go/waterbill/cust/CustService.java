@@ -151,7 +151,7 @@ public class CustService {
      * DataSourceTransactionManager 하나만 있고 JpaTransactionManager가 없다. 그래서
      * @Transactional이 잡은 것은 JDBC 커넥션의 트랜잭션이고, 이 EntityManager가 만든
      * 영속성 컨텍스트는 그 트랜잭션 밖에 있다. 메서드가 끝날 때 JDBC 쪽만 커밋되고
-     * JPA 쪽 변경은 커밋되지 않는다. 13장에서 경계를 그을 때 이 자리를 먼저 손본다.
+     * JPA 쪽 변경은 커밋되지 않는다. 13장에서 경계를 그을 때 이 부분을 먼저 고친다.
      */
     @Transactional
     public void updateContact(String custNo, String telNo, String mobileNo) {

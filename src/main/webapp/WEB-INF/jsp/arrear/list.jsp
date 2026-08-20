@@ -108,7 +108,7 @@
 </c:if>
 
 <h2>가산금 다시 계산</h2>
-<p>요금 조정이 있었던 달에 수납 담당이 손으로 실행한다.</p>
+<p>요금 조정이 있었던 달에 수납 담당이 수동으로 실행한다.</p>
 <form method="post" action="${pageContext.request.contextPath}/arrear/interest/calc">
   <label>계산월 <input type="text" name="calcYm" maxlength="6" size="8" placeholder="YYYYMM"></label>
   <button type="submit">계산</button>

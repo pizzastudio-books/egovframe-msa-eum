@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
  * 행정정보 공동이용 연계.
  *
  * 다자녀 감면을 판단하려면 세대원 수가 필요하다. 수용가를 등록할 때 이쪽에 물어본다.
- * 2015년에 만들었고 그 뒤로 손대지 않았다.
+ * 2015년에 만들었고 그 뒤로 고치지 않았다.
  */
 @Service
 public class CustLinkService {

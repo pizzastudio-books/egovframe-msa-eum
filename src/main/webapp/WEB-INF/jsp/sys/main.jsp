@@ -63,7 +63,7 @@
     <li>
       <a href="${ctx}/batch/run">
         <strong>배치 실행</strong>
-        <span>야간 배치를 손으로 다시 돌립니다</span>
+        <span>야간 배치를 수동으로 다시 실행합니다</span>
       </a>
     </li>
   </c:if>
