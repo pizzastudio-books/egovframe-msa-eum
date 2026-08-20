@@ -25,7 +25,7 @@ public class MeterBatchService {
 
     private static final Logger log = LoggerFactory.getLogger(MeterBatchService.class);
 
-    /** 첨부 경로를 코드에 적어 두었다. 3장에서 이 경로가 컨테이너 밖으로 나간다 */
+    /** 첨부 경로를 코드에 적어 두었다. 3장에서 이 경로가 컨테이너 외부로 나간다 */
     private static final String ATTACH_DIR = "/data/attach";
 
     /** 설치한 지 이 햇수를 넘기면 교체 대상이다 */

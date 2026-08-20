@@ -31,7 +31,7 @@ spec:
       backoffLimit: 0
       template:
         metadata:
-          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 나눈다(18.4절).
           # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
           labels: {app: waterbill}
         spec:
@@ -115,7 +115,7 @@ spec:
       backoffLimit: 0
       template:
         metadata:
-          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 나눈다(18.4절).
           # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
           labels: {app: waterbill}
         spec:
@@ -199,7 +199,7 @@ spec:
       backoffLimit: 0
       template:
         metadata:
-          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 나눈다(18.4절).
           # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
           labels: {app: waterbill}
         spec:
@@ -284,7 +284,7 @@ spec:
       backoffLimit: 0
       template:
         metadata:
-          # 네트워크 정책이 이 라벨로 부르는 쪽을 가른다(18.4절).
+          # 네트워크 정책이 이 라벨로 부르는 쪽을 나눈다(18.4절).
           # 라벨이 없으면 배치가 요금 산정과 서명을 못 부른다.
           labels: {app: waterbill}
         spec:

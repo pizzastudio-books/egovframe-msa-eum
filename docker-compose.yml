@@ -24,7 +24,7 @@ services:
       timeout: 3s
       retries: 20
 
-  # 세션 저장소. 10.3절에서 넣었다. 파드가 2개 이상이면 세션을 밖에 둬야 한다.
+  # 세션 저장소. 10.3절에서 넣었다. 파드가 2개 이상이면 세션을 외부에 둬야 한다.
   session:
     image: redis:7.4-alpine
     command: ["redis-server", "--maxmemory", "128mb",
@@ -44,7 +44,7 @@ services:
       session:
         condition: service_healthy
     environment:
-      # 설정 파일의 값을 환경 변수로 덮는다. 5장에서 밖으로 뺀 그 값들이다.
+      # 설정 파일의 값을 환경 변수로 덮는다. 5장에서 외부로 뺀 그 값들이다.
       TZ: Asia/Seoul
       CATALINA_OPTS: >-
         -Djava.library.path=/opt/sign/lib

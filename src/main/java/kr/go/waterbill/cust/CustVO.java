@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 public class CustVO implements Serializable {
 
-    // 10.3절. 최근 본 수용가를 세션에 담는데 세션이 파드 밖으로 나갔다.
+    // 10.3절. 최근 본 수용가를 세션에 담는데 세션이 파드 외부로 나갔다.
     private static final long serialVersionUID = 1L;
 
     private String custNo;

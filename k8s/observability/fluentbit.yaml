@@ -48,7 +48,7 @@ data:
         # 모으는 대상을 파드 이름으로 정한다. 본체와 배치 크론잡, 브로커,
         # 사건 받는 파드, 그리고 분리한 서비스 3개다
         Path              /var/log/containers/waterbill-*_waterbill_*.log,/var/log/containers/billing-service-*_waterbill_*.log,/var/log/containers/sign-service-*_waterbill_*.log,/var/log/containers/payment-service-*_waterbill_*.log
-        # 데이터베이스는 클러스터 밖에 두기로 했다(6.3절 결정 6-1). 실습에서는
+        # 데이터베이스는 클러스터 외부에 두기로 했다(6.3절 결정 6-1). 실습에서는
         # 안에 있지만 운영과 같은 범위로 모은다
         Exclude_Path      /var/log/containers/waterbill-db-*.log
         Parser            cri
@@ -66,7 +66,7 @@ data:
         Labels              On
         Annotations         Off
 
-    # 애플리케이션 형식을 칸으로 가른다. 톰캣 로그는 안 걸리고 통째로 남는다.
+    # 애플리케이션 형식을 칸으로 나눈다. 톰캣 로그는 안 걸리고 통째로 남는다.
     # 20.3절에서 상관관계 식별자 칸이 늘면 이 규칙도 같이 고친다
     [FILTER]
         Name        parser

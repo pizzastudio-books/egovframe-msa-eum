@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * 밖으로 나가는 호출에 시간 제한을 건다. 17.3절에서 넣었다.
+ * 외부로 나가는 호출에 시간 제한을 건다. 17.3절에서 넣었다.
  *
  * 그 전에는 8개 어디에도 제한이 없었다. 상대가 안 답하면 그 스레드는 끝까지
  * 기다렸고, 등록 요청 260건이면 10초에 톰캣 스레드 200개가 다 잠겼다(17.1절).

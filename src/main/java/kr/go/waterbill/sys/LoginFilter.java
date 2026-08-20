@@ -15,7 +15,7 @@ import javax.servlet.http.HttpSession;
  * 로그인 검사. 세션에 로그인 정보가 없으면 로그인 화면으로 보낸다.
  *
  * 익명으로 열어 둔 길이 하나 있다. 수용가가 고지서에 적힌 번호로 자기 요금을 조회하는
- * 화면이다. 민원 창구 부담을 줄이려고 2018년에 열었다.
+ * 화면이다. 민원 창구 문의를 줄이려고 2018년에 열었다.
  */
 public class LoginFilter implements Filter {
 

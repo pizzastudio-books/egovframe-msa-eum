@@ -18,7 +18,7 @@ spec:
     metadata:
       labels:
         app: waterbill-consumer
-        # 네트워크 정책이 이 라벨로 안팎을 가른다(13.4절)
+        # 네트워크 정책이 이 라벨로 안팎을 나눈다(13.4절)
         waterbill: "true"
     spec:
       # 받던 사건을 마저 처리하고 끝낸다

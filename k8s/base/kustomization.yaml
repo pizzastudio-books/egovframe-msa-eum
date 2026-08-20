@@ -8,7 +8,7 @@ resources:
   - db.yaml
   - session.yaml
   - objectstore.yaml
-  # 5부에서 track 라벨로 가르며 k8s/strangler로 옮겼다(15.1절).
+  # 5부에서 track 라벨로 나누며 k8s/strangler로 옮겼다(15.1절).
   # - deployment.yaml
   - pdb.yaml
   - networkpolicy.yaml
