@@ -3,7 +3,7 @@
 <c:set var="pageTitle" value="상수도 요금 조회"/>
 <%--
   로그인 없이 들어오는 화면이라 왼쪽 메뉴를 쓰지 않는다.
-  nav.jsp 대신 content 를 직접 열고 footer.jsp 에서 닫는다.
+  nav.jsp 대신 content를 직접 열고 footer.jsp에서 닫는다.
 --%>
 <%@ include file="/WEB-INF/jsp/common/header.jsp" %>
   <div id="content">

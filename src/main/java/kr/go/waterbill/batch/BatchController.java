@@ -71,7 +71,7 @@ public class BatchController {
         }
         if (!BatchDateUtil.isYm(targetYm)) {
             String currentYm = BatchDateUtil.currentYm();
-            model.addAttribute("message", "대상 연월은 202608 처럼 숫자 6개로 넣어야 합니다.");
+            model.addAttribute("message", "대상 연월은 202608처럼 6글자로 넣어야 합니다.");
             model.addAttribute("targetYm", currentYm);
             model.addAttribute("billCnt", getBillCount(currentYm));
             setListModel(model);
@@ -107,7 +107,7 @@ public class BatchController {
 
     private int getBillCount(String targetYm) {
         // TODO 점검 지적 사항
-        // 화면 값이 매퍼의 ${} 로 그대로 들어간다. batch-mapper.xml 을 같이 확인할 것.
+        // 화면 값이 매퍼의 ${} 로 그대로 들어간다. batch-mapper.xml을 같이 확인할 것.
         return batchMapper.selectBillCountByYm(targetYm);
     }
 

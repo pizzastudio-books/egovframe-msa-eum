@@ -41,7 +41,7 @@ public class BillPdfService {
     private static final Logger log = LoggerFactory.getLogger(BillPdfService.class);
 
     /*
-     * 첨부 경로가 코드에 그대로 들어 있다. application.properties 의 attach.dir 과
+     * 첨부 경로가 코드에 그대로 들어 있다. application.properties의 attach.dir과
      * 같은 값인데 이쪽은 2015년에 급하게 넣으면서 문자열로 적었다.
      * 서버 로컬 디스크라 파드를 늘리면 만든 쪽에서만 파일이 보인다. 10장에서 걸린다.
      */
@@ -58,7 +58,7 @@ public class BillPdfService {
 
     /**
      * 고지서 한 건을 만들고 파일 경로를 돌려준다.
-     * 경로는 /data/attach/bill/{부과연월}/{수용가번호}.pdf 이다.
+     * 경로는 /data/attach/bill/{부과연월}/{수용가번호}.pdf이다.
      */
     public String makePdf(NoticeVO notice, List<NoticeItemVO> itemList) {
 
@@ -123,10 +123,10 @@ public class BillPdfService {
                     notice.getBillYm(), notice.getCustNo(), pdfPath);
 
         } catch (IOException e) {
-            throw new IllegalStateException("고지서 PDF 를 만들지 못했습니다. 수용가 "
+            throw new IllegalStateException("고지서 PDF를 만들지 못했습니다. 수용가 "
                     + notice.getCustNo(), e);
         } catch (Exception e) {
-            throw new IllegalStateException("고지서 PDF 를 만들지 못했습니다. 수용가 "
+            throw new IllegalStateException("고지서 PDF를 만들지 못했습니다. 수용가 "
                     + notice.getCustNo(), e);
         } finally {
             if (out != null) {
@@ -144,7 +144,7 @@ public class BillPdfService {
     /**
      * 한글 폰트를 읽는다.
      *
-     * 폰트 파일이 없으면 기본 폰트로 넘어간다. 그러면 PDF 는 만들어지지만 한글이
+     * 폰트 파일이 없으면 기본 폰트로 넘어간다. 그러면 PDF는 만들어지지만 한글이
      * 전부 네모로 나온다. 2020년 8월에 실제로 이렇게 나갔다.
      */
     private BaseFont loadFont() {

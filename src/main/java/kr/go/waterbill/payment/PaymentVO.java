@@ -6,7 +6,7 @@ import java.util.Date;
 /**
  * 수납 (tb_payment).
  *
- * 뒤쪽 필드는 화면에 보이려고 tb_bill 과 tb_cust 를 조인해서 담아 오는 값이다.
+ * 뒤쪽 필드는 화면에 보이려고 tb_bill과 tb_cust를 조인해서 담아 오는 값이다.
  * 수납 테이블에는 없다. 13장에서 경계를 그을 때 이 조인이 문제가 된다.
  */
 public class PaymentVO {
@@ -29,7 +29,7 @@ public class PaymentVO {
     private String payStatCd;
     private String payWayNm;
 
-    /* 화면에 그대로 뿌리는 값. JSTL core 만 쓰기 때문에 서식은 여기서 만든다 */
+    /* 화면에 그대로 뿌리는 값. JSTL core만 쓰기 때문에 서식은 여기서 만든다 */
 
     public String getPayDtStr() { return DisplayUtil.date(payDt); }
 

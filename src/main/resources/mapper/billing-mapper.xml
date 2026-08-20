@@ -4,7 +4,7 @@
 <!--
   요금 산정 매퍼.
 
-  오라클 11g 로 만든 것을 PostgreSQL 로 옮겼다. 옮기면서 바뀐 줄 위에 원래 문장을
+  오라클 11g로 만든 것을 PostgreSQL로 옮겼다. 옮기면서 바뀐 줄 위에 원래 문장을
   주석으로 남겼다. SYSDATE, NVL, ROWNUM, MERGE, 문자열 연결이 바뀐 자리다.
 -->
 <mapper namespace="kr.go.waterbill.billing.BillMapper">

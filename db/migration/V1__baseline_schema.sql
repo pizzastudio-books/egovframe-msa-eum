@@ -1,6 +1,6 @@
 -- 상수도 요금관리 시스템 스키마
 --
--- 원래 오라클 11g 로 만들었다. 노트북 실습을 위해 PostgreSQL 16 으로 옮겼고,
+-- 원래 오라클 11g로 만들었다. 노트북 실습을 위해 PostgreSQL 16으로 옮겼고,
 -- 옮기면서 바뀐 부분은 주석에 원래 문장을 남겼다. 1장에서 그 차이를 다룬다.
 --
 -- 테이블 28개다. 그중 tb_cust · tb_code · tb_bill · tb_user 4개가 나머지 거의 전부와
@@ -371,8 +371,8 @@ COMMENT ON TABLE tb_sms_log IS '문자 발송 이력';
 -- 방식이라 파드가 2개가 되면 화면을 받은 쪽의 이력만 보였다. 크론잡으로 분리한
 -- 뒤에는 배치를 실행한 파드가 끝나면서 사라져 아무 데도 안 남는다.
 --
--- (batch_id, target_ym, run_seq) 가 기본 키다. run_seq 는 회차다.
--- 성공으로 끝난 대상은 uk_batch_log_done 에 걸려 다시 실행되지 않는다.
+-- (batch_id, target_ym, run_seq) 가 기본 키다. run_seq는 회차다.
+-- 성공으로 끝난 대상은 uk_batch_log_done에 걸려 다시 실행되지 않는다.
 -- 실패로 끝난 대상은 다음 회차를 허용한다.
 CREATE TABLE tb_batch_log (
     batch_id     VARCHAR(20)  NOT NULL,   -- READING_CLOSE · BILLING · NOTICE · ARREAR

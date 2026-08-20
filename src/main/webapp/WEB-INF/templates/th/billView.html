@@ -9,7 +9,7 @@
    - 요금 조정 내역과 고지서 발송 이력은 아직 안 옮겼다. 그 2개는 JSP 화면에서 본다.
    - 위쪽 띠를 style.css 대신 이 화면 안에서 다시 만들었다. 색이 조금 다르다.
    - 금액 오른쪽에 '원' 을 넣었다. JSP 화면은 표 머리에만 (원) 을 넣는다.
-   - 수납 상태 색을 style.css 의 stat-10 · stat-20 대신 여기서 정했다.
+   - 수납 상태 색을 style.css의 stat-10 · stat-20 대신 여기서 정했다.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
@@ -60,7 +60,7 @@
 
   <div class="bar">
     고지 상세
-    <span class="ym" th:text="${bill.billYm} + ' 분'">201908 분</span>
+    <span class="ym" th:text="${bill.billYm} + '분'">201908분</span>
   </div>
 
   <table class="th-view">

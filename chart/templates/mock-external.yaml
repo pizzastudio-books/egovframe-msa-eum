@@ -6,10 +6,10 @@
 {{- if .Values.mockExternal.enabled }}
 # 모의 연계 서버.
 #
-# 금융결제원·행정정보·문자 발송 3개을 한 서버가 받는다. 운영에서는 기관마다 다른
+# 금융결제원·행정정보·문자 발송 3개를 한 서버가 받는다. 운영에서는 기관마다 다른
 # 서버지만 실습에서는 하나로 묶는다.
 #
-# 지연 스위치가 있다. DELAY_MS 를 바꾸고 파드를 다시 만들면 그만큼 늦게 답한다.
+# 지연 스위치가 있다. DELAY_MS를 바꾸고 파드를 다시 만들면 그만큼 늦게 답한다.
 # 17장에서 이 스위치로 연계 지연 사고를 재현한다.
 apiVersion: v1
 kind: ConfigMap
@@ -70,7 +70,7 @@ data:
                 return
             if who == "kftc":
                 # 자동이체 결과 파일. 19.1절에서 넣었다.
-                # RESULT_ROWS 에 적은 수만큼 정상 건을 만들고, BAD_ROW 번째 줄의
+                # RESULT_ROWS에 적은 수만큼 정상 건을 만들고, BAD_ROW 번째 줄의
                 # 수용가 번호를 없는 값으로 바꿔 등록이 실패하게 만든다.
                 if self.path.startswith("/kftc/autodebit/result"):
                     self._result_file()

@@ -9,7 +9,7 @@ set -e
 
 APP=/usr/local/tomcat/webapps/waterbill
 if [ ! -d "$APP/WEB-INF/classes" ]; then
-    # 톰캣이 한 번도 안 떴으면 war 가 안 풀려 있다. 여기서 푼다.
+    # 톰캣이 한 번도 안 떴으면 war가 안 풀려 있다. 여기서 푼다.
     mkdir -p "$APP"
     cd "$APP" && jar xf /usr/local/tomcat/webapps/waterbill.war
 fi

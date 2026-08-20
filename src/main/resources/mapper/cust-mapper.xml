@@ -4,7 +4,7 @@
 <!--
   수용가 매퍼.
 
-  오라클 11g 로 만든 SQL 을 PostgreSQL 로 옮긴 것이다. 옮기면서 바뀐 줄 위에
+  오라클 11g로 만든 SQL을 PostgreSQL로 옮긴 것이다. 옮기면서 바뀐 줄 위에
   원래 문장을 주석으로 남겼다. 1장에서 이 차이를 다룬다.
 -->
 <mapper namespace="kr.go.waterbill.cust.CustMapper">
@@ -19,7 +19,7 @@
     </if>
     <if test="addr != null and addr != ''">
       <!-- 오라클: AND c.addr || c.addr_detail LIKE '%' || #{addr} || '%' -->
-      <!-- 오라클은 NULL 을 빈 문자열로 이어 주는데 PostgreSQL 은 전체가 NULL 이 된다 -->
+      <!-- 오라클은 NULL을 빈 문자열로 이어 주는데 PostgreSQL은 전체가 NULL이 된다 -->
       AND c.addr || COALESCE(c.addr_detail, '') LIKE '%' || #{addr} || '%'
     </if>
     <if test="areaCd != null and areaCd != ''">
@@ -147,7 +147,7 @@
      WHERE cust_no = #{custNo}
   </update>
 
-  <!-- 화면에서 맵을 그대로 꺼내 쓰기 때문에 별칭에 큰따옴표를 씌워 대소문자를 지킨다 -->
+  <!-- 화면에서 맵을 그대로 받아 쓰기 때문에 별칭에 큰따옴표를 씌워 대소문자를 지킨다 -->
   <select id="selectAreaList" resultType="java.util.HashMap">
     SELECT area_cd   AS "areaCd",
            area_nm   AS "areaNm",
@@ -167,7 +167,7 @@
 
   <select id="selectRecentReading" resultType="java.util.HashMap">
     <!--
-      검침 화면 쪽 매퍼를 부르지 않고 tb_reading 을 여기서 바로 조인한다.
+      검침 화면 쪽 매퍼를 부르지 않고 tb_reading을 여기서 바로 조인한다.
       수용가 화면인데 검침 테이블을 읽는다. 13장에서 경계를 그을 때 이 조인이 걸린다.
     -->
     SELECT r.read_ym  AS "readYm",
@@ -186,7 +186,7 @@
       FROM tb_reading r
      WHERE r.cust_no = #{custNo}
      ORDER BY r.read_ym DESC
-    <!-- 오라클: 바깥에 한 번 더 감싸고 WHERE ROWNUM 으로 3건만 남겼다 -->
+    <!-- 오라클: 바깥에 한 번 더 감싸고 WHERE ROWNUM으로 3건만 남겼다 -->
      LIMIT 3
   </select>
 </mapper>

@@ -3,7 +3,7 @@ package kr.go.waterbill.reading;
 import kr.go.waterbill.common.Paging;
 
 /**
- * 검침 목록 화면의 검색 조건. 쪽 번호 처리는 common 의 Paging 을 물려받는다.
+ * 검침 목록 화면의 검색 조건. 쪽 번호 처리는 common의 Paging을 물려받는다.
  */
 public class ReadingSearchVO extends Paging {
 
@@ -19,7 +19,7 @@ public class ReadingSearchVO extends Paging {
      * 목록 정렬 컬럼. 화면의 표 머리를 누르면 그 컬럼 이름이 그대로 넘어온다.
      * 매퍼에서 ${sortColumn} 으로 들어간다.
      */
-    // TODO 점검 지적 사항 — 화면에서 온 값을 검사 없이 SQL 에 넣는다
+    // TODO 점검 지적 사항 — 화면에서 온 값을 검사 없이 SQL에 넣는다
     private String sortColumn;
 
     public String getReadYm() { return readYm; }

@@ -20,9 +20,9 @@ import kr.go.waterbill.external.SmsClient;
  *
  * 만드는 차례는 이렇다.
  *   1. 부과 내역을 읽는다 (tb_bill · tb_bill_detail)
- *   2. PDF 를 만들어 /data/attach/bill 아래에 쓴다
+ *   2. PDF를 만들어 /data/attach/bill 아래에 쓴다
  *   3. 전자서명 값을 받는다
- *   4. tb_bill_notice 에 경로와 서명 값을 남긴다
+ *   4. tb_bill_notice에 경로와 서명 값을 남긴다
  */
 @Service
 public class NoticeService {
@@ -73,7 +73,7 @@ public class NoticeService {
     /**
      * 고지서 한 건을 만든다.
      *
-     * PDF 를 쓰는 것과 데이터베이스에 남기는 것이 한 트랜잭션 안에 같이 있다.
+     * PDF를 쓰는 것과 데이터베이스에 남기는 것이 한 트랜잭션 안에 같이 있다.
      * 트랜잭션이 되돌아가도 이미 쓴 파일은 그대로 남는다. 16장에서 다룬다.
      */
     @Transactional

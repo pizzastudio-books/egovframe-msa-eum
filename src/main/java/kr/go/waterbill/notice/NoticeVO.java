@@ -6,7 +6,7 @@ import java.util.Date;
 /**
  * 고지서 발송 (tb_bill_notice).
  *
- * 목록 화면에서 수용가·부과 내역을 같이 보여 주기 때문에 tb_cust · tb_bill 의 칸도
+ * 목록 화면에서 수용가·부과 내역을 같이 보여 주기 때문에 tb_cust · tb_bill의 칸도
  * 이 클래스에 담는다. 13장에서 경계를 그을 때 이 조인이 걸린다.
  */
 public class NoticeVO {
@@ -20,18 +20,18 @@ public class NoticeVO {
     private Date sendDt;
     private String sendStatCd;      // 00 미생성 · 10대기 · 20 발송 · 30 실패
 
-    /* tb_cust 에서 가져온다 */
+    /* tb_cust에서 가져온다 */
     private String custNm;
     private String addr;
     private String addrDetail;
     private String mobileNo;
 
-    /* tb_bill 에서 가져온다 */
+    /* tb_bill에서 가져온다 */
     private BigDecimal totalAmt;
     private Date dueDt;
     private BigDecimal useTon;
     private String amtText;         // 금액에 '원' 을 연결한 값
-    private String dueDtText;       // 화면에 찍을 납부 마감일. SQL 에서 만든다
+    private String dueDtText;       // 화면에 찍을 납부 마감일. SQL에서 만든다
     private String sendDtText;      // 화면에 찍을 발송 일시
 
     /* 목록 화면 조회 조건 */

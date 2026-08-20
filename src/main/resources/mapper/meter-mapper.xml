@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <!--
-  계량기 매퍼. 오라클에서 옮긴 SQL 이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+  계량기 매퍼. 오라클에서 옮긴 SQL이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
 -->
 <mapper namespace="kr.go.waterbill.meter.MeterMapper">
 
@@ -122,7 +122,7 @@
   </update>
 
   <insert id="insertHist" parameterType="kr.go.waterbill.meter.MeterHistVO">
-    <!-- 오라클: SEQ_METER_HIST.NEXTVAL 을 넣었다. 지금은 BIGSERIAL 이라 컬럼에서 뺐다 -->
+    <!-- 오라클: SEQ_METER_HIST.NEXTVAL을 넣었다. 지금은 BIGSERIAL이라 컬럼에서 뺐다 -->
     INSERT INTO tb_meter_hist (
       meter_no, old_meter_no, change_dt, old_idx, new_idx, reason_cd, reg_id
     ) VALUES (
@@ -147,7 +147,7 @@
      WHERE h.meter_no = #{meterNo}
         OR h.old_meter_no = #{meterNo}
      ORDER BY h.change_dt DESC, h.hist_seq DESC
-    <!-- 오라클: 바깥에서 ROWNUM 으로 10건만 남겼다 -->
+    <!-- 오라클: 바깥에서 ROWNUM으로 10건만 남겼다 -->
      LIMIT 10
   </select>
 

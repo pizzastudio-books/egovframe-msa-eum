@@ -4,7 +4,7 @@
 <!--
   미납·가산금·독촉 매퍼.
 
-  오라클 11g 에서 옮겼다. MERGE 와 MONTHS_BETWEEN 이 이 파일에 몰려 있어서
+  오라클 11g에서 옮겼다. MERGE와 MONTHS_BETWEEN이 이 파일에 몰려 있어서
   옮길 때 손이 가장 많이 간 부분이다. 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
 -->
 <mapper namespace="kr.go.waterbill.arrear.ArrearMapper">
@@ -45,7 +45,7 @@
            a.stat_cd,
            a.upd_dt,
            c.cust_nm,
-           <!-- 오라클: c.addr || ' ' || c.addr_detail (오라클은 NULL 을 빈 문자로 다뤘다) -->
+           <!-- 오라클: c.addr || ' ' || c.addr_detail (오라클은 NULL을 빈 문자로 다뤘다) -->
            c.addr || ' ' || COALESCE(c.addr_detail, '') AS addr,
            c.mobile_no,
            c.area_cd,
@@ -170,7 +170,7 @@
        AND cust_no = #{custNo}
   </update>
 
-  <!-- 가산금 합계를 tb_arrear 에 다시 채운다. 산출 근거는 tb_arrear_interest 에 남는다 -->
+  <!-- 가산금 합계를 tb_arrear에 다시 채운다. 산출 근거는 tb_arrear_interest에 남는다 -->
   <update id="updateArrearInterest">
     UPDATE tb_arrear
        <!-- 오라클: SET interest_amt = NVL((SELECT SUM(...) ...), 0) -->

@@ -20,7 +20,7 @@ public interface MeterMapper {
     int updateLastIdx(@Param("meterNo") String meterNo,
                       @Param("lastIdx") java.math.BigDecimal lastIdx);
 
-    /** 철거 처리. remove_dt 를 넣고 use_yn 을 'N' 으로 바꾼다 */
+    /** 철거 처리. remove_dt를 넣고 use_yn을 'N' 으로 바꾼다 */
     int updateRemove(MeterVO meter);
 
     int insertHist(MeterHistVO hist);

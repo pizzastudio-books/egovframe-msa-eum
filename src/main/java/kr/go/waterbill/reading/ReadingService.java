@@ -27,7 +27,7 @@ public class ReadingService {
 
     // ── 이상 검침 판단 기준 ──────────────────────────────────────
     // 2013년 개통 때 담당 계장이 정한 값이다. 그 뒤로 두 번 바꿨고 지금은 여기에 박혀 있다.
-    // 값을 바꾸려면 war 를 다시 만들어 재배포해야 한다. 9장에서 이 방식을 고친다.
+    // 값을 바꾸려면 war를 다시 만들어 재배포해야 한다. 9장에서 이 방식을 고친다.
 
     /** 지난 몇 달 평균과 비교하는가 */
     private static final int AVG_MONTHS = 6;
@@ -40,12 +40,12 @@ public class ReadingService {
     /** 평균이 3톤 아래인 수용가는 급증·급감을 보지 않는다. 작은 수는 배수가 쉽게 튄다 */
     private static final BigDecimal MIN_AVG_TON = new BigDecimal("3");
 
-    // 공통코드 READERR 의 값이다. tb_code 와 순서를 맞춰 두었다
+    // 공통코드 READERR의 값이다. tb_code와 순서를 맞춰 두었다
     public static final String ERROR_LEAK = "10";     // 누수 의심
     public static final String ERROR_REVERSE = "20";  // 역주행
     public static final String ERROR_SURGE = "30";    // 급증
     public static final String ERROR_DROP = "40";     // 급감
-    // 사용량 0 은 2018년에 넣었다. 공통코드에는 아직 안 넣어서 화면에 코드값이 그대로 나온다
+    // 사용량 0은 2018년에 넣었다. 공통코드에는 아직 안 넣어서 화면에 코드값이 그대로 나온다
     public static final String ERROR_ZERO = "50";
 
     @Resource
@@ -155,7 +155,7 @@ public class ReadingService {
      *
      * 이번 지침에서 지난 지침을 뺀 값이다. 계량기를 교체한 달만 계산이 다르다.
      * 교체 전 계량기가 마지막으로 가리킨 값까지가 앞의 사용량이고, 새 계량기가 처음 가리킨
-     * 값부터 이번 지침까지가 뒤의 사용량이다. 두 값을 더한다.
+     * 값부터 이번 지침까지가 뒤의 사용량이다. 두 사용량을 더한다.
      */
     private BigDecimal calcUseTon(ReadingVO reading, MeterChangeVO change) {
 

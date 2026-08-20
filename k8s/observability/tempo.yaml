@@ -86,7 +86,7 @@ spec:
             periodSeconds: 10
           resources:
             requests: {memory: 256Mi, cpu: 100m}
-            # 512메비바이트로 뒀다가 OOMKilled 로 죽었다. 추적을 다 남기는
+            # 512메비바이트로 뒀다가 OOMKilled로 죽었다. 추적을 다 남기는
             # 설정(sampling 1.0)이라 부하를 준 구간에서 메모리가 는다.
             # 표본을 줄이거나 한도를 올려야 한다. 실습에서는 한도를 올린다
             limits: {memory: 1Gi}

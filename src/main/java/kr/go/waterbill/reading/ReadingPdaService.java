@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
  * 검침원은 현장에서 휴대 단말에 지침을 적는다. 단말은 위탁 업체 서버로 보내고, 이 시스템은
  * 그 서버에서 하루치를 받아 온다. 2015년에 위탁 검침을 시작하면서 만들었다.
  *
- * HttpURLConnection 을 그대로 쓴다. 연결 제한 시간과 읽기 제한 시간을 걸지 않았다.
+ * HttpURLConnection을 그대로 쓴다. 연결 제한 시간과 읽기 제한 시간을 걸지 않았다.
  * 상대 서버가 응답을 늦게 주면 이쪽 스레드가 그만큼 잡혀 있는다. 2019년에 상대 서버가
  * 느려지자 검침 화면 전체가 응답하지 않은 사고가 있었다. 17장에서 이 문제를 다룬다.
  */
@@ -30,7 +30,7 @@ public class ReadingPdaService {
 
     private static final Logger log = LoggerFactory.getLogger(ReadingPdaService.class);
 
-    /** 위탁 업체 서버 주소. 여기에 박아 두었다. 주소가 바뀌면 war 를 다시 만든다 */
+    /** 위탁 업체 서버 주소. 여기에 박아 두었다. 주소가 바뀌면 war를 다시 만든다 */
     private static final String PDA_URL = "http://localhost:18081/pda/reading";
 
     @Resource

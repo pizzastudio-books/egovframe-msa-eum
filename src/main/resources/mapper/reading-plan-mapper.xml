@@ -4,7 +4,7 @@
 <!--
   검침 계획과 마감 SQL.
 
-  계획을 만드는 SQL 이 오라클 MERGE 였다. PostgreSQL 로 옮기면서 INSERT ... ON CONFLICT 로
+  계획을 만드는 SQL이 오라클 MERGE 였다. PostgreSQL로 옮기면서 INSERT ... ON CONFLICT로
   바꿨다. 원래 문장은 주석으로 남겼다.
 -->
 <mapper namespace="kr.go.waterbill.reading.ReadingPlanMapper">

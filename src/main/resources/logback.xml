@@ -2,11 +2,11 @@
 <!--
   로그를 표준출력으로 보낸다. 3.1절에서 바꿨다.
 
-  그 전에는 /var/log/waterbill/waterbill.log 에 쌓았다. 컨테이너에서는 파드가
+  그 전에는 /var/log/waterbill/waterbill.log에 쌓았다. 컨테이너에서는 파드가
   사라질 때 함께 사라진다. 크론잡 파드는 배치가 끝나면 사라지므로 실패 이유가
   아무 데도 안 남는다.
 
-  표준출력으로 보내면 kubectl logs 로 읽을 수 있고, 20.2절에서 수집기가
+  표준출력으로 보내면 kubectl logs로 읽을 수 있고, 20.2절에서 수집기가
   한 부분으로 모을 수 있다.
 -->
 <configuration>

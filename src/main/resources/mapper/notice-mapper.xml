@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <!--
-  고지서 발송. 오라클 11g 에서 옮긴 SQL 이다.
+  고지서 발송. 오라클 11g에서 옮긴 SQL이다.
   옮기면서 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
 -->
 <mapper namespace="kr.go.waterbill.notice.NoticeMapper">
@@ -29,8 +29,8 @@
            b.total_amt,
            b.due_dt,
            b.use_ton,
-           <!-- 오라클: b.total_amt || '원' — 오라클은 숫자를 그냥 이어 썼다.
-                PostgreSQL 은 숫자에 || 를 바로 쓰면 오류가 나서 문자로 바꿔 연결한다 -->
+           <!-- 오라클: b.total_amt || '원' — 오라클은 수 타입 값을 그냥 이어 썼다.
+                PostgreSQL은 수 타입 값에 || 를 바로 쓰면 오류가 나서 문자로 바꿔 연결한다 -->
            CAST(b.total_amt AS VARCHAR) || '원' AS amt_text,
            TO_CHAR(b.due_dt, 'YYYY-MM-DD') AS due_dt_text,
            TO_CHAR(n.send_dt, 'YYYY-MM-DD HH24:MI') AS send_dt_text,
@@ -125,7 +125,7 @@
   <select id="selectNotSentList" resultType="kr.go.waterbill.notice.NoticeVO">
     <!--
       오라클: SELECT ... WHERE ROWNUM <= #{limitCnt}
-      옮기면서 LIMIT 로 바꿨다. 정렬 없이 ROWNUM 을 쓰던 자리라 차례가 달라진다
+      옮기면서 LIMIT로 바꿨다. 정렬 없이 ROWNUM을 쓰던 자리라 차례가 달라진다
     -->
     SELECT n.bill_ym,
            n.cust_no,

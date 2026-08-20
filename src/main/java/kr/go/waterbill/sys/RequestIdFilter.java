@@ -17,8 +17,8 @@ import javax.servlet.http.HttpServletResponse;
  * 헤더에 값이 이미 있으면 그것을 쓴다. 클러스터 밖에서 들어온 요청과 서비스끼리
  * 부른 요청을 같은 코드로 다룰 수 있다.
  *
- * MDC 는 SLF4J 가 스레드마다 들고 있는 값 저장소다. 여기 담아 두면 로그 문장
- * 110개을 안 고쳐도 모든 줄에 이 값이 실린다.
+ * MDC는 SLF4J가 스레드마다 들고 있는 값 저장소다. 여기 담아 두면 로그 문장
+ * 110개를 안 고쳐도 모든 줄에 이 값이 실린다.
  */
 public class RequestIdFilter implements Filter {
 

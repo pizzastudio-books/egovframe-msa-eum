@@ -19,7 +19,7 @@ import kr.go.waterbill.external.SmsClient;
  *
  * 가산금은 납부 마감일이 지난 다음 달부터 한 달에 1.2퍼센트를 더한다. 상한은 60개월이다.
  * 조례가 바뀔 때마다 요율을 고쳤는데, 지난 요율로 계산한 건을 다시 계산하면 금액이 달라진다.
- * 그래서 월마다 tb_arrear_interest 에 행을 남겨 산출 근거를 보관한다.
+ * 그래서 월마다 tb_arrear_interest에 행을 남겨 산출 근거를 보관한다.
  */
 @Service
 public class ArrearService {
@@ -35,7 +35,7 @@ public class ArrearService {
     @Resource
     private ArrearMapper arrearMapper;
 
-    /** 문자 발송은 연계 쪽 공통 모듈을 쓴다. 발송 이력이 tb_sms_log 에 남는다. */
+    /** 문자 발송은 연계 쪽 공통 모듈을 쓴다. 발송 이력이 tb_sms_log에 남는다. */
     @Resource
     private SmsClient smsClient;
 
@@ -120,7 +120,7 @@ public class ArrearService {
      * 가산금 계산. 매월 1일 새벽에 배치가 부른다.
      *
      * 대상은 마감일이 지났고 아직 정리되지 않은 미납이다. 계산 월마다 행을 하나 넣고,
-     * tb_arrear 의 합계와 밀린 달 수를 다시 채운다. 같은 달에 두 번 돌려도 행은 하나다.
+     * tb_arrear의 합계와 밀린 달 수를 다시 채운다. 같은 달에 두 번 돌려도 행은 하나다.
      */
     @Transactional
     public int calcInterest(String calcYm) {
@@ -190,7 +190,7 @@ public class ArrearService {
     /* ── 독촉 ────────────────────────────────────────────────── */
 
     /**
-     * 독촉 대상을 뽑아 tb_arrear_notice 에 넣는다.
+     * 독촉 대상을 뽑아 tb_arrear_notice에 넣는다.
      *
      * 1차는 3개월, 2차는 6개월, 단수 예고는 12개월 이상 밀린 수용가다.
      * 수용가 한 사람의 미납을 합쳐 한 행으로 넣는다.
@@ -221,11 +221,11 @@ public class ArrearService {
     /**
      * 독촉 문자를 보낸다.
      *
-     * 연계 쪽 SmsClient 를 그대로 부른다. 그쪽도 타임아웃이 없어서 문자 중계 서버가
+     * 연계 쪽 SmsClient를 그대로 부른다. 그쪽도 타임아웃이 없어서 문자 중계 서버가
      * 응답을 안 주면 이 스레드가 그대로 잡혀 있다. 발송 건수가 많은 날 화면이 함께
      * 느려진다. 17장에서 다룬다.
      *
-     * 결과 코드가 00 일 때만 발송으로 표시한다. 실패한 건은 화면에서 다시 보낸다.
+     * 결과 코드가 00일 때만 발송으로 표시한다. 실패한 건은 화면에서 다시 보낸다.
      */
     @Transactional
     public void sendNotice(long noticeSeq) {

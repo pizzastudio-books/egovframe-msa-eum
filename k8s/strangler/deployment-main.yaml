@@ -1,7 +1,7 @@
 # 본체. 15.1절에서 track 라벨을 더해 갈랐다.
 #
-# 디플로이먼트의 spec.selector 는 만든 뒤에 못 고친다. 그래서 지금 도는
-# waterbill 디플로이먼트에 track 을 더할 수 없다. 새 이름으로 하나 만들고
+# 디플로이먼트의 spec.selector는 만든 뒤에 못 고친다. 그래서 지금 도는
+# waterbill 디플로이먼트에 track을 더할 수 없다. 새 이름으로 하나 만들고
 # 옛 것을 지우는 순서로 넘어간다. 그 사이에 서비스 뒤 파드 수가 4개가 된다.
 #
 # 서비스 셀렉터는 app: waterbill 하나뿐이라 양쪽 파드가 다 요청을 받는다.
@@ -93,7 +93,7 @@ spec:
               value: "true"
             - name: OTEL_SERVICE_NAME
               value: waterbill-main
-            # 에이전트 2.x 는 기본이 http/protobuf 다. 4317 은 gRPC 포트라
+            # 에이전트 2.x는 기본이 http/protobuf 다. 4317은 gRPC 포트라
             # 그리로 보내면 내보내기가 실패한다
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: http://tempo:4318
@@ -141,8 +141,8 @@ spec:
                 -Dsign.service.url=$(SIGN_SERVICE_URL)
                 -Dsign.token=$(SIGN_TOKEN)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
-          # 1장에서 측정한 것처럼 war 가 풀리기 전에는 404 가 나온다.
-          # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.
+          # 1장에서 측정한 것처럼 war가 풀리기 전에는 404가 나온다.
+          # 그래서 포트가 아니라 화면이 200으로 나오는지로 판단한다.
           readinessProbe:
             httpGet: {path: /waterbill/bill/inquiry, port: 8080}
             initialDelaySeconds: 10

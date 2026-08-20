@@ -64,7 +64,7 @@ public class CustController {
         return "redirect:/cust/form?custNo=" + cust.getCustNo();
     }
 
-    /** 2019년에 JPA 로 만들다 만 화면이 부르는 자리다. CustService.updateContact 주석을 볼 것 */
+    /** 2019년에 JPA로 만들다 만 화면이 부르는 자리다. CustService.updateContact 주석을 볼 것 */
     @RequestMapping(value = "/saveContact", method = RequestMethod.POST)
     public String saveContact(@RequestParam("custNo") String custNo,
                               @RequestParam("telNo") String telNo,

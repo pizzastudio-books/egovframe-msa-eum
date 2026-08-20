@@ -52,7 +52,7 @@ public class EventConsumer implements Runnable {
         running = false;
     }
 
-    /** 메시지 헤더에서 요청 식별자를 꺼내 담는다. 없으면 사건 식별자로 대신한다. */
+    /** 메시지 헤더에서 요청 식별자를 읽어 담는다. 없으면 사건 식별자로 대신한다. */
     private void putRequestId(ConsumerRecord<String, String> record) {
         org.apache.kafka.common.header.Header header =
                 record.headers().lastHeader(RequestId.HEADER);
@@ -86,7 +86,7 @@ public class EventConsumer implements Runnable {
                 int skipped = 0;
                 for (ConsumerRecord<String, String> record : records) {
                     try {
-                        // 보낸 쪽이 헤더에 실어 준 요청 식별자를 꺼내 자기 로그에 단다.
+                        // 보낸 쪽이 헤더에 실어 준 요청 식별자를 읽어 자기 로그에 단다.
                         // 브로커를 지나면 스레드가 끊기므로 여기서 다시 담아야 한다(20.3절)
                         putRequestId(record);
                         PaymentEvent event = json.readValue(record.value(), PaymentEvent.class);

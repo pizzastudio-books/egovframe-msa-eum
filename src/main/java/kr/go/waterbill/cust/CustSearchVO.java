@@ -5,7 +5,7 @@ import kr.go.waterbill.common.Paging;
 /**
  * 수용가 목록 검색 조건.
  *
- * 이름·주소·급수구역으로 찾는다. 쪽 분할은 common.Paging 을 그대로 쓴다.
+ * 이름·주소·급수구역으로 찾는다. 쪽 분할은 common.Paging을 그대로 쓴다.
  */
 public class CustSearchVO extends Paging {
 
@@ -16,9 +16,9 @@ public class CustSearchVO extends Paging {
 
     /**
      * 화면의 표 머리를 눌러 정렬할 때 넘어오는 컬럼 이름이다.
-     * 값을 검사하지 않고 SQL 에 그대로 넣는다. cust-mapper.xml 을 함께 볼 것.
+     * 값을 검사하지 않고 SQL에 그대로 넣는다. cust-mapper.xml을 함께 볼 것.
      */
-    // TODO 점검 지적 사항 - 화면에서 온 정렬 컬럼을 그대로 SQL 에 넣는다. 13장에서 고친다.
+    // TODO 점검 지적 사항 - 화면에서 온 정렬 컬럼을 그대로 SQL에 넣는다. 13장에서 고친다.
     private String sortCol = "cust_no";
 
     public String getCustNm() { return custNm; }

@@ -6,7 +6,7 @@
 --
 -- 원래 운영 데이터를 뽑아 쓰던 파일이다. 개인정보가 들어 있어 2019년에 한 번 걸렸고,
 -- 그 뒤로 이름·주소·연락처를 SQL 안에서 만들어 쓴다. 오라클에서 쓰던
--- CONNECT BY LEVEL 을 PostgreSQL 로 옮기면서 generate_series 로 바꿨다.
+-- CONNECT BY LEVEL을 PostgreSQL로 옮기면서 generate_series로 바꿨다.
 --
 -- 규모
 --   수용가 3,000명 · 계량기 3,000개 · 급수구역 8개 · 직원 6명
@@ -17,7 +17,7 @@
 
 -- ── 재적재 ──────────────────────────────────────────────────────
 -- 다시 넣을 때 쓰던 것이다. 스키마를 새로 만든 직후라면 아무 일도 하지 않는다.
--- 오라클: TRUNCATE TABLE tb_xxx DROP STORAGE;  (오라클에는 RESTART IDENTITY 가 없다)
+-- 오라클: TRUNCATE TABLE tb_xxx DROP STORAGE;  (오라클에는 RESTART IDENTITY가 없다)
 
 TRUNCATE TABLE
     tb_sms_log, tb_arrear_notice, tb_arrear_interest, tb_arrear,
@@ -32,7 +32,7 @@ RESTART IDENTITY;
 
 
 -- ── 공통코드 ────────────────────────────────────────────────────
--- 화면의 선택 목록은 전부 여기서 읽는다. 조회한 코드는 CodeService 의 프로세스 안 맵에
+-- 화면의 선택 목록은 전부 여기서 읽는다. 조회한 코드는 CodeService의 프로세스 안 맵에
 -- 담기므로, 이 표를 고친 뒤에는 서버를 다시 실행해야 화면에 반영된다.
 
 INSERT INTO tb_code (grp_cd, cd, cd_nm, sort_no, use_yn) VALUES
@@ -135,12 +135,12 @@ INSERT INTO tb_code (grp_cd, cd, cd_nm, sort_no, use_yn) VALUES
 -- 예 · 아니오
 ('YN',       'Y',  '예',                1, 'Y'),
 ('YN',       'N',  '아니오',            2, 'Y'),
--- 2016년에 없앤 코드다. 지운 적이 없어서 use_yn 만 'N' 으로 남아 있다
+-- 2016년에 없앤 코드다. 지운 적이 없어서 use_yn만 'N' 으로 남아 있다
 ('PAYWAY',   '90', '지로(폐지)',        9, 'N');
 
 
 -- ── 직원 계정 ───────────────────────────────────────────────────
--- 비밀번호는 평문 waterbill1 을 SHA-256 으로 한 번 돌린 값이다.
+-- 비밀번호는 평문 waterbill1을 SHA-256으로 한 번 돌린 값이다.
 -- 소금(salt)도 반복도 없다. 2013년에 만든 그대로다. 9장에서 이 이야기를 다룬다.
 --   waterbill1 -> a1ca27e2868e07af9eb82f994a86127a60457bdaa376e0f50947fe903574b27c
 
@@ -154,7 +154,7 @@ INSERT INTO tb_user (user_id, user_nm, passwd, dept_cd, role_cd, area_cd, use_yn
 
 
 -- ── 급수구역 ────────────────────────────────────────────────────
--- 검침원 세 명이 여덟 구역을 나눠 돈다. read_day 는 매월 검침하는 날이다.
+-- 검침원 세 명이 여덟 구역을 나눠 돈다. read_day는 매월 검침하는 날이다.
 
 INSERT INTO tb_area (area_cd, area_nm, reader_id, read_day, use_yn) VALUES
 ('A01', '중앙동', 'leemj',   5, 'Y'),
@@ -182,7 +182,7 @@ INSERT INTO tb_use_type (use_type_cd, use_type_nm, sort_no) VALUES
 -- 요금 산정은 부과 연월의 단가를 읽는다. 지난 달 요금을 다시 계산해도 값이 같아야 한다.
 
 -- 옛 단가 (2024년 8월 ~ 10월)
--- 오라클: SELECT ... FROM dual CONNECT BY LEVEL <= 3  (ADD_MONTHS 로 월을 늘렸다)
+-- 오라클: SELECT ... FROM dual CONNECT BY LEVEL <= 3  (ADD_MONTHS로 월을 늘렸다)
 INSERT INTO tb_tariff (tariff_ym, use_type_cd, base_fee, sewer_rate, water_fund)
 SELECT to_char(g.d, 'YYYYMM'), v.use_type_cd, v.base_fee, v.sewer_rate, v.water_fund
   FROM generate_series(DATE '2024-08-01', DATE '2024-10-01', INTERVAL '1 month') AS g(d)
@@ -206,8 +206,8 @@ SELECT to_char(g.d, 'YYYYMM'), v.use_type_cd, v.base_fee, v.sewer_rate, v.water_
 
 -- 누진 구간.
 -- 가정용만 세 구간이고 나머지는 단일 단가다.
--- from_ton · to_ton 은 고지서에 그대로 찍히는 표기값이라 0~20, 21~30, 31~ 으로 적었다.
--- 계산은 '20톤 초과 30톤 이하' 로 한다. from_ton 이 0 이 아니면 1을 빼고 셈한다.
+-- from_ton · to_ton은 고지서에 그대로 찍히는 표기값이라 0~20, 21~30, 31~ 으로 적었다.
+-- 계산은 '20톤 초과 30톤 이하' 로 한다. from_ton이 0이 아니면 1을 빼고 셈한다.
 -- 이 규칙이 요금 계산 코드와 어긋나면 16장 옛것과 새것 대조에서 바로 드러난다.
 
 -- 옛 구간 (2024년 8월 ~ 10월)
@@ -242,14 +242,14 @@ SELECT to_char(g.d, 'YYYYMM'), v.use_type_cd, v.step_no, v.from_ton, v.to_ton, v
 -- 수용가번호는 구역 두 자리 + 일련번호 여덟 자리다. 2013년에 정한 규칙이라 못 바꾼다.
 --
 -- 오라클: SELECT LEVEL n FROM dual CONNECT BY LEVEL <= 3000
---         (구버전에서는 SELECT ROWNUM FROM all_objects WHERE ROWNUM <= 3000 을 썼다)
+--         (구버전에서는 SELECT ROWNUM FROM all_objects WHERE ROWNUM <= 3000을 썼다)
 
 INSERT INTO tb_cust (cust_no, cust_nm, area_cd, addr, addr_detail, tel_no, mobile_no,
                      use_type_cd, family_cnt, bank_cd, account_no,
                      open_dt, close_dt, use_yn, reg_dt, upd_dt)
 SELECT
     LPAD((mod(g.n - 1, 8) + 1)::text, 2, '0') || LPAD(g.n::text, 8, '0'),
-    -- 이름은 md5 로 흩어 놓는다. g.n 에 그냥 비례시키면 수용가 번호가 일정하게
+    -- 이름은 md5로 흩어 놓는다. g.n에 그냥 비례시키면 수용가 번호가 일정하게
     -- 건너뛰는 목록에서 끝 글자가 안 바뀌어 사람 이름으로 안 보인다.
     (ARRAY['김','이','박','최','정','강','조','윤','장','임',
            '한','오','서','신','권','황','안','송','류','전'])
@@ -259,7 +259,7 @@ SELECT
       || (ARRAY['준','영','호','아','우','현','석','희','진','환','규','연','수','미','철','경'])
            [(('x' || substr(md5(g.n::text), 9, 4))::bit(16)::int % 16) + 1],
     a.area_cd,
-    -- 오라클에서는 숫자를 그냥 이어 써도 문자로 바뀌었다. PostgreSQL 은 ::text 를 적어야 한다
+    -- 오라클에서는 수 타입 값을 그냥 이어 써도 문자로 바뀌었다. PostgreSQL은 ::text를 적어야 한다
     -- 오라클: '한빛시 ' || a.area_nm || ' ' || road || ' ' || (MOD(n * 7, 320) + 1)
     '한빛시 ' || a.area_nm || ' ' || substr(a.area_nm, 1, 2)
       || (ARRAY['로','대로','1길','2길','3길','4길','5길','6길','7길','8길'])[mod(g.n, 10) + 1]
@@ -274,7 +274,7 @@ SELECT
     CASE WHEN mod(g.n, 17) = 0 THEN NULL
          ELSE '010-' || LPAD((mod(g.n * 31, 9000) + 1000)::text, 4, '0')
                      || '-' || LPAD((mod(g.n * 57, 9000) + 1000)::text, 4, '0') END,
-    -- 오라클: DECODE 를 여러 번 썼다. 옮기면서 CASE 로 폈다
+    -- 오라클: DECODE를 여러 번 썼다. 옮기면서 CASE로 폈다
     CASE WHEN mod(g.n, 50) < 39 THEN '10'
          WHEN mod(g.n, 50) < 45 THEN '20'
          WHEN mod(g.n, 50) < 49 THEN '30'
@@ -354,7 +354,7 @@ SELECT c.cust_no,
 
 
 -- ── 자동이체 신청 1,400명 ───────────────────────────────────────
--- 57명은 뒤에 해지했다. use_yn 이 'N' 이면 청구 대상에서 빠진다.
+-- 57명은 뒤에 해지했다. use_yn이 'N' 이면 청구 대상에서 빠진다.
 
 INSERT INTO tb_auto_debit (cust_no, bank_cd, account_no, holder_nm, apply_dt, cancel_dt, use_yn)
 SELECT c.cust_no, c.bank_cd, c.account_no, c.cust_nm,
@@ -442,7 +442,7 @@ SELECT t.ym,
 WINDOW w AS (PARTITION BY t.cust_no ORDER BY t.midx ROWS UNBOUNDED PRECEDING);
 
 -- 계량기의 마지막 지침을 검침 실적의 마지막 값으로 맞춘다.
--- 오라클: ROW_NUMBER() OVER (PARTITION BY cust_no ORDER BY read_ym DESC) = 1 로 뽑았다
+-- 오라클: ROW_NUMBER() OVER (PARTITION BY cust_no ORDER BY read_ym DESC) = 1로 뽑았다
 UPDATE tb_meter m
    SET last_idx = r.curr_idx
   FROM (SELECT DISTINCT ON (cust_no) cust_no, curr_idx
@@ -528,7 +528,7 @@ SELECT r.read_ym,
 -- 감면액 = 상수도료 × 감면율
 -- 청구액 = 위를 더한 뒤 10원 미만 절사
 --
--- 부과 배치는 검침 다음 달 2일 새벽 2시 30분에 돈다. 웹과 같은 프로세스에서 @Scheduled 로
+-- 부과 배치는 검침 다음 달 2일 새벽 2시 30분에 돈다. 웹과 같은 프로세스에서 @Scheduled로
 -- 도는 배치다. 11장에서 이 배치를 분리한다.
 -- 납기일은 검침 다음 달 25일이다.
 
@@ -645,7 +645,7 @@ SELECT b.bill_ym, b.cust_no,
            + (substr(b.bill_ym, 1, 4)::int * 12 + substr(b.bill_ym, 5, 2)::int), 360) = 13;
 
 -- 고지서 발송. 최근 여섯 달치만 남아 있다. 그 앞은 매년 정리한다.
--- PDF 는 /data/attach 아래에 쌓이고, 전자서명 값은 JNI 모듈이 만든다. 4장에서 다룬다.
+-- PDF는 /data/attach 아래에 쌓이고, 전자서명 값은 JNI 모듈이 만든다. 4장에서 다룬다.
 INSERT INTO tb_bill_notice (bill_ym, cust_no, pdf_path, sign_value, send_type_cd, send_dt, send_stat_cd)
 SELECT b.bill_ym,
        b.cust_no,
@@ -662,7 +662,7 @@ SELECT b.bill_ym,
 
 -- ── 수납 ────────────────────────────────────────────────────────
 -- 자동이체 대상은 납기일 당일에 빠진다. 나머지는 납기 전후로 흩어진다.
--- pay_seq 값은 BIGSERIAL 에서 나온다.
+-- pay_seq 값은 BIGSERIAL에서 나온다.
 -- 오라클: INSERT INTO tb_payment (pay_seq, ...) VALUES (SEQ_PAYMENT.NEXTVAL, ...)
 
 INSERT INTO tb_payment (bill_ym, cust_no, pay_dt, pay_amt, pay_way_cd, kftc_seq, cancel_yn, reg_dt)
@@ -783,8 +783,8 @@ HAVING MAX(a.over_month) >= 3;
 
 
 -- ── 문자 발송 이력 ──────────────────────────────────────────────
--- 외부 문자 업체에 HttpURLConnection 으로 보낸다. 타임아웃이 없다. 17장에서 걸린다.
--- 오라클: '...' || TO_CHAR(b.total_amt, 'FM999,999,999') || '원'  (숫자가 자동으로 문자가 됐다)
+-- 외부 문자 업체에 HttpURLConnection으로 보낸다. 타임아웃이 없다. 17장에서 걸린다.
+-- 오라클: '...' || TO_CHAR(b.total_amt, 'FM999,999,999') || '원'  (수 타입 값이 자동으로 문자가 됐다)
 
 INSERT INTO tb_sms_log (cust_no, mobile_no, msg, send_dt, result_cd)
 SELECT c.cust_no,
@@ -816,7 +816,7 @@ SELECT c.cust_no,
 
 ANALYZE;
 
--- 적재 결과. 숫자가 이 표와 다르면 앞의 문장 가운데 하나가 실패한 것이다.
+-- 적재 결과. 건수가 이 표와 다르면 앞의 문장 가운데 하나가 실패한 것이다.
 SELECT '수용가' AS 구분, COUNT(*) AS 건수 FROM tb_cust
 UNION ALL SELECT '계량기',        COUNT(*) FROM tb_meter
 UNION ALL SELECT '단가표',        COUNT(*) FROM tb_tariff

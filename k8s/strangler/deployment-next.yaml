@@ -1,9 +1,9 @@
 # 새 쪽. 15.1절.
 #
 # 지금은 이미지가 본체와 같다. 16장에서 요금 산정을 분리한 판으로 바꾼다.
-# replicas 0 으로 두었다가 15.2절에서 눈금대로 올린다.
+# replicas 0으로 두었다가 15.2절에서 눈금대로 올린다.
 #
-# 비율의 눈금이 파드 수다. main 3 · next 1 이면 25퍼센트다.
+# 비율의 눈금이 파드 수다. main 3 · next 1이면 25퍼센트다.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -118,8 +118,8 @@ spec:
                 -Dsign.service.url=$(SIGN_SERVICE_URL)
                 -Dsign.token=$(SIGN_TOKEN)
           # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
-          # 1장에서 측정한 것처럼 war 가 풀리기 전에는 404 가 나온다.
-          # 그래서 포트가 아니라 화면이 200 으로 나오는지로 판단한다.
+          # 1장에서 측정한 것처럼 war가 풀리기 전에는 404가 나온다.
+          # 그래서 포트가 아니라 화면이 200으로 나오는지로 판단한다.
           readinessProbe:
             httpGet: {path: /waterbill/bill/inquiry, port: 8080}
             initialDelaySeconds: 10

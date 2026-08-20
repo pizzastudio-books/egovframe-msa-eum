@@ -21,12 +21,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import kr.go.waterbill.external.CallLimit;
 
 /**
- * 전자서명 서비스를 부른다. 18.2 절에서 만들었다.
+ * 전자서명 서비스를 부른다. 18.2절에서 만들었다.
  *
  * 그 전까지 서명은 같은 프로세스 안의 JNI 호출이었다. 지금은 망 호출이다.
  * 요금 산정(16장)과 같은 구조이고 같은 대가를 치른다.
  *
- * 서명이 안 되면 고지서는 그대로 나간다. 이것은 18 장에서 만든 성질이 아니라
+ * 서명이 안 되면 고지서는 그대로 나간다. 이것은 18장에서 만든 성질이 아니라
  * 원래 그랬다(SignService 주석). 달라진 것은 그 실패가 망 문제로도 생긴다는 점이다.
  */
 @Component
@@ -46,7 +46,7 @@ public class SignClient {
     @Resource
     private CallLimit callLimit;
 
-    /** 서명값을 16진수 문자열로 돌려준다. 못 받으면 null 이다. */
+    /** 서명값을 16진수 문자열로 돌려준다. 못 받으면 null이다. */
     public String sign(byte[] data) {
         Map<String, Object> body = new HashMap<String, Object>();
         body.put("data", toHex(data));
@@ -58,7 +58,7 @@ public class SignClient {
         return value == null ? null : String.valueOf(value);
     }
 
-    /** 서명값이 맞는지 확인한다. 못 물어보면 true 로 둔다. */
+    /** 서명값이 맞는지 확인한다. 못 물어보면 true로 둔다. */
     public boolean verify(byte[] data, String signValue) {
         Map<String, Object> body = new HashMap<String, Object>();
         body.put("data", toHex(data));

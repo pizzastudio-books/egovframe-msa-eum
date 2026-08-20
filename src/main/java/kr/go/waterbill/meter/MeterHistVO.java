@@ -7,15 +7,15 @@ import org.springframework.format.annotation.DateTimeFormat;
 /**
  * 계량기 교체 이력.
  *
- * meter_no 가 교체한 뒤의 번호, old_meter_no 가 철거한 계량기 번호다.
- * 같은 번호를 그대로 쓰면서 기물만 바꾸는 경우도 있어서 두 값이 같을 때가 있다.
+ * meter_no가 교체한 뒤의 번호, old_meter_no가 철거한 계량기 번호다.
+ * 같은 번호를 그대로 쓰면서 기물만 바꾸는 경우도 있어서 두 번호가 같을 때가 있다.
  */
 public class MeterHistVO {
 
     private long histSeq;
     private String meterNo;
     private String oldMeterNo;
-    /** 화면에서 yyyy-MM-dd 로 넘어온다 */
+    /** 화면에서 yyyy-MM-dd로 넘어온다 */
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date changeDt;
     private BigDecimal oldIdx;

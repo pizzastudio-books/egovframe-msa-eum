@@ -8,15 +8,15 @@
 
 ## 1. 자바 설치
 
-JDK 8 이 있어야 합니다. 9 이상에서는 안 돕니다.
+JDK 8이 있어야 합니다. 9 이상에서는 안 돕니다.
 
 ```
-java -version     # 1.8.0_xxx 가 나옵니다
+java -version     # 1.8.0_xxx가 나옵니다
 ```
 
 ## 2. 톰캣 설치
 
-톰캣 8.5 를 씁니다. 9 이상은 확인하지 않았습니다.
+톰캣 8.5를 씁니다. 9 이상은 확인하지 않았습니다.
 
 ```
 tar xzf apache-tomcat-8.5.100.tar.gz
@@ -24,7 +24,7 @@ tar xzf apache-tomcat-8.5.100.tar.gz
 
 ## 3. 데이터베이스 준비
 
-운영은 오라클 11g 입니다. 개발 노트북에서는 PostgreSQL 16 을 씁니다.
+운영은 오라클 11g입니다. 개발 노트북에서는 PostgreSQL 16을 씁니다.
 
 ```
 docker run -d --name waterbill-db \
@@ -50,7 +50,7 @@ psql -h localhost -p 15432 -U waterbill -d waterbill -f src/main/resources/sql/0
 
 ## 6. 첨부 파일 폴더 만들기
 
-검침 사진과 고지서 PDF 가 여기에 쌓입니다. 없으면 사진을 올릴 때 오류가 납니다.
+검침 사진과 고지서 PDF가 여기에 쌓입니다. 없으면 사진을 올릴 때 오류가 납니다.
 
 ```
 mkdir -p /data/attach/reading
@@ -70,7 +70,7 @@ chown tomcat:tomcat /var/log/waterbill
 
 ## 8. 한글 폰트 넣기
 
-고지서 PDF 에 쓰는 폰트입니다. 없으면 글자가 네모로 나옵니다.
+고지서 PDF에 쓰는 폰트입니다. 없으면 글자가 네모로 나옵니다.
 
 ```
 mkdir -p /usr/share/fonts/truetype/nanum

@@ -31,7 +31,7 @@
 
 <p>
   모두 ${search.totalCount} 건 (${search.page} / ${search.totalPage} 쪽)
-  <%-- 프로세스 안에서 센 숫자다. 파드가 둘이면 두 파드의 숫자가 갈린다 --%>
+  <%-- 프로세스 안에서 센 값이다. 파드가 둘이면 두 파드의 값이 달라진다 --%>
   · 오늘 교체 ${todayChangeCount} 건
 </p>
 

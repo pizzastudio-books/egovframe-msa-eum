@@ -15,8 +15,8 @@
       <c:set var="menu"      value="cust"/>          왼쪽 메뉴에서 켤 항목
 
   여기에는 page 지시자를 쓰지 않는다. <%@ include %> 는 부르는 화면과 같은 파일로
-  합쳐져서, contentType 이나 pageEncoding 을 여기에 또 적으면 톰캣이 화면을
-  못 만든다. 한글이 깨지지 않게 하는 설정은 web.xml 의 jsp-config 에 있다.
+  합쳐져서, contentType이나 pageEncoding을 여기에 또 적으면 톰캣이 화면을
+  못 만든다. 한글이 깨지지 않게 하는 설정은 web.xml의 jsp-config에 있다.
 --%>
 <%
     // 오른쪽 위 오늘 날짜. fmt 태그를 안 쓰기로 해서 여기서 만든다.
@@ -31,8 +31,8 @@
 <title><c:out value="${pageTitle}" default="업무"/> - 상수도 요금관리 시스템</title>
 <link rel="stylesheet" href="${ctx}/static/css/style.css">
 <%--
-  jQuery 는 서버 안에 있는 파일을 부른다. 업무망이라 인터넷 주소를 부를 수 없다.
-  2015년에 1.11.3 으로 올린 뒤 그대로다.
+  jQuery는 서버 안에 있는 파일을 부른다. 업무망이라 인터넷 주소를 부를 수 없다.
+  2015년에 1.11.3으로 올린 뒤 그대로다.
 --%>
 <script src="${ctx}/static/js/jquery-1.11.3.min.js"></script>
 <script src="${ctx}/static/js/common.js"></script>

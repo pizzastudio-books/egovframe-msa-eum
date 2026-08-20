@@ -45,8 +45,8 @@ public class NoticeController {
         }
         /*
          * 정렬 칸을 화면에서 받은 그대로 매퍼에 넘긴다.
-         * TODO 점검 지적 사항 — 넘어온 값을 확인하지 않는다. notice-mapper.xml 의
-         * selectList 에서 ${cond.sortColumn} 으로 들어간다.
+         * TODO 점검 지적 사항 — 넘어온 값을 확인하지 않는다. notice-mapper.xml의
+         * selectList에서 ${cond.sortColumn} 으로 들어간다.
          */
         List<NoticeVO> noticeList = noticeService.getNoticeList(cond, paging);
 

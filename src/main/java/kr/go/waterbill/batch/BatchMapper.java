@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
  * 야간 배치의 순서 확인용 조회.
  *
  * 업무 처리는 각 묶음의 서비스가 한다. 여기에는 앞 단계가 끝났는지 테이블 상태로
- * 확인하는 건수 조회만 둔다. 배치를 실행할지 말지를 이 숫자로 가른다.
+ * 확인하는 건수 조회만 둔다. 배치를 실행할지 말지를 이 건수로 가른다.
  */
 @Mapper
 public interface BatchMapper {
@@ -28,6 +28,6 @@ public interface BatchMapper {
     String selectLatestBillYm();
 
     // TODO 점검 지적 사항
-    // 화면에서 받은 연월을 그대로 SQL 문자열에 넣는다. batch-mapper.xml 을 같이 확인할 것.
+    // 화면에서 받은 연월을 그대로 SQL 문자열에 넣는다. batch-mapper.xml을 같이 확인할 것.
     int selectBillCountByYm(@Param("billYm") String billYm);
 }

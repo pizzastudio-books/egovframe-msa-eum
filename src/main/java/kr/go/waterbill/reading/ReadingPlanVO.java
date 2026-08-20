@@ -4,9 +4,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * 검침 계획과 마감. tb_reading_plan 이다.
+ * 검침 계획과 마감. tb_reading_plan이다.
  *
- * 구역 하나에 연월 하나가 행 하나다. 그 구역의 검침이 전부 들어오면 close_yn 이 'Y' 가 되고,
+ * 구역 하나에 연월 하나가 행 하나다. 그 구역의 검침이 전부 들어오면 close_yn이 'Y' 가 되고,
  * 그때부터 요금 산정이 돈다.
  */
 public class ReadingPlanVO {
@@ -36,7 +36,7 @@ public class ReadingPlanVO {
         return "Y".equals(closeYn);
     }
 
-    /** 화면에 찍을 예정일. JSP 에서 JSTL core 만 써서 여기에서 만든다. */
+    /** 화면에 찍을 예정일. JSP에서 JSTL core만 써서 여기에서 만든다. */
     public String getPlanDtText() {
         if (planDt == null) {
             return "";

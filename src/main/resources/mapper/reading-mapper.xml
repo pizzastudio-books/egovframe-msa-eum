@@ -4,14 +4,14 @@
 <!--
   검침 SQL.
 
-  원래 오라클 11g 용이었다. PostgreSQL 로 옮기면서 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
-  ROWNUM · NVL · SYSDATE · ADD_MONTHS · MERGE 가 바뀐 것의 전부다.
+  원래 오라클 11g 용이었다. PostgreSQL로 옮기면서 바뀐 줄 위에 원래 문장을 주석으로 남겼다.
+  ROWNUM · NVL · SYSDATE · ADD_MONTHS · MERGE가 바뀐 것의 전부다.
 -->
 <mapper namespace="kr.go.waterbill.reading.ReadingMapper">
 
   <!--
-    목록의 뼈대. 검침이 안 들어온 수용가도 나와야 해서 tb_cust 를 기준으로 잡고
-    tb_reading 을 왼쪽 조인한다. 미입력 건을 화면에서 바로 찾으려고 2014년에 이렇게 바꿨다.
+    목록의 뼈대. 검침이 안 들어온 수용가도 나와야 해서 tb_cust를 기준으로 잡고
+    tb_reading을 왼쪽 조인한다. 미입력 건을 화면에서 바로 찾으려고 2014년에 이렇게 바꿨다.
   -->
   <sql id="listFrom">
       FROM tb_cust c
@@ -69,9 +69,9 @@
              WHERE e.read_ym = #{readYm} AND e.cust_no = c.cust_no) AS error_cd
     <include refid="listFrom"/>
     <!-- 화면 표 머리를 누르면 그 컬럼 이름이 그대로 온다 -->
-    <!-- TODO 점검 지적 사항: 화면에서 온 값이 검사 없이 SQL 에 들어간다 -->
+    <!-- TODO 점검 지적 사항: 화면에서 온 값이 검사 없이 SQL에 들어간다 -->
      ORDER BY ${sortColumn}
-    <!-- 오라클: 바깥에 ROWNUM 을 감싼 3중 서브쿼리로 잘라 냈다 -->
+    <!-- 오라클: 바깥에 ROWNUM을 감싼 3중 서브쿼리로 잘라 냈다 -->
      LIMIT #{size} OFFSET #{offset}
   </select>
 
@@ -121,7 +121,7 @@
 
   <!--
     지난달 지침. 지난달 검침이 있으면 그 이번 지침이고, 없으면 계량기의 마지막 지침이다.
-    둘 다 없으면 0 이다. 신규 수용가가 여기에 해당한다.
+    둘 다 없으면 0이다. 신규 수용가가 여기에 해당한다.
   -->
   <select id="selectPrevIndex" resultType="java.math.BigDecimal">
     <!-- 오라클: NVL((SELECT curr_idx FROM (SELECT ... ORDER BY read_ym DESC) WHERE ROWNUM = 1), ...) -->
@@ -143,7 +143,7 @@
 
   <!--
     지난 6개월 평균 사용량. 이상 검침을 가릴 때 쓴다.
-    사용량이 0 인 달은 셈에서 뺀다. 빈집이던 달까지 넣으면 평균이 무너진다.
+    사용량이 0인 달은 셈에서 뺀다. 빈집이던 달까지 넣으면 평균이 무너진다.
   -->
   <select id="selectAvgTon" resultType="java.math.BigDecimal">
     SELECT AVG(use_ton)

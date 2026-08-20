@@ -27,7 +27,7 @@ public class ReadingPhotoService {
     private static final Logger log = LoggerFactory.getLogger(ReadingPhotoService.class);
 
     /**
-     * 첨부 키의 앞머리. 10.4 절 전에는 서버 디스크 경로 /data/attach/reading 이었다.
+     * 첨부 키의 앞머리. 10.4절 전에는 서버 디스크 경로 /data/attach/reading 이었다.
      * 지금은 객체 저장소 안의 키다. 디렉터리가 아니라 이름의 일부다.
      */
     private static final String KEY_PREFIX = "reading";

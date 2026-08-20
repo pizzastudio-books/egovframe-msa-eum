@@ -39,7 +39,7 @@
 
   <!--
     요청 식별자 필터. 20.3절에서 넣었다.
-    loginFilter 보다 앞에 와야 한다. 뒤에 두면 로그인 화면으로 되돌려 보내는
+    loginFilter보다 앞에 와야 한다. 뒤에 두면 로그인 화면으로 되돌려 보내는
     요청이 기록에 안 남는다.
   -->
   <filter>
@@ -53,7 +53,7 @@
 
   <!--
     세션 저장소 필터. 10.3절에서 넣었다.
-    loginFilter 보다 앞에 와야 한다. 뒤에 두면 LoginFilter 가 여전히
+    loginFilter보다 앞에 와야 한다. 뒤에 두면 LoginFilter가 여전히
     톰캣 메모리의 세션을 본다.
   -->
   <filter>
@@ -96,9 +96,9 @@
   </session-config>
 
   <!--
-    JSP 파일을 UTF-8 로 읽는다. 이것이 없으면 <%@ include %> 로 가져다 쓰는
+    JSP 파일을 UTF-8로 읽는다. 이것이 없으면 <%@ include %> 로 가져다 쓰는
     공통 화면(header·nav·footer)의 한글이 깨진다. 가져다 쓰는 화면과 한 파일로
-    합쳐지는데, 가져오는 쪽에만 pageEncoding 이 있고 가져오는 파일에는 없기 때문이다.
+    합쳐지는데, 가져오는 쪽에만 pageEncoding이 있고 가져오는 파일에는 없기 때문이다.
   -->
   <jsp-config>
     <jsp-property-group>

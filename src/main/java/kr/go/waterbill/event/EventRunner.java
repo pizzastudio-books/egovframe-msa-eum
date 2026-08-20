@@ -29,7 +29,7 @@ public final class EventRunner {
         final EventConsumer consumer = new EventConsumer(
                 context.getBean(PaymentEventHandler.class), servers, topic, groupId);
 
-        // 파드를 지우면 쿠버네티스가 TERM 을 보낸다. 받던 사건을 마저 처리하고 끝낸다
+        // 파드를 지우면 쿠버네티스가 TERM을 보낸다. 받던 사건을 마저 처리하고 끝낸다
         Runtime.getRuntime().addShutdownHook(new Thread() {
             public void run() {
                 log.info("중단하라는 신호를 받았다.");

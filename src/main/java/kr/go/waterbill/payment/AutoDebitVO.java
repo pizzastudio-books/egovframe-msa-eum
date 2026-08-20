@@ -6,7 +6,7 @@ import java.util.Date;
 /**
  * 자동이체 신청 (tb_auto_debit) 과 청구 대상.
  *
- * 청구 파일을 만들 때 tb_bill 을 조인해서 이번 달 미납분을 함께 담아 온다.
+ * 청구 파일을 만들 때 tb_bill을 조인해서 이번 달 미납분을 함께 담아 온다.
  * 계좌번호가 암호화 없이 들어 있다. 13장 개인정보 점검에서 걸린다.
  */
 public class AutoDebitVO {

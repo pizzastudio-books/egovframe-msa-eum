@@ -19,8 +19,8 @@ import org.junit.Test;
  * 기본료 1200원, 하수도 요율 0.450, 물이용부담금 톤당 180원.
  * 누진 구간은 0~20톤 560원, 21~30톤 820원, 31톤부터 1210원이다.
  *
- * from_ton 과 to_ton 은 고지서 표기값이라 21, 31 처럼 1이 더해져 있다. 계산은
- * '20톤 초과 30톤 이하' 로 하므로 from_ton 이 0이 아니면 1을 빼고 센다.
+ * from_ton과 to_ton은 고지서 표기값이라 21, 31처럼 1이 더해져 있다. 계산은
+ * '20톤 초과 30톤 이하' 로 하므로 from_ton이 0이 아니면 1을 빼고 센다.
  */
 public class BillCalculatorTest {
 
@@ -81,7 +81,7 @@ public class BillCalculatorTest {
 
     /**
      * 경계를 1톤 넘으면 두 번째 구간에 1톤만 담긴다.
-     * from_ton 이 21이라고 해서 21을 빼면 여기가 0톤이 된다. 20을 빼야 맞다.
+     * from_ton이 21이라고 해서 21을 빼면 여기가 0톤이 된다. 20을 빼야 맞다.
      */
     @Test
     public void 경계를_1톤_넘으면_두_번째_구간에_1톤이_담긴다() {
@@ -120,7 +120,7 @@ public class BillCalculatorTest {
         // 21810 × 0.450 = 9814.5
         assertEquals("9814", result.getSewerFee().toPlainString());
         assertEquals("5580", result.getFundFee().toPlainString());
-        // 21810 + 9814 + 5580 = 37204 이고 10원 미만을 절사한다
+        // 21810 + 9814 + 5580 = 37204이고 10원 미만을 절사한다
         assertEquals("37200", result.getTotalAmt().toPlainString());
     }
 

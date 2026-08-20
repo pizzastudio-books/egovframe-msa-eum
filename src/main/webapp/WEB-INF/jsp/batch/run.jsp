@@ -63,7 +63,7 @@
 <h2>최근 실행 이력</h2>
 <p class="anon">
   이력은 프로세스 메모리에 있습니다. 톰캣을 다시 실행하면 사라지고, 50건이 넘으면
-  오래된 것부터 없어집니다. 남은 기록은 /var/log/waterbill/waterbill.log 에 있습니다.
+  오래된 것부터 없어집니다. 남은 기록은 /var/log/waterbill/waterbill.log에 있습니다.
 </p>
 <table border="1">
   <tr>

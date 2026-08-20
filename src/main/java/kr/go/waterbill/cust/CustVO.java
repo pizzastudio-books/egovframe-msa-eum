@@ -12,7 +12,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * 성명·주소·연락처·계좌가 한 클래스에 다 들어 있다. 목록 화면에서도 이 값이 그대로 나간다.
  * 13장 점검 대응에서 이 자리를 다시 본다.
  *
- * 뒤쪽 필드는 조인해서 가져오는 이름과 화면 표시용 문자열이다. tb_cust 에는 없다.
+ * 뒤쪽 필드는 조인해서 가져오는 이름과 화면 표시용 문자열이다. tb_cust에는 없다.
  */
 public class CustVO implements Serializable {
 
@@ -30,7 +30,7 @@ public class CustVO implements Serializable {
     private int familyCnt;
     private String bankCd;
     private String accountNo;
-    /** 화면에서 yyyy-MM-dd 로 넘어온다 */
+    /** 화면에서 yyyy-MM-dd로 넘어온다 */
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date openDt;
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -39,15 +39,15 @@ public class CustVO implements Serializable {
     private Date regDt;
     private Date updDt;
 
-    /** tb_area 에서 조인 */
+    /** tb_area에서 조인 */
     private String areaNm;
-    /** tb_use_type 에서 조인 */
+    /** tb_use_type에서 조인 */
     private String useTypeNm;
-    /** tb_meter 에서 조인. 계량기가 둘 이상이면 번호가 작은 것 하나만 온다 */
+    /** tb_meter에서 조인. 계량기가 둘 이상이면 번호가 작은 것 하나만 온다 */
     private String meterNo;
     private BigDecimal lastIdx;
 
-    /** 화면에 그대로 뿌리는 문자열. JSTL core 만 쓰기 때문에 SQL 에서 만들어 온다 */
+    /** 화면에 그대로 뿌리는 문자열. JSTL core만 쓰기 때문에 SQL에서 만들어 온다 */
     private String openDtStr;
     private String closeDtStr;
     private String fullAddr;

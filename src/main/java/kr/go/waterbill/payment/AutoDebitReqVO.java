@@ -6,7 +6,7 @@ import java.util.Date;
 /**
  * 자동이체 청구 파일 (tb_auto_debit_req).
  *
- * 금융결제원에 보내는 청구 내역의 머리 정보다. 실제 명세는 file_path 가 가리키는
+ * 금융결제원에 보내는 청구 내역의 머리 정보다. 실제 명세는 file_path가 가리키는
  * 고정길이 텍스트 파일에 들어 있다. 파일은 서버 로컬 디스크에 쌓인다.
  */
 public class AutoDebitReqVO {

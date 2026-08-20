@@ -5,7 +5,7 @@ import kr.go.waterbill.common.Paging;
 /**
  * 수납 목록 조회 조건.
  *
- * sortColumn 과 sortOrder 는 화면 표 머리를 눌렀을 때 넘어오는 값이다.
+ * sortColumn과 sortOrder는 화면 표 머리를 눌렀을 때 넘어오는 값이다.
  * 매퍼에서 문자열 치환으로 들어간다. 13장 점검 대응에서 다룬다.
  */
 public class PaymentSearchVO extends Paging {

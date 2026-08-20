@@ -24,22 +24,22 @@ import kr.go.waterbill.common.Paging;
 /**
  * 요금 산정.
  *
- * 검침 마감을 확인하고, 단가표를 읽고, BillCalculator 를 불러 계산하고,
- * tb_bill · tb_bill_detail · tb_bill_step 에 넣는다. 계산 자체는 이 클래스에 없다.
- * 16장에서 BillCalculator 만 별도 서비스로 옮기고 이 클래스는 본체에 남는다.
+ * 검침 마감을 확인하고, 단가표를 읽고, BillCalculator를 불러 계산하고,
+ * tb_bill · tb_bill_detail · tb_bill_step에 넣는다. 계산 자체는 이 클래스에 없다.
+ * 16장에서 BillCalculator만 별도 서비스로 옮기고 이 클래스는 본체에 남는다.
  */
 @Service
 public class BillingService {
 
     private static final Logger log = LoggerFactory.getLogger(BillingService.class);
 
-    /** 고지 상세 항목 코드. 공통코드 그룹 BILLITEM 과 같아야 한다. */
+    /** 고지 상세 항목 코드. 공통코드 그룹 BILLITEM과 같아야 한다. */
     public static final String ITEM_BASE = "10";
     public static final String ITEM_USE = "20";
     public static final String ITEM_SEWER = "30";
     public static final String ITEM_FUND = "40";
 
-    /** 조정 코드. 공통코드 그룹 ADJUST 와 같아야 한다. */
+    /** 조정 코드. 공통코드 그룹 ADJUST와 같아야 한다. */
     public static final String ADJUST_MINUS = "10";
     public static final String ADJUST_PLUS = "20";
     public static final String ADJUST_BACK = "30";
@@ -70,12 +70,12 @@ public class BillingService {
 
     /**
      * 새 서비스로 보낼 비율. 16.5절의 스위치다.
-     * 0 이면 전부 본체가 계산하고 100 이면 전부 새 서비스가 계산한다.
+     * 0이면 전부 본체가 계산하고 100이면 전부 새 서비스가 계산한다.
      */
     @Value("${billing.split.percent:0}")
     private int splitPercent;
 
-    /** 되돌아갈 자리. 비율이 100 이 되고 한 달이 지나면 지운다. */
+    /** 되돌아갈 자리. 비율이 100이 되고 한 달이 지나면 지운다. */
     private final BillCalculator localCalculator = new BillCalculator();
 
     /**
@@ -98,7 +98,7 @@ public class BillingService {
     /**
      * 구역 하나를 부과한다.
      *
-     * 16.2 절에서 순서를 바꿨다. 그 전에는 이 메서드 전체가 트랜잭션 하나였고
+     * 16.2절에서 순서를 바꿨다. 그 전에는 이 메서드 전체가 트랜잭션 하나였고
      * 그 안에서 건마다 계산했다. 계산이 망 호출이 된 지금 그대로 두면
      * 트랜잭션이 열린 채로 망을 수천 번 다녀오게 된다.
      *
@@ -163,8 +163,8 @@ public class BillingService {
     /**
      * 비율만큼만 새 서비스로 보낸다. 나머지는 본체가 계산한다.
      *
-     * {@code billing.split.percent} 가 0 이면 전부 본체이고 100 이면 전부 새 서비스다.
-     * 이 값이 15.3절의 롤백 스위치다. 0 으로 내리면 본체 계산으로 돌아온다.
+     * {@code billing.split.percent} 가 0이면 전부 본체이고 100이면 전부 새 서비스다.
+     * 이 값이 15.3절의 롤백 스위치다. 0으로 내리면 본체 계산으로 돌아온다.
      */
     private List<CalcResult> calculateSplit(List<BillTargetVO> targetList,
                                             List<BillingClient.CalcInput> inputList) {
@@ -270,8 +270,8 @@ public class BillingService {
     }
 
     /**
-     * 고지서에 항목별로 찍히는 금액이다. 네 항목만 넣는다.
-     * 감면액은 상세에 항목이 없고 tb_bill.discount_amt 에만 담긴다.
+     * 고지서에 항목별로 찍히는 금액이다. 네 가지 항목만 넣는다.
+     * 감면액은 상세에 항목이 없고 tb_bill.discount_amt에만 담긴다.
      */
     private void saveDetail(BillVO bill, CalcResult result) {
         billMapper.deleteBillDetail(bill.getBillYm(), bill.getCustNo());
@@ -302,7 +302,7 @@ public class BillingService {
      * 조정을 넣고 총액을 다시 구한다.
      *
      * 감액은 음수, 증액은 양수로 뒤집어 저장한다. 소급은 담당자가 넣은 부호를 그대로 둔다.
-     * 소급 조정은 지난달 요금을 이번 달에 얹거나 덜어 내는 것이라 두 방향이 다 나온다.
+     * 소급 조정은 지난달 요금을 이번 달에 얹거나 덜어 내는 것이라 두 가지 방향이 다 나온다.
      */
     @Transactional
     public void addAdjust(BillAdjustVO adjust) {
@@ -328,7 +328,7 @@ public class BillingService {
     }
 
     /**
-     * 조정 합계를 산정 금액에 얹어 tb_bill.total_amt 를 다시 쓴다.
+     * 조정 합계를 산정 금액에 얹어 tb_bill.total_amt를 다시 쓴다.
      *
      * 산정 금액은 10원 미만을 절사한 뒤 조정을 더한다. 조정이 없으면 부과할 때와 같은
      * 값이 나온다. 조정 금액은 담당자가 10원 단위로 넣는다.
@@ -418,7 +418,7 @@ public class BillingService {
 
     /**
      * 납부 마감일은 부과 다음 달 25일이다. 검침 다음 달 25일과 같다.
-     * 202605 로 부과하면 2026-06-25 가 마감일이 된다.
+     * 202605로 부과하면 2026-06-25가 마감일이 된다.
      */
     public static Date dueDateOf(String billYm) {
         if (billYm == null || billYm.length() != 6) {

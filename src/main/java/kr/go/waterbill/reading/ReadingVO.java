@@ -5,7 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * 검침 실적 한 건. tb_reading 이다.
+ * 검침 실적 한 건. tb_reading이다.
  *
  * 뒤쪽 조회 필드(수용가 이름·구역 이름·사진 개수)는 목록 화면에서 쓰려고 조인해 온 것이다.
  * 화면마다 필요한 값이 달라 필드가 계속 늘었다.
@@ -23,7 +23,7 @@ public class ReadingVO {
     private String readerId;
     private Date regDt;
 
-    // 조인해 온 값. tb_reading 에는 없다
+    // 조인해 온 값. tb_reading에는 없다
     private String custNm;
     private String areaCd;
     private String areaNm;
@@ -33,7 +33,7 @@ public class ReadingVO {
     private int photoCnt;
     private String errorCd;         // 이상 검침이 있으면 그 코드
 
-    /** 화면에 찍을 검침일. JSP 에서 JSTL core 만 써서 여기에서 만든다. */
+    /** 화면에 찍을 검침일. JSP에서 JSTL core만 써서 여기에서 만든다. */
     public String getReadDtText() {
         if (readDt == null) {
             return "";

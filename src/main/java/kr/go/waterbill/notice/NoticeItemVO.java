@@ -2,7 +2,7 @@ package kr.go.waterbill.notice;
 
 import java.math.BigDecimal;
 
-/** 고지서에 찍는 요금 내역 한 개 (tb_bill_detail). 항목 이름은 tb_code 에서 가져온다. */
+/** 고지서에 찍는 요금 내역 한 개 (tb_bill_detail). 항목 이름은 tb_code에서 가져온다. */
 public class NoticeItemVO {
 
     private String billYm;

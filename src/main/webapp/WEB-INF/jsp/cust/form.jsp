@@ -70,9 +70,9 @@
 
 <c:if test="${not empty cust}">
   <%--
-    연락처만 고치는 자리다. 2019년에 이 화면 하나를 JPA 로 새로 만들다 중단했다.
+    연락처만 고치는 자리다. 2019년에 이 화면 하나를 JPA로 새로 만들다 중단했다.
     저장한 뒤 다시 조회하면 예전 값이 나온다는 민원이 해마다 두어 건 들어온다.
-    CustService.updateContact 의 주석을 볼 것.
+    CustService.updateContact의 주석을 볼 것.
   --%>
   <h2>연락처 수정</h2>
   <form method="post" action="${pageContext.request.contextPath}/cust/saveContact">

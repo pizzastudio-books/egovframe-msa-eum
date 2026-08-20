@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 /**
  * 누진 구간별 산정 내역. tb_bill_step.
  *
- * 계산이 끝난 뒤 CalcStep 을 그대로 옮겨 담는다. 16장에서 같은 검침 데이터에 같은 요금이
+ * 계산이 끝난 뒤 CalcStep을 그대로 옮겨 담는다. 16장에서 같은 검침 데이터에 같은 요금이
  * 나오는지 대조할 때 이 표를 맞춰 본다.
  */
 public class BillStepVO {

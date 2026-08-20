@@ -21,10 +21,10 @@ public interface CustMapper {
 
     int updateCust(CustVO cust);
 
-    /** 폐전 처리. 지우지 않고 use_yn 과 close_dt 만 바꾼다 */
+    /** 폐전 처리. 지우지 않고 use_yn과 close_dt만 바꾼다 */
     int updateClose(CustVO cust);
 
-    /** 검색 화면의 급수구역 목록. 기준정보인데 common 에 없어서 여기에 두었다 */
+    /** 검색 화면의 급수구역 목록. 기준정보인데 common에 없어서 여기에 두었다 */
     List<Map<String, Object>> selectAreaList();
 
     /** 용도 목록. 이것도 기준정보다 */
@@ -32,7 +32,7 @@ public interface CustMapper {
 
     /**
      * 수용가 상세에 보여 줄 최근 검침 이력이다.
-     * 검침 화면 쪽 매퍼를 부르지 않고 tb_reading 을 여기서 바로 조인한다.
+     * 검침 화면 쪽 매퍼를 부르지 않고 tb_reading을 여기서 바로 조인한다.
      * 13장에서 경계를 그을 때 이 조인이 걸린다.
      */
     List<Map<String, Object>> selectRecentReading(@Param("custNo") String custNo);

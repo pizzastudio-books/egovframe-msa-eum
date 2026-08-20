@@ -3,7 +3,7 @@ package kr.go.waterbill.billing;
 /**
  * 부과 목록 검색 조건.
  *
- * sortColumn 은 화면에서 넘어온 값을 그대로 ORDER BY 에 넣는다. 2015년에 담당자가
+ * sortColumn은 화면에서 넘어온 값을 그대로 ORDER BY에 넣는다. 2015년에 담당자가
  * 정렬 기준을 바꿔 달라고 해서 급하게 만든 뒤로 그대로다.
  */
 public class BillSearchVO {

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 요금 계산 결과.
  *
- * 화면에도 이 값이 그대로 나가고 tb_bill · tb_bill_detail · tb_bill_step 에도 이 값이
+ * 화면에도 이 값이 그대로 나가고 tb_bill · tb_bill_detail · tb_bill_step에도 이 값이
  * 그대로 들어간다. 16장에서 계산을 분리한 뒤에는 이 모양이 서비스 사이를 오간다.
  */
 public class CalcResult {

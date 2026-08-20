@@ -1,14 +1,14 @@
 /* ------------------------------------------------------------------
  * 상수도 요금관리 시스템 공통 스크립트
  *
- * 2013-04 개통 때 만들고 화면이 늘 때마다 덧붙였다. jQuery 1.11.3 을 먼저
+ * 2013-04 개통 때 만들고 화면이 늘 때마다 덧붙였다. jQuery 1.11.3을 먼저
  * 부른 뒤에 이 파일을 부른다(header.jsp 참고).
  *
- * 여기 있는 함수는 이름이 전역이다. 화면에서 onclick 으로 바로 부른다.
+ * 여기 있는 함수는 이름이 전역이다. 화면에서 onclick으로 바로 부른다.
  * ------------------------------------------------------------------ */
 
-/* 컨텍스트 경로. war 이름이 waterbill 이라 이 값이다.
-   운영 서버는 ROOT 로 배포해서 배포할 때마다 이 값을 손으로 고친다. */
+/* 컨텍스트 경로. war 이름이 waterbill이라 이 값이다.
+   운영 서버는 ROOT로 배포해서 배포할 때마다 이 값을 손으로 고친다. */
 var CTX = "/waterbill";
 
 /* 행정정보 주소 검색 팝업. 업무망 안 주소다.
@@ -35,7 +35,7 @@ $(document).ready(function () {
         }
     });
 
-    // class="num-input" 인 칸은 숫자만 받는다.
+    // class="num-input" 인 칸은 0~9만 받는다.
     $(document).on("keyup", ".num-input", function () {
         this.value = this.value.replace(/[^0-9]/g, "");
     });
@@ -83,7 +83,7 @@ function goList(url) {
     location.href = CTX + url;
 }
 
-/* ── 숫자 ────────────────────────────────────────────────────── */
+/* ── 금액 표기 ───────────────────────────────────────────────── */
 
 /* 1234567 → 1,234,567 */
 function comma(value) {
@@ -147,14 +147,14 @@ function chkNumber(id, label) {
         return true;
     }
     if (/^[0-9]+$/.test(value) === false) {
-        alert(label + "은(는) 숫자만 넣을 수 있습니다.");
+        alert(label + "은(는) 0~9만 넣을 수 있습니다.");
         $("#" + id).focus();
         return false;
     }
     return true;
 }
 
-/* 부과 연월. 201908 처럼 6글자다. */
+/* 부과 연월. 201908처럼 6글자다. */
 function chkYm(id, label) {
     var value = $.trim($("#" + id).val());
     if (value === "") {
@@ -195,7 +195,7 @@ function chkCustNo(id) {
         return true;
     }
     if (/^[0-9]{10,12}$/.test(value) === false) {
-        alert("수용가 번호는 숫자 10~12글자입니다.");
+        alert("수용가 번호는 0~9로 10~12글자입니다.");
         $("#" + id).focus();
         return false;
     }
@@ -318,7 +318,7 @@ function openCustPopup(custNoId, custNmId) {
         "width=680,height=520,scrollbars=yes,resizable=no");
 }
 
-/* 첨부 파일 내려받기. 검침 사진과 감면 증빙, 고지서 PDF 가 같은 길로 나온다. */
+/* 첨부 파일 내려받기. 검침 사진과 감면 증빙, 고지서 PDF가 같은 길로 나온다. */
 function downloadAttach(fileSeq) {
     location.href = CTX + "/common/attach/download?fileSeq=" + fileSeq;
 }

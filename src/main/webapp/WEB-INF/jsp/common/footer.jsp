@@ -1,6 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%--
-  공통 바닥 화면. nav.jsp 가 열어 둔 <div id="content"> 와 header.jsp 가 열어 둔
+  공통 바닥 화면. nav.jsp가 열어 둔 <div id="content"> 와 header.jsp가 열어 둔
   <div id="container"> · <div id="wrap"> 을 여기서 닫는다.
 
   왼쪽 메뉴 없이 쓰는 화면(익명 요금 조회)은 nav.jsp 대신 <div id="content"> 를

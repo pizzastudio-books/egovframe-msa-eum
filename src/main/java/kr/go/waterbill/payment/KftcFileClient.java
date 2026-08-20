@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 /**
  * 금융결제원 연계.
  *
- * 2013년에 만든 그대로다. HttpURLConnection 을 쓰고 타임아웃을 걸지 않았다.
+ * 2013년에 만든 그대로다. HttpURLConnection을 쓰고 타임아웃을 걸지 않았다.
  * 상대 기관이 응답을 안 주면 이 스레드가 계속 잡혀 있다. 그래서 자동이체 청구를
  * 보내는 시간대에 창구 화면이 함께 느려진다. 17장에서 다룬다.
  */
@@ -36,7 +36,7 @@ public class KftcFileClient {
     /**
      * 청구 파일을 보낸다. 파일 내용을 그대로 본문에 담는다.
      *
-     * 실패하면 false 를 낸다. 무엇 때문에 실패했는지는 로그에만 남는다.
+     * 실패하면 false를 낸다. 무엇 때문에 실패했는지는 로그에만 남는다.
      */
     public boolean sendRequestFile(String filePath, String billYm) {
         HttpURLConnection conn = null;
@@ -81,7 +81,7 @@ public class KftcFileClient {
     /**
      * 결과를 받는다. 레코드 하나가 한 행이고 쉼표로 갈라져 있다.
      *
-     * 수용가번호,결과코드,금액 이렇게 3개다. 받지 못하면 null 을 낸다.
+     * 수용가번호,결과코드,금액 이렇게 3개다. 받지 못하면 null을 낸다.
      */
     public String receiveResult(long reqSeq) {
         HttpURLConnection conn = null;

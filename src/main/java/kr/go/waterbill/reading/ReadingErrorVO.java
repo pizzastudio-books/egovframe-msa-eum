@@ -6,13 +6,13 @@ import java.math.BigDecimal;
  * 이상 검침. tb_reading_error 다.
  *
  * 검침이 들어올 때마다 지난 6개월 평균과 비교해 이상이면 여기에 남긴다.
- * 담당자가 확인하면 confirm_yn 이 'Y' 가 된다. 확인하지 않아도 요금 산정은 돈다.
+ * 담당자가 확인하면 confirm_yn이 'Y' 가 된다. 확인하지 않아도 요금 산정은 돈다.
  */
 public class ReadingErrorVO {
 
     private String readYm;
     private String custNo;
-    private String errorCd;         // ReadingService 의 상수를 본다
+    private String errorCd;         // ReadingService의 상수를 본다
     private BigDecimal prevAvg;     // 지난 6개월 평균 사용량
     private BigDecimal currTon;     // 이번 달 사용량
     private String confirmYn;

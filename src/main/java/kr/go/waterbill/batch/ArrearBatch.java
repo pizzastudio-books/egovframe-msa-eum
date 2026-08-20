@@ -11,7 +11,7 @@ import kr.go.waterbill.arrear.ArrearService;
  * 미납 이월 배치. 매월 1일 04시.
  *
  * 납부 마감일이 지난 고지를 미납으로 넘기고 가산금을 더한다. 앞 달 고지서 발송이
- * 끝나 있어야 한다. 끝났는지는 tb_bill_notice.send_dt 로 확인한다. 발송을 시도조차
+ * 끝나 있어야 한다. 끝났는지는 tb_bill_notice.send_dt로 확인한다. 발송을 시도조차
  * 안 한 건이 남아 있으면 로그만 남기고 넘어간다.
  *
  * 다른 3개는 25일에 돌지만 이 배치만 매월 1일에 돈다. 달을 넘겨서 앞 달 고지를 본다.
@@ -41,7 +41,7 @@ public class ArrearBatch {
     }
 
     /**
-     * calcYm 은 가산금을 계산하는 달이다. 미납으로 넘길 고지는 그 앞 달 것이다.
+     * calcYm은 가산금을 계산하는 달이다. 미납으로 넘길 고지는 그 앞 달 것이다.
      */
     public int execute(String calcYm, String runBy) {
         String prevYm = BatchDateUtil.addMonth(calcYm, -1);

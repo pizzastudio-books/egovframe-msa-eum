@@ -2,11 +2,11 @@
 <!--
   스케줄러를 실행하지 않는 설정. 11.3절에서 넣었다.
 
-  안에 아무것도 없다. 이 파일을 읽으면 task:scheduler 가 등록되지 않으므로
-  @Scheduled 가 붙은 12개은 그대로 있되 실행되지 않는다.
+  안에 아무것도 없다. 이 파일을 읽으면 task:scheduler가 등록되지 않으므로
+  @Scheduled가 붙은 12개는 그대로 있되 실행되지 않는다.
 
   빈 값을 주는 것으로는 안 된다. 스프링이 빈 문자열을 설정 파일 경로로 보고
-  ServletContext 의 "/" 를 열려다 실패한다.
+  ServletContext의 "/" 를 열려다 실패한다.
 
       Caused by: java.io.FileNotFoundException:
         Could not open ServletContext resource [/]

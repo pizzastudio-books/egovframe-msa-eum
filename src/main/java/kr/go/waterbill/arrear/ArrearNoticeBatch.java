@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * 웹과 같은 프로세스에서 돈다. 독촉 문자는 한 번 나가면 되돌릴 수 없어서 배치가 두 번
  * 실행되면 같은 수용가에게 문자가 두 번 간다. 11장에서 다룬다.
  *
- * 미납 이월과 가산금 계산은 kr.go.waterbill.batch.ArrearNoticeBatch 가 매월 1일에 돌린다.
+ * 미납 이월과 가산금 계산은 kr.go.waterbill.batch.ArrearNoticeBatch가 매월 1일에 돌린다.
  * 여기서는 독촉만 처리한다.
  */
 @Component

@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * 반복 실패하는 상대를 일시 격리한다. 17.4 절에서 넣었다.
+ * 반복 실패하는 상대를 일시 격리한다. 17.4절에서 넣었다.
  *
  * 시간 제한만 걸면 상대가 안 답할 때 요청마다 그 시간을 기다린다. 제한이 3초면
  * 요청 100건이 300초를 나눠 쓴다. 상대가 죽은 것이 분명한데도 계속 두드린다.
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
  * 상대마다 따로 센다. 문자 발송이 죽었다고 행정정보까지 막으면 안 된다.
  *
  * 이 판단은 파드 안에 있다. 파드가 2개면 각자 센다. 파드마다 상태가 다를 수 있고,
- * 그것이 문제가 되는 시점은 20 장에서 지표를 한 부분으로 모을 때다.
+ * 그것이 문제가 되는 시점은 20장에서 지표를 한 부분으로 모을 때다.
  */
 @Component
 public class CallBreaker {

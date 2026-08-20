@@ -8,7 +8,7 @@ import java.util.Date;
  *
  * 조정 코드는 공통코드 그룹 ADJUST 다. 10 감액 · 20 증액 · 30 소급.
  * 저장할 때 감액은 음수, 증액은 양수로 뒤집는다. 소급은 담당자가 넣은 부호를 그대로 둔다.
- * 그래야 조정 합계를 그냥 더해 total_amt 를 다시 구할 수 있다.
+ * 그래야 조정 합계를 그냥 더해 total_amt를 다시 구할 수 있다.
  */
 public class BillAdjustVO {
 

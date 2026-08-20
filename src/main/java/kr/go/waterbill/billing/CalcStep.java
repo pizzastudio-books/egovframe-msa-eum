@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * 누진 구간 하나의 산정 내역.
  *
- * 값이 한 번 담기면 바뀌지 않는다. 그대로 tb_bill_step 에 들어가고 고지서에도 찍힌다.
+ * 값이 한 번 담기면 바뀌지 않는다. 그대로 tb_bill_step에 들어가고 고지서에도 찍힌다.
  */
 public class CalcStep {
 
@@ -18,7 +18,7 @@ public class CalcStep {
     private final BigDecimal stepAmt;
 
     /**
-     * 16.3 절에서 더했다. 계산이 망 건너에서 오면서 이 객체를 JSON 에서 되살려야 한다.
+     * 16.3절에서 더했다. 계산이 망 건너에서 오면서 이 객체를 JSON에서 되살려야 한다.
      * 어느 칸이 어느 자리인지 이름으로 알려 준다.
      */
     @JsonCreator

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 /**
  * 익명 요금 조회 화면.
  *
- * LoginFilter 가 /bill/inquiry 를 익명으로 열어 두었다. 고지서를 받은 수용가가 로그인
+ * LoginFilter가 /bill/inquiry를 익명으로 열어 두었다. 고지서를 받은 수용가가 로그인
  * 없이 자기 요금을 확인한다.
  */
 @Controller
@@ -23,7 +23,7 @@ public class BillInquiryController {
 
     private static final Logger log = LoggerFactory.getLogger(BillInquiryController.class);
 
-    /** 세션 하나에서 열 번까지만 조회하게 했다. 번호를 하나씩 바꿔 넣는 것을 막으려는 것이다. */
+    /** 세션 하나에서 열 번까지만 조회하게 했다. 번호를 바꿔 넣는 것을 막으려는 것이다. */
     private static final int MAX_INQUIRY = 10;
 
     @Resource

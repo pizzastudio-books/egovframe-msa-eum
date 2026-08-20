@@ -22,7 +22,7 @@ import kr.go.waterbill.cust.entity.Cust;
 /**
  * 수용가 조회·등록·수정.
  *
- * 조회는 전부 MyBatis 다. 2019년에 JPA 로 옮기려던 흔적이 updateContact 하나 남아 있다.
+ * 조회는 전부 MyBatis 다. 2019년에 JPA로 옮기려던 흔적이 updateContact 하나 남아 있다.
  */
 @Service
 public class CustService {
@@ -43,8 +43,8 @@ public class CustService {
 
     /**
      * 2019년에 넣은 JPA 접근이다. 트랜잭션 관리자가 DataSourceTransactionManager 하나뿐이라
-     * 이 EntityManager 는 @Transactional 이 잡은 트랜잭션과 같은 트랜잭션에 들어가지 않는다.
-     * updateContact 에 그 결과를 적어 두었다.
+     * 이 EntityManager는 @Transactional이 잡은 트랜잭션과 같은 트랜잭션에 들어가지 않는다.
+     * updateContact에 그 결과를 적어 두었다.
      */
     @PersistenceContext
     private EntityManager em;
@@ -107,7 +107,7 @@ public class CustService {
     /**
      * 수용가 등록.
      *
-     * 세대원 수를 행정정보 공동이용으로 확인한다. 상대가 안 받으면 그 값만 0 으로 두고
+     * 세대원 수를 행정정보 공동이용으로 확인한다. 상대가 안 받으면 그 값만 0으로 두고
      * 등록은 그대로 진행한다. 7장과 17장에서 이 호출을 다시 본다.
      */
     @Transactional
@@ -144,12 +144,12 @@ public class CustService {
     }
 
     /**
-     * 연락처만 고치는 화면이다. 2019년에 이 화면 하나만 JPA 로 만들다 중단했다.
+     * 연락처만 고치는 화면이다. 2019년에 이 화면 하나만 JPA로 만들다 중단했다.
      *
      * 여기서 고친 값이 화면에는 바뀐 것처럼 보이는데 다음 날 조회하면 예전 값이 나온다는
-     * 민원이 해마다 두어 건 들어온다. 원인은 트랜잭션 관리자다. root-context.xml 에는
-     * DataSourceTransactionManager 하나만 있고 JpaTransactionManager 가 없다. 그래서
-     * @Transactional 이 잡은 것은 JDBC 커넥션의 트랜잭션이고, 이 EntityManager 가 만든
+     * 민원이 해마다 두어 건 들어온다. 원인은 트랜잭션 관리자다. root-context.xml에는
+     * DataSourceTransactionManager 하나만 있고 JpaTransactionManager가 없다. 그래서
+     * @Transactional이 잡은 것은 JDBC 커넥션의 트랜잭션이고, 이 EntityManager가 만든
      * 영속성 컨텍스트는 그 트랜잭션 밖에 있다. 메서드가 끝날 때 JDBC 쪽만 커밋되고
      * JPA 쪽 변경은 커밋되지 않는다. 13장에서 경계를 그을 때 이 자리를 먼저 손본다.
      */
@@ -171,7 +171,7 @@ public class CustService {
     /**
      * 수용가 목록 내려받기.
      *
-     * 서버 로컬 디스크에 CSV 를 만들고 그 경로를 돌려준다. 성명·주소·연락처·계좌가
+     * 서버 로컬 디스크에 CSV를 만들고 그 경로를 돌려준다. 성명·주소·연락처·계좌가
      * 그대로 들어간다. 만든 파일을 지우는 자리는 없다.
      * 3장에서 컨테이너에 넣을 때, 10장에서 파드를 늘릴 때 이 경로가 문제가 된다.
      */

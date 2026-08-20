@@ -22,7 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * 문자 발송 연계.
  *
- * 보낸 내용은 tb_sms_log 에 남긴다. 여기도 타임아웃이 없다.
+ * 보낸 내용은 tb_sms_log에 남긴다. 여기도 타임아웃이 없다.
  * 고지서 문자 발송은 한 달에 한 번 몇 만 건을 한 건씩 보낸다. 17장에서 다룬다.
  */
 @Component

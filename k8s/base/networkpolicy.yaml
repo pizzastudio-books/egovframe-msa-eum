@@ -15,7 +15,7 @@ spec:
     matchLabels: {app: sign-service}
   policyTypes: [Ingress]
   ingress:
-    # 본체만 부를 수 있다. 라벨이 app: waterbill 인 파드다.
+    # 본체만 부를 수 있다. 라벨이 app: waterbill인 파드다.
     - from:
         - podSelector: {matchLabels: {app: waterbill}}
       ports: [{protocol: TCP, port: 8080}]

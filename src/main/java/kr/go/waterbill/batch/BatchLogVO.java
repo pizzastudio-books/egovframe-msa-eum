@@ -69,7 +69,7 @@ public class BatchLogVO {
         return format(endDt);
     }
 
-    /** 걸린 시간(초). 아직 안 끝났으면 0 이다. */
+    /** 걸린 시간(초). 아직 안 끝났으면 0이다. */
     public long getElapsedSec() {
         if (startDt == null || endDt == null) {
             return 0;

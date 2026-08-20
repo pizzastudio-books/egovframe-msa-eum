@@ -37,7 +37,7 @@
     <td><input type="text" name="custNm" value="${search.custNm}" maxlength="30" size="10"></td>
     <th>정렬</th>
     <td>
-      <%-- 고른 값이 그대로 ORDER BY 로 넘어간다 --%>
+      <%-- 고른 값이 그대로 ORDER BY로 넘어간다 --%>
       <select name="sortColumn">
         <option value="b.cust_no">수용가번호</option>
         <option value="b.total_amt DESC"

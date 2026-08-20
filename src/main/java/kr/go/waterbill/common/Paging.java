@@ -2,10 +2,10 @@ package kr.go.waterbill.common;
 
 import java.io.Serializable;
 
-/** 목록 화면의 쪽 분할. 오라클 ROWNUM 으로 만들었던 것을 옮겼다. */
+/** 목록 화면의 쪽 분할. 오라클 ROWNUM으로 만들었던 것을 옮겼다. */
 public class Paging implements Serializable {
 
-    // 10.3절. PaymentSearchVO 가 이것을 물려받아 세션에 담긴다.
+    // 10.3절. PaymentSearchVO가 이것을 물려받아 세션에 담긴다.
     private static final long serialVersionUID = 1L;
 
     private int page = 1;

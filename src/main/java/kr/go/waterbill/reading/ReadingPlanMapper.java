@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
- * 검침 계획과 마감. SQL 은 reading-plan-mapper.xml 에 있다.
+ * 검침 계획과 마감. SQL은 reading-plan-mapper.xml에 있다.
  */
 @Mapper
 public interface ReadingPlanMapper {

@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
  *
  * 부과가 끝나면 구역별 요약을 넘긴다. 세입 관리 쪽에서 이 값으로 세입 예산을 잡는다.
  *
- * HttpURLConnection 을 그대로 쓰고 타임아웃을 걸지 않았다. 상대가 안 받으면 여기서
+ * HttpURLConnection을 그대로 쓰고 타임아웃을 걸지 않았다. 상대가 안 받으면 여기서
  * 하염없이 기다리고, 그 사이 부과 트랜잭션도 열린 채로 남는다. 17장에서 다룬다.
  */
 @Service
@@ -43,7 +43,7 @@ public class BillLinkService {
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            // 타임아웃을 안 걸었다. setConnectTimeout 도 setReadTimeout 도 없다.
+            // 타임아웃을 안 걸었다. setConnectTimeout도 setReadTimeout도 없다.
 
             String body = "{\"billYm\":\"" + billYm + "\","
                     + "\"areaCd\":\"" + areaCd + "\","

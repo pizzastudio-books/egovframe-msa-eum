@@ -8,7 +8,7 @@ import java.util.Date;
 /**
  * 화면 서식.
  *
- * 화면이 JSP 이고 JSTL core 만 쓰기 때문에 날짜와 금액을 자바에서 문자열로 만든다.
+ * 화면이 JSP이고 JSTL core만 쓰기 때문에 날짜와 금액을 자바에서 문자열로 만든다.
  * 2013년에 수납 화면부터 이렇게 했고 다른 업무도 따라 했다.
  */
 public final class DisplayUtil {

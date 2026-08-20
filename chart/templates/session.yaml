@@ -7,7 +7,7 @@
 #   - 파드 1개로 실행된다
 #   - 만료를 저장소가 처리한다. 앱이 지우면 파드 수만큼 중복 실행된다
 #
-# 반입 목록 17번이 이것이다. 판 칸에 7.4-alpine 을 적는다.
+# 반입 목록 17번이 이것이다. 판 칸에 7.4-alpine을 적는다.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

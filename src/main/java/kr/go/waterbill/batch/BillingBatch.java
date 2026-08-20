@@ -11,13 +11,13 @@ import kr.go.waterbill.billing.BillingService;
 /**
  * 요금 산정 배치. 매월 25일 02시.
  *
- * 검침 마감 배치가 01시에 끝나 있어야 한다. 끝났는지는 tb_reading_plan.close_yn 으로
+ * 검침 마감 배치가 01시에 끝나 있어야 한다. 끝났는지는 tb_reading_plan.close_yn으로
  * 확인한다. 마감이 안 끝난 구역이 하나라도 있으면 이 배치는 로그만 남기고 넘어간다.
  *
  * 01시 배치가 늦게 끝나면 02시에 이 배치가 그냥 넘어가고 그달 요금이 안 나온다.
  * 2019년 12월에 실제로 그랬다. 11장에서 다룬다.
  *
- * 산정은 부과 묶음의 BillingService 가 한다. 구역 하나가 트랜잭션 하나다.
+ * 산정은 부과 묶음의 BillingService가 한다. 구역 하나가 트랜잭션 하나다.
  */
 @Component
 public class BillingBatch {

@@ -7,7 +7,7 @@ import java.util.Date;
 /**
  * 배치가 쓰는 연월 계산.
  *
- * JDK 8 로 판올림하기 전에 만든 코드라 Calendar 를 그대로 쓴다.
+ * JDK 8로 판올림하기 전에 만든 코드라 Calendar를 그대로 쓴다.
  */
 public class BatchDateUtil {
 
@@ -28,7 +28,7 @@ public class BatchDateUtil {
         return new SimpleDateFormat(YM_FORMAT).format(cal.getTime());
     }
 
-    /** 화면에서 넘어온 연월이 숫자 6개인지 확인한다. */
+    /** 화면에서 넘어온 연월이 202608처럼 6글자인지 확인한다. */
     public static boolean isYm(String ym) {
         if (ym == null || ym.length() != 6) {
             return false;

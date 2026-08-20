@@ -18,7 +18,7 @@ import kr.go.waterbill.reading.ReadingService;
  * 웹과 같은 프로세스에서 돈다. 톰캣이 요청을 받는 그 JVM 안에서 스케줄러가 실행되므로
  * 마감이 도는 동안 화면 응답이 느려진다. 11장에서 이 구조를 다룬다.
  *
- * 마감 처리 자체는 검침 묶음의 ReadingService 가 한다. 이 클래스는 대상을 뽑아
+ * 마감 처리 자체는 검침 묶음의 ReadingService가 한다. 이 클래스는 대상을 뽑아
  * 순서대로 부르고, 시작과 끝을 로그에 남기는 일만 한다.
  */
 @Component

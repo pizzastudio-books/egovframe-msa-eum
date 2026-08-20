@@ -2,7 +2,7 @@ package kr.go.waterbill.meter;
 
 import kr.go.waterbill.common.Paging;
 
-/** 계량기 목록 검색 조건. 쪽 분할은 common.Paging 을 쓴다. */
+/** 계량기 목록 검색 조건. 쪽 분할은 common.Paging을 쓴다. */
 public class MeterSearchVO extends Paging {
 
     private String meterNo;

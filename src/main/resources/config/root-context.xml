@@ -45,7 +45,7 @@
 
   <!--
     JPA. 2019년에 신규 화면을 이걸로 만들다 말았다. 수용가와 감면 2개만 쓴다.
-    MyBatis 와 트랜잭션 관리자가 둘이라 한쪽에서 시작한 트랜잭션이 다른 쪽에 안 걸린다.
+    MyBatis와 트랜잭션 관리자가 둘이라 한쪽에서 시작한 트랜잭션이 다른 쪽에 안 걸린다.
   -->
   <bean id="entityManagerFactory"
         class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
@@ -73,11 +73,11 @@
   <tx:annotation-driven transaction-manager="transactionManager"/>
 
   <!--
-    스케줄러는 별도 파일로 뺐다(11.3절). 이 파일을 읽을지는 web.xml 의
-    contextConfigLocation 이 정하고, 그 값은 컨피그맵에서 온다.
+    스케줄러는 별도 파일로 뺐다(11.3절). 이 파일을 읽을지는 web.xml의
+    contextConfigLocation이 정하고, 그 값은 컨피그맵에서 온다.
 
-    끄는 자리는 @Scheduled 가 붙은 12개이 아니라 여기 한 부분이다.
-    task:scheduler 가 없으면 @Scheduled 메서드는 그대로 있되 실행되지 않는다.
+    끄는 자리는 @Scheduled가 붙은 12개가 아니라 여기 한 부분이다.
+    task:scheduler가 없으면 @Scheduled 메서드는 그대로 있되 실행되지 않는다.
   -->
 
 </beans>

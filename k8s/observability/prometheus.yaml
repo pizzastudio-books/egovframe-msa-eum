@@ -108,7 +108,7 @@ spec:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
             - --storage.tsdb.retention.time=30d
-            # 본체는 자바 에이전트가 OTLP 로 지표를 밀어 넣는다. 받는 창구를 연다.
+            # 본체는 자바 에이전트가 OTLP로 지표를 밀어 넣는다. 받는 창구를 연다.
             # 이 기능이 없으면 본체 지표를 받으려고 수집기를 하나 더 들여야 한다
             - --enable-feature=otlp-write-receiver
           ports:

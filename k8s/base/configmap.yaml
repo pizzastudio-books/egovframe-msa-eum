@@ -18,7 +18,7 @@ data:
   OBJECT_BUCKET: waterbill-attach
   # 요금 산정 서비스. 16.3절에서 넣었다.
   BILLING_SERVICE_URL: http://billing-service
-  # 새 서비스로 보낼 비율. 16.5절의 스위치. 0 으로 내리면 본체 계산으로 되돌아간다.
+  # 새 서비스로 보낼 비율. 16.5절의 스위치. 0으로 내리면 본체 계산으로 되돌아간다.
   BILLING_SPLIT_PERCENT: "100"
   # 밖으로 나가는 호출의 시간 제한. 17.3절.
   TIMEOUT_SCREEN_CONNECT_MS: "2000"
@@ -28,10 +28,10 @@ data:
   # 반복 실패하는 상대를 일시 격리한다. 17.4절.
   BREAKER_FAIL_THRESHOLD: "5"
   BREAKER_OPEN_MS: "30000"
-  # 전자서명. 18.2절에서 분리했다. jni 로 되돌리면 본체 안에서 부른다.
+  # 전자서명. 18.2절에서 분리했다. jni로 되돌리면 본체 안에서 부른다.
   SIGN_MODE: remote
   SIGN_SERVICE_URL: http://sign-service
   # 웹 파드가 더 읽을 스프링 설정. 11.3절에서 넣었다.
   # 스케줄러를 실행하지 않는 파일을 가리킨다. 배치는 크론잡이 실행한다.
-  # scheduler-context.xml 로 되돌리면 크론잡 1개 + 웹 파드 2개로 세 번 실행된다.
+  # scheduler-context.xml로 되돌리면 크론잡 1개 + 웹 파드 2개로 세 번 실행된다.
   SPRING_EXTRA_CONTEXT: classpath:config/no-scheduler-context.xml

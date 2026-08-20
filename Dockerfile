@@ -1,9 +1,9 @@
 # 상수도 요금관리 시스템 이미지
 #
-# docs/install.md 의 12단계를 그대로 옮긴 것이다. 서버에 손으로 하던 일을
+# docs/install.md의 12단계를 그대로 옮긴 것이다. 서버에 손으로 하던 일을
 # 여기에 적는다.
 
-# 4.5절에서 판을 올렸다. 톰캣 9 · JDK 17 이다.
+# 4.5절에서 판을 올렸다. 톰캣 9 · JDK 17이다.
 # 데비안 계열을 유지한다. 전자서명 모듈이 이 계열에서 만들어졌다(4.2절).
 FROM tomcat:9.0-jdk17-temurin-jammy
 
@@ -17,7 +17,7 @@ RUN mkdir -p /data/attach/reading /data/attach/bill /data/attach/temp
 RUN mkdir -p /var/log/waterbill
 
 # 설치 안내서 8번 — 한글 폰트
-# 없으면 고지서 PDF 에 글자가 네모로 나온다.
+# 없으면 고지서 PDF에 글자가 네모로 나온다.
 RUN mkdir -p /usr/share/fonts/truetype/nanum
 COPY native/NanumGothic.ttf /usr/share/fonts/truetype/nanum/
 
@@ -26,8 +26,8 @@ RUN mkdir -p /opt/report
 COPY native/license.dat /opt/report/
 
 # 설치 안내서 10번 — 전자서명 모듈
-# 18.2절에서 서명 모듈을 걷어냈다. 서명은 sign-service 가 한다.
-# java.library.path 도 함께 뺐다. 본체가 아키텍처에 안 묶인다.
+# 18.2절에서 서명 모듈을 걷어냈다. 서명은 sign-service가 한다.
+# java.library.path도 함께 뺐다. 본체가 아키텍처에 안 묶인다.
 ENV CATALINA_OPTS="-Dfile.encoding=UTF-8"
 
 # 액세스 로그를 표준 출력으로 내는 설정. 20.2절에서 넣었다.

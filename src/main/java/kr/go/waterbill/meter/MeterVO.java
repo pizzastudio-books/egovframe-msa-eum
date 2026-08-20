@@ -14,7 +14,7 @@ public class MeterVO {
     private BigDecimal lastIdx;
     private String useYn;
 
-    /** tb_cust 에서 조인 */
+    /** tb_cust에서 조인 */
     private String custNm;
     private String areaCd;
     private String areaNm;

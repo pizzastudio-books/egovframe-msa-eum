@@ -24,11 +24,11 @@ import com.amazonaws.util.IOUtils;
 /**
  * 첨부 보관소.
  *
- * 10.4 절에서 넣었다. 그 전까지 첨부는 서버 로컬 디스크의 /data/attach 아래에 있었고,
+ * 10.4절에서 넣었다. 그 전까지 첨부는 서버 로컬 디스크의 /data/attach 아래에 있었고,
  * 경로가 자바 코드 6개에 상수로 박혀 있었다. 파드가 2개가 되자 검침 사진 13 장이
- * 8 장과 5 장으로 갈렸다.
+ * 8장과 5장으로 갈렸다.
  *
- * 여기서 다루는 것은 파일이 아니라 키와 바이트다. mkdirs 도 없고 File 도 없다.
+ * 여기서 다루는 것은 파일이 아니라 키와 바이트다. mkdirs도 없고 File도 없다.
  * 그래서 어느 파드에서 불러도 같은 것이 나온다.
  */
 @Component
@@ -82,7 +82,7 @@ public class AttachStore {
         s3.putObject(bucket, key, new ByteArrayInputStream(body), meta);
     }
 
-    /** 키의 바이트를 읽는다. 없으면 null 이다. */
+    /** 키의 바이트를 읽는다. 없으면 null이다. */
     public byte[] get(String key) {
         S3Object object = null;
         try {

@@ -70,7 +70,7 @@ public class CustLinkService {
             }
             return Integer.parseInt(line.trim());
         } catch (Exception e) {
-            // 연계가 안 되면 세대원 수를 0 으로 두고 등록은 그대로 진행한다.
+            // 연계가 안 되면 세대원 수를 0으로 두고 등록은 그대로 진행한다.
             // 나중에 감면 대상에서 빠져 민원이 들어오는데, 로그를 봐야 알 수 있다. 20장에서 다룬다.
             callBreaker.onFailure(TARGET);
             log.error("행정정보 연계 실패 custNm=" + custNm, e);

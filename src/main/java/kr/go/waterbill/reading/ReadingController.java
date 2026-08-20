@@ -55,9 +55,9 @@ public class ReadingController {
     private CodeService codeService;
 
     /**
-     * 화면에서 온 문자열을 날짜와 숫자로 바꾼다.
+     * 화면에서 온 문자열을 날짜와 수 타입으로 바꾼다.
      *
-     * 검침일은 yyyy-MM-dd 로만 받는다. 빈 칸은 null 로 넘긴다.
+     * 검침일은 yyyy-MM-dd로만 받는다. 빈 칸은 null로 넘긴다.
      */
     @InitBinder
     public void initBinder(WebDataBinder binder) {
@@ -166,8 +166,8 @@ public class ReadingController {
     /**
      * 검침 사진 내려주기.
      *
-     * 서버 로컬 디스크에서 바로 읽는다. 파일이 없으면 404 를 낸다. 컨테이너를 다시 만들거나
-     * 파드가 2개가 되면 여기에서 404 가 난다. 3장과 10장에서 다룬다.
+     * 서버 로컬 디스크에서 바로 읽는다. 파일이 없으면 404를 낸다. 컨테이너를 다시 만들거나
+     * 파드가 2개가 되면 여기에서 404가 난다. 3장과 10장에서 다룬다.
      */
     @RequestMapping("/photo")
     public void photo(@RequestParam("photoSeq") long photoSeq, HttpServletResponse response) {
@@ -178,7 +178,7 @@ public class ReadingController {
             return;
         }
 
-        // 10.4 절에서 바뀌었다. 서버 디스크가 아니라 객체 저장소에서 읽는다.
+        // 10.4절에서 바뀌었다. 서버 디스크가 아니라 객체 저장소에서 읽는다.
         // 어느 파드가 받아도 같은 것이 나온다.
         byte[] body = attachStore.get(photo.getFilePath());
         if (body == null) {

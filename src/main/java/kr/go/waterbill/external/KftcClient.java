@@ -81,8 +81,8 @@ public class KftcClient {
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
             conn.setDoOutput(true);
             /*
-             * 타임아웃을 설정하지 않는다. setConnectTimeout · setReadTimeout 이 없다.
-             * 기본값이 0 이라 응답이 올 때까지 그대로 기다린다.
+             * 타임아웃을 설정하지 않는다. setConnectTimeout · setReadTimeout이 없다.
+             * 기본값이 0이라 응답이 올 때까지 그대로 기다린다.
              */
 
             OutputStream out = conn.getOutputStream();
