@@ -42,7 +42,7 @@ public class SignController {
         return ResponseEntity.ok(Map.of("valid", Boolean.valueOf(ok)));
     }
 
-    /** 모듈이 실제로 읽혔는지 확인한다. 준비 상태 검사가 이 창구를 쓴다. */
+    /** 모듈이 실제로 읽혔는지 확인한다. 준비 상태 프로브가 이 창구를 쓴다. */
     @PostMapping("/ping")
     public ResponseEntity<Map<String, String>> ping() {
         byte[] value = signNative.sign("ping".getBytes());

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 부르는 쪽이 누구인지 확인한다. 18.4 절에서 넣었다.
+ * 부르는 쪽이 누구인지 확인한다. 18.4절에서 넣었다.
  *
  * 그 전에는 클러스터 안의 아무 파드나 서명을 받아 갈 수 있었다. 다른
  * 네임스페이스에서 불러도 서명값이 나왔다.
@@ -22,7 +22,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * 여기서는 미리 나눠 준 토큰을 확인한다. 토큰은 시크릿에 있고 본체 파드에만
  * 넣는다. 서명은 고지서에 찍히는 값이라 아무나 받아 가면 안 된다.
  *
- * 준비 상태 검사 경로는 확인하지 않는다. kubelet 은 토큰을 안 들고 온다.
+ * 준비 상태 프로브 경로는 확인하지 않는다. kubelet은 토큰을 안 들고 온다.
  */
 @Component
 public class TokenFilter extends OncePerRequestFilter {

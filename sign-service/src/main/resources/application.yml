@@ -10,7 +10,18 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # 지표를 내보내는 길을 연다. 20.4절에서 쓴다
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      # 전부 남긴다. 실습 규모라 문제가 없다. 운영에서는 20.4절 기준선을 보고 줄인다
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://tempo:4318/v1/traces}
+  metrics:
+    tags:
+      application: sign-service
   endpoint:
     health:
       probes:
