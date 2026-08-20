@@ -51,7 +51,7 @@ public class BillingService {
 
     /**
      * 부과 요약 파일을 떨어뜨리는 부분. 결재 올릴 때 이 파일을 첨부한다.
-     * 경로가 코드에 박혀 있고 서버 로컬 디스크를 본다. 3장과 10장에서 걸린다.
+     * 경로가 코드에 하드코딩되어 있고 서버 로컬 디스크를 본다. 3장과 10장에서 걸린다.
      */
     private static final String BILLING_DIR = "/data/attach/billing";
 
@@ -438,7 +438,7 @@ public class BillingService {
     // ── 결재용 요약 파일 ──────────────────────────────────────────
 
     /**
-     * 부과 결과를 요약해 파일로 떨어뜨린다. 경로가 코드에 박혀 있다.
+     * 부과 결과를 요약해 파일로 떨어뜨린다. 경로가 코드에 하드코딩되어 있다.
      * 파일이 안 써져도 부과는 끝난 것으로 본다. 로그만 남기고 넘어간다.
      */
     private void writeSummaryFile(String billYm, String areaCd, int count,

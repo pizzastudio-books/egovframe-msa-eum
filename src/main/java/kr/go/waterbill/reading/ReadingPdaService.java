@@ -30,7 +30,7 @@ public class ReadingPdaService {
 
     private static final Logger log = LoggerFactory.getLogger(ReadingPdaService.class);
 
-    /** 위탁 업체 서버 주소. 여기에 박아 두었다. 주소가 바뀌면 war를 다시 만든다 */
+    /** 위탁 업체 서버 주소. 여기에 하드코딩했다. 주소가 바뀌면 war를 다시 만든다 */
     private static final String PDA_URL = "http://localhost:18081/pda/reading";
 
     @Resource

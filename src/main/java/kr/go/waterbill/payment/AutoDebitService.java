@@ -32,7 +32,7 @@ public class AutoDebitService {
     /**
      * 청구 파일을 쌓는 경로.
      *
-     * 서버 로컬 디스크다. 코드에 문자열로 박혀 있어서 경로를 바꾸려면 다시 빌드해야 한다.
+     * 서버 로컬 디스크다. 코드에 문자열로 하드코딩되어 있어서 경로를 바꾸려면 다시 빌드해야 한다.
      * 컨테이너에 넣으면 파일이 사라진다. 3장과 10장에서 다룬다.
      */
     private static final String ATTACH_DIR = "/data/attach";

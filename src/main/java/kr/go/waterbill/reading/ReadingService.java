@@ -26,7 +26,7 @@ public class ReadingService {
     private static final Logger log = LoggerFactory.getLogger(ReadingService.class);
 
     // ── 이상 검침 판단 기준 ──────────────────────────────────────
-    // 2013년 개통 때 담당 계장이 정한 값이다. 그 뒤로 두 번 바꿨고 지금은 여기에 박혀 있다.
+    // 2013년 개통 때 담당 계장이 정한 값이다. 그 뒤로 두 번 바꿨고 지금은 여기에 하드코딩되어 있다.
     // 값을 바꾸려면 war를 다시 만들어 재배포해야 한다. 9장에서 이 방식을 고친다.
 
     /** 지난 몇 달 평균과 비교하는가 */
