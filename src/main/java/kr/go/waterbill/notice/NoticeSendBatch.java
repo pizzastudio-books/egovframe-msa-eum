@@ -33,7 +33,7 @@ public class NoticeSendBatch {
             int cnt = noticeService.makeNoticeAll(billYm);
             log.info("고지서 생성 배치를 마쳤습니다. {} 건", cnt);
         } catch (Exception e) {
-            // 지저분한 부분 — 배치가 실패해도 로그만 남는다. 알림이 가지 않는다.
+            // 정리 대상 — 배치가 실패해도 로그만 남는다. 알림이 가지 않는다.
             log.error("고지서 생성 배치가 실패했습니다. 부과 연월 " + billYm, e);
         }
     }

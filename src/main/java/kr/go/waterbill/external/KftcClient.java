@@ -139,7 +139,7 @@ public class KftcClient {
         try {
             return MAPPER.readValue(json, Map.class);
         } catch (Exception e) {
-            // 지저분한 부분 — 응답을 못 읽으면 로그만 남기고 빈 값을 돌려준다.
+            // 정리 대상 — 응답을 못 읽으면 로그만 남기고 빈 값을 돌려준다.
             log.error("금융결제원 응답을 읽지 못했습니다. 응답 " + json, e);
             return new HashMap<String, Object>();
         }

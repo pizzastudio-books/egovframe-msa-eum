@@ -81,7 +81,7 @@ spec:
                 -Dobject.secret.key=$(OBJECT_SECRET_KEY)
                 -Dspring.extra.context=$(SPRING_EXTRA_CONTEXT)
                 -Dbilling.service.url=$(BILLING_SERVICE_URL)
-          # 상태 검사. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
+          # 프로브. 톰캣이 열렸다고 쓸 준비가 된 것은 아니다.
           # 1장에서 측정한 것처럼 war가 풀리기 전에는 404가 나온다.
           # 그래서 포트가 아니라 화면이 200으로 나오는지로 판단한다.
           readinessProbe:

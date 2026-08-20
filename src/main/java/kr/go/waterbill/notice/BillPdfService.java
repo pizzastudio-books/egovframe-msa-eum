@@ -32,7 +32,7 @@ import com.itextpdf.text.pdf.PdfWriter;
  *   1. 한글 폰트 파일 (report.font.path). 없으면 한글이 네모로 나온다.
  *   2. 보고서 라이선스 파일 (report.license.path). 없으면 예외가 난다.
  *
- * 둘 다 2013년에 서버에 수동으로 넣은 것이라 형상관리에 들어 있지 않다.
+ * 둘 다 2013년에 서버에 수동으로 넣은 것이라 형상 관리에 들어 있지 않다.
  * 컨테이너 이미지를 만들면 두 파일이 빠진다. 4장에서 다룬다.
  */
 @Service
@@ -133,7 +133,7 @@ public class BillPdfService {
                 try {
                     out.close();
                 } catch (IOException e) {
-                    // 지저분한 부분 — 닫다가 난 예외는 그냥 넘긴다.
+                    // 정리 대상 — 닫다가 난 예외는 그냥 넘긴다.
                     log.warn("PDF 파일을 닫지 못했습니다. {}", pdfPath);
                 }
             }
@@ -151,7 +151,7 @@ public class BillPdfService {
         try {
             return BaseFont.createFont(fontPath, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
         } catch (Exception e) {
-            // 지저분한 부분 — 예외를 삼키고 로그만 남긴다.
+            // 정리 대상 — 예외를 삼키고 로그만 남긴다.
             log.error("한글 폰트 파일을 읽지 못했습니다. 경로 " + fontPath, e);
             try {
                 return BaseFont.createFont(BaseFont.HELVETICA, BaseFont.WINANSI,

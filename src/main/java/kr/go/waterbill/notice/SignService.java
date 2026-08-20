@@ -49,7 +49,7 @@ public class SignService {
             signNative = new SignNative();
             log.info("전자서명 모듈을 읽었습니다.");
         } catch (UnsatisfiedLinkError e) {
-            // 지저분한 부분 — 예외를 삼키고 로그만 남긴다. 서명 없이 고지서가 나간다.
+            // 정리 대상 — 예외를 삼키고 로그만 남긴다. 서명 없이 고지서가 나간다.
             log.error("전자서명 모듈(libsign.so)을 읽지 못했습니다. 서명 없이 넘어갑니다.", e);
             signNative = null;
         } catch (Throwable t) {

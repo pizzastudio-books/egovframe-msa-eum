@@ -122,7 +122,7 @@ public class NoticeService {
                 makeNotice(billYm, target.getCustNo());
                 okCnt++;
             } catch (Exception e) {
-                // 지저분한 부분 — 예외를 삼키고 로그만 남긴다.
+                // 정리 대상 — 예외를 삼키고 로그만 남긴다.
                 log.error("고지서를 만들지 못했습니다. " + billYm + " " + target.getCustNo(), e);
             }
             progressMap.put(billYm, (i + 1) + "/" + total);
@@ -175,7 +175,7 @@ public class NoticeService {
                     okCnt++;
                 }
             } catch (Exception e) {
-                // 지저분한 부분 — 한 건이 실패해도 다음 건으로 넘어간다.
+                // 정리 대상 — 한 건이 실패해도 다음 건으로 넘어간다.
                 log.error("문자를 보내지 못했습니다. " + billYm + " " + notice.getCustNo(), e);
             }
             progressMap.put(billYm + "-SEND", (i + 1) + "/" + total);

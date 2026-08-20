@@ -26,7 +26,7 @@ import kr.go.waterbill.external.ExternalException;
 /**
  * 요금 산정 서비스를 부른다. 16.3절에서 만들었다.
  *
- * 그 전까지 계산은 같은 프로세스 안의 메서드 호출이었다. 지금은 망 호출이다.
+ * 그 전까지 계산은 같은 프로세스 안의 메서드 호출이었다. 지금은 네트워크 호출이다.
  * 달라지는 것이 셋다.
  *
  *   1. 상대가 안 받으면 부과가 안 된다
@@ -36,7 +36,7 @@ import kr.go.waterbill.external.ExternalException;
  * 세 번째가 중요하다. 단가표를 이쪽이 들고 있으면 본체와 새 서비스가 서로 다른
  * 단가표를 볼 수 있고, 그러면 같은 검침값에 다른 요금이 나온다.
  *
- * 시간 제한은 CallLimit이 건다. 값은 설정에 있다(17.3절).
+ * 타임아웃은 CallLimit이 건다. 값은 설정에 있다(17.3절).
  */
 @Component
 public class BillingClient {

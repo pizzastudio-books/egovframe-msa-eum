@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
  * 부과가 끝나면 구역별 요약을 넘긴다. 세입 관리 쪽에서 이 값으로 세입 예산을 잡는다.
  *
  * HttpURLConnection을 그대로 쓰고 타임아웃을 걸지 않았다. 상대가 안 받으면 여기서
- * 하염없이 기다리고, 그 사이 부과 트랜잭션도 열린 채로 남는다. 17장에서 다룬다.
+ * 응답이 올 때까지 계속 기다리고, 그 사이 부과 트랜잭션도 열린 채로 남는다. 17장에서 다룬다.
  */
 @Service
 public class BillLinkService {

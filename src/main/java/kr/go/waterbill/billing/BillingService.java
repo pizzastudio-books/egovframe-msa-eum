@@ -99,7 +99,7 @@ public class BillingService {
      * 구역 하나를 부과한다.
      *
      * 16.2절에서 순서를 바꿨다. 그 전에는 이 메서드 전체가 트랜잭션 하나였고
-     * 그 안에서 건마다 계산했다. 계산이 망 호출이 된 지금 그대로 두면
+     * 그 안에서 건마다 계산했다. 계산이 네트워크 호출이 된 지금 그대로 두면
      * 트랜잭션이 열린 채로 망을 수천 번 다녀오게 된다.
      *
      * 지금은 세 토막이다.
@@ -107,7 +107,7 @@ public class BillingService {
      *   2. 요금 산정 서비스에 한 번에 보내 계산을 마친다 (트랜잭션 외부)
      *   3. 결과만 저장한다 (트랜잭션 안)
      *
-     * 저장 구간에는 망 호출이 없다. 상대가 느려도 트랜잭션 유지 시간이 안 늘어난다.
+     * 저장 구간에는 네트워크 호출이 없다. 상대가 느려도 트랜잭션 유지 시간이 안 늘어난다.
      */
     public int calculateArea(String billYm, String areaCd, String regId) {
         String closeYn = billMapper.selectReadingCloseYn(billYm, areaCd);
@@ -137,7 +137,7 @@ public class BillingService {
                     target.getBillYm() + "-" + target.getCustNo()));
         }
 
-        // 2단계. 계산. 여기가 유일한 망 호출이고 트랜잭션 외부다.
+        // 2단계. 계산. 여기가 유일한 네트워크 호출이고 트랜잭션 외부다.
         //
         // 16.5절의 비율 스위치가 여기서 걸린다. 수용가 번호로 나누므로 같은
         // 수용가는 늘 같은 쪽으로 간다. 무작위로 나누면 이번 달과 지난달이
@@ -209,7 +209,7 @@ public class BillingService {
         return key < splitPercent;
     }
 
-    /** 저장만 한다. 망 호출이 없으므로 상대 상태에 안 걸린다. */
+    /** 저장만 한다. 네트워크 호출이 없으므로 상대 상태에 안 걸린다. */
     @Transactional
     protected int saveAll(List<BillTargetVO> targetList, List<CalcResult> resultList, Date dueDt) {
         int count = 0;
@@ -241,7 +241,7 @@ public class BillingService {
         }
         List<TariffStepVO> stepList = getTariffStepList(tariff.getTariffYm(), target.getUseTypeCd());
 
-        // 16.3절에서 바뀌었다. 같은 프로세스 안의 호출이 망 호출이 됐다.
+        // 16.3절에서 바뀌었다. 같은 프로세스 안의 호출이 네트워크 호출이 됐다.
         CalcResult result = billingClient.calculate(
                 target.getUseTypeCd(), target.getUseTon(), tariff, stepList,
                 target.getDiscountRate());
@@ -249,7 +249,7 @@ public class BillingService {
         return saveBill(target, result, dueDt);
     }
 
-    /** 계산 결과를 저장한다. 망 호출이 없다. */
+    /** 계산 결과를 저장한다. 네트워크 호출이 없다. */
     private BillVO saveBill(BillTargetVO target, CalcResult result, Date dueDt) {
         BillVO bill = new BillVO();
         bill.setBillYm(target.getBillYm());

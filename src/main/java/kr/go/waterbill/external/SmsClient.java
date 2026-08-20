@@ -70,7 +70,7 @@ public class SmsClient {
                 resultCd = "00";
             }
         } catch (Exception e) {
-            // 지저분한 부분 — 예외를 삼키고 로그만 남긴다. 실패한 건은 로그에만 남는다.
+            // 정리 대상 — 예외를 삼키고 로그만 남긴다. 실패한 건은 로그에만 남는다.
             log.error("문자를 보내지 못했습니다. 수용가 " + custNo + " 번호 " + mobileNo, e);
             resultCd = "90";
         }
@@ -88,7 +88,7 @@ public class SmsClient {
             smsLog.setResultCd(resultCd);
             smsLogMapper.insertSmsLog(smsLog);
         } catch (Exception e) {
-            // 지저분한 부분 — 이력을 못 남겨도 발송은 그대로 진행한다.
+            // 정리 대상 — 이력을 못 남겨도 발송은 그대로 진행한다.
             log.error("문자 발송 이력을 남기지 못했습니다. 번호 " + mobileNo, e);
         }
     }

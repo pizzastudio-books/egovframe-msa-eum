@@ -7,7 +7,7 @@ import java.util.Date;
 /**
  * 배치가 쓰는 연월 계산.
  *
- * JDK 8로 판올림하기 전에 만든 코드라 Calendar를 그대로 쓴다.
+ * JDK 8로 버전 업그레이드하기 전에 만든 코드라 Calendar를 그대로 쓴다.
  */
 public class BatchDateUtil {
 

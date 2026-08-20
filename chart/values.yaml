@@ -33,7 +33,7 @@ database:
   deployInCluster: true
   url: jdbc:postgresql://waterbill-db:5432/waterbill
   storage: 3Gi
-  # 계정은 값 파일에 안 적는다. 시크릿 이름만 받는다(9.3절)
+  # 계정은 values 파일에 안 적는다. 시크릿 이름만 받는다(9.3절)
   secretName: waterbill-secret
 
 # 연계 기관 주소. 노트북은 모의 서버를 가리킨다

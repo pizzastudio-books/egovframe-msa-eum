@@ -141,7 +141,7 @@ public class NoticeController {
             out.flush();
 
         } catch (Exception e) {
-            // 지저분한 부분 — 예외를 삼키고 로그만 남긴다. 화면에는 빈 파일이 내려간다.
+            // 정리 대상 — 예외를 삼키고 로그만 남긴다. 화면에는 빈 파일이 내려간다.
             log.error("고지서 파일을 내려주지 못했습니다. " + notice.getPdfPath(), e);
         } finally {
             IOUtils.closeQuietly(in);

@@ -51,7 +51,7 @@ data:
             if who is None:
                 self._answer({"result": "NOT_FOUND"}, 404)
                 return
-            # 준비 상태 검사는 지연을 안 건다. 안 그러면 지연을 켜는 순간
+            # 준비 상태 프로브는 지연을 안 건다. 안 그러면 지연을 켜는 순간
             # 파드가 준비 상태에서 빠져 서비스 뒤에서 사라진다. 그러면 지연이 아니라
             # 서버가 없는 상황이 되어 재현하려던 것과 달라진다.
             if self.path.endswith("/ping"):

@@ -20,7 +20,7 @@ data:
   BILLING_SERVICE_URL: http://billing-service
   # 새 서비스로 보낼 비율. 16.5절의 스위치. 0으로 내리면 본체 계산으로 되돌아간다.
   BILLING_SPLIT_PERCENT: "100"
-  # 외부로 나가는 호출의 시간 제한. 17.3절.
+  # 외부로 나가는 호출의 타임아웃. 17.3절.
   TIMEOUT_SCREEN_CONNECT_MS: "2000"
   TIMEOUT_SCREEN_READ_MS: "3000"
   TIMEOUT_BATCH_CONNECT_MS: "3000"

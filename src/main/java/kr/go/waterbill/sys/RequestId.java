@@ -41,7 +41,7 @@ public final class RequestId {
     /**
      * 외부로 나가는 호출에 요청 식별자를 실어 준다.
      *
-     * 외부 호출 자리 10개에서 부른다. 17.2절에서 시간 제한을 걸 때 고친 자리와
+     * 외부 호출 자리 10개에서 부른다. 17.2절에서 타임아웃을 걸 때 고친 자리와
      * 같은 부분이다. 받는 쪽은 이 헤더를 읽어 자기 MDC에 담는다.
      */
     public static void apply(URLConnection conn) {
