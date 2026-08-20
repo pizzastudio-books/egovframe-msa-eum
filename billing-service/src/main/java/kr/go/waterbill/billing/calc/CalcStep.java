@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 /**
  * 누진 구간 하나의 산정 내역.
  *
- * 값이 한 번 담기면 바뀌지 않는다. 그대로 tb_bill_step 에 들어가고 고지서에도 찍힌다.
+ * 값이 한 번 담기면 바뀌지 않는다. 그대로 tb_bill_step에 들어가고 고지서에도 찍힌다.
  */
 public class CalcStep {
 

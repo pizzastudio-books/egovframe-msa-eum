@@ -33,15 +33,15 @@ public class CalcController {
     private final BillCalculator calculator = new BillCalculator();
 
     /**
-     * 이미 처리한 요청 식별자와 그때 낸 결과. 17.5 절에서 넣었다.
+     * 이미 처리한 요청 식별자와 그때 낸 결과. 17.5절에서 넣었다.
      *
      * 파드 안에 둔다. 파드가 2 개면 각자 기억하므로 같은 식별자가 다른 파드로 가면
      * 다시 계산한다. 이 계산은 같은 입력에 같은 결과를 내므로 다시 계산해도 값이
-     * 같다. 값이 달라지는 처리라면 이 기억을 파드 밖에 둬야 한다(19.3절).
+     * 같다. 값이 달라지는 처리라면 이 기억을 파드 외부에 둬야 한다(19.3절).
      */
     private final Map<String, CalcResult> done = new ConcurrentHashMap<>();
 
-    /** 한 건. 준비 상태 검사도 이 창구를 쓴다. */
+    /** 한 건. 준비 상태 프로브도 이 창구를 쓴다. */
     @PostMapping("/calc")
     public ResponseEntity<CalcResult> calc(@Valid @RequestBody CalcRequest req) {
         return ResponseEntity.ok(calculate(req));

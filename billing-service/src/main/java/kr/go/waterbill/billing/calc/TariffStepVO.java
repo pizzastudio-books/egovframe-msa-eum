@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 /**
  * 누진 구간별 단가. tb_tariff_step.
  *
- * 마지막 구간은 to_ton 이 비어 있다. 상한이 없다는 뜻이다.
+ * 마지막 구간은 to_ton이 비어 있다. 상한이 없다는 뜻이다.
  */
 public class TariffStepVO {
 
