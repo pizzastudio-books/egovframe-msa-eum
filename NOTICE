@@ -1,0 +1,18 @@
+상수도 요금관리 시스템 예제 (waterbill)
+Copyright 2026 피자스튜디오
+
+이 저장소의 예제 코드는 Apache License 2.0으로 배포합니다. 전문은 LICENSE 파일에 있습니다.
+
+함께 들어 있는 제3자 파일은 각자의 라이선스를 따릅니다.
+
+  native/NanumGothic.ttf
+    Copyright (c) 2010, NHN Corporation
+    SIL Open Font License 1.1. 전문은 licenses/NanumGothic-OFL.txt에 있습니다.
+
+  native/opentelemetry-javaagent.jar
+    OpenTelemetry Java Agent 2.10.0, Copyright The OpenTelemetry Authors
+    Apache License 2.0. 포함된 라이브러리의 라이선스는 jar 안의 META-INF/licenses에 있습니다.
+
+  src/main/webapp/static/js/jquery-1.11.3.min.js
+    jQuery 1.11.3, (c) 2005, 2015 jQuery Foundation, Inc.
+    MIT License. https://jquery.org/license
