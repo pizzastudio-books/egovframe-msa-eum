@@ -1,0 +1,59 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: payment-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://waterbill-db:5432/waterbill}
+    username: ${DB_USERNAME:waterbill}
+    password: ${DB_PASSWORD:waterbill}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+  kafka:
+    bootstrap-servers: ${BROKER_SERVERS:waterbill-broker-0.waterbill-broker:9092}
+    producer:
+      # 브로커가 디스크에 쓴 뒤에 응답을 받는다. 사건이 사라지면 안 된다
+      acks: all
+      retries: 3
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+waterbill:
+  broker:
+    topic: waterbill.payment
+  outbox:
+    enabled: ${OUTBOX_ENABLED:true}
+    interval-ms: 2000
+    batch-size: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 지표를 내보내는 길을 연다. 20.4절에서 쓴다
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      # 전부 남긴다. 실습 규모라 문제가 없다. 운영에서는 20.4절 기준선을 보고 줄인다
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://tempo:4318/v1/traces}
+  metrics:
+    tags:
+      application: payment-service
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  # 본체와 같은 형식으로 낸다. 수집기의 규칙 하나로 세 가지를 다 읽는다(20.2절)
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] [%X{reqId:--}] %-5level %logger{36} - %msg%n"
+  level:
+    root: INFO
